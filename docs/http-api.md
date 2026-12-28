@@ -49,10 +49,15 @@ Every API request the dev server answers is logged in the Vite terminal, because
 fails in a browser and works in curl is a question about what the browser actually sent:
 
 ```
-[api] POST /workspace → 201 (2 ms)
-[api] GET /workspace → 200 (1 ms)
+[api] POST /workspace → 201 (2 ms) workspace=none
+[api] GET /workspace → 200 (1 ms) workspace=header
 [api] POST /response → 200 (14 ms)
 ```
+
+`workspace=` is which of the three transports carried the id — `bearer`, `header`
+(`X-Sky-Workspace`), or `envelope` (the `?desktop=1` text/plain body) — and `none` when a
+request arrived without one. All three are read in the same place: `workspaceOf()` in
+`server/desktop-request.js`.
 
 Every other route needs the deployment environment and says so in JSON instead of failing
 silently:

@@ -15,7 +15,7 @@ const store = join(mkdtempSync(join(tmpdir(), 'sky-dev-')), 'workspace.json');
 process.env.SKY_DEV_WORKSPACE = store;
 const { devWorkspace, DEV_ROUTES } = strip ? await import('../dev/workspace.ts') : {};
 
-function exchange(name, method, { body, workspace } = {}) {
+function exchange(name, method, { body, workspace, transport = 'bearer' } = {}) {
   const out = { status: undefined, body: undefined, ended: false, headers: {} };
   const res = {
     status(code) { out.status = code; return res; },
@@ -23,7 +23,9 @@ function exchange(name, method, { body, workspace } = {}) {
     setHeader(key, value) { out.headers[key] = value; },
     end() { out.ended = true; return res; },
   };
-  const req = { method, headers: workspace ? { authorization: `Bearer ${workspace}` } : {}, body, query: {} };
+  // `transport: 'header'` is the non-credential header a stripping proxy leaves behind.
+  const headers = !workspace ? {} : transport === 'header' ? { 'x-sky-workspace': workspace } : { authorization: `Bearer ${workspace}` };
+  const req = { method, headers, body, query: {} };
   return devWorkspace(name, req, res).then(() => out);
 }
 
@@ -66,6 +68,30 @@ test('it refuses what api/ refuses', { skip }, async () => {
   assert.equal((await exchange('workspace', 'GET', {})).status, 401);
   assert.equal((await exchange('chats', 'POST', { workspace: uuid(), body: { id: 'nope', title: 'x', messages: [] } })).status, 400);
   assert.equal((await exchange('chats', 'POST', { workspace: 'not-a-uuid', body: {} })).status, 401);
+});
+
+test('a proxy that strips the bearer still opens the workspace', { skip }, async () => {
+  const made = await exchange('workspace', 'POST', {});
+  const read = await exchange('workspace', 'GET', { workspace: made.body.id, transport: 'header' });
+  assert.equal(read.status, 200);
+  assert.equal(read.body.id, made.body.id);
+});
+
+test('the desktop envelope reaches the route when no header survives', { skip }, async () => {
+  const made = await exchange('workspace', 'POST', {});
+  const id = made.body.id;
+  const envelope = JSON.stringify({ method: 'GET', workspace: id, body: undefined });
+  const out = { status: undefined, body: undefined, headers: {} };
+  const res = {
+    status(code) { out.status = code; return res; },
+    json(value) { out.body = value; return res; },
+    setHeader(key, value) { out.headers[key] = value; },
+    end() { return res; },
+  };
+  // text/plain with no query flag and no headers at all, exactly as the fallback sends it.
+  await devWorkspace('workspace', { method: 'POST', headers: { 'content-type': 'text/plain' }, body: envelope, query: {} }, res);
+  assert.equal(out.status, 200);
+  assert.equal(out.body.id, id);
 });
 
 test('an id from a store that no longer exists is adopted, not refused', { skip }, async () => {

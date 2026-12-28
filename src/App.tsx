@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowDown, Check, ChevronDown, CircleAlert, Menu, MessageCircleDashed, Moon, PanelLeft, PenLine, Pin, PinOff, Sun, Trash2, X } from 'lucide-react';
-import { api, openWorkspace, restoringDesktop } from './lib/api';
+import { ApiError, api, openWorkspace, restoringDesktop } from './lib/api';
 import { desktop } from './lib/desktop';
 import { answer, codingTask, imagePrompt, makeTitle, searchQuery } from './lib/assistant';
 import type { Chat, DocumentText, Mode, Profile, Prompt, Source, Turn } from './lib/types';
@@ -22,11 +22,23 @@ const readChats = () => api<Chat[]>('chats');
 const readPrompts = () => api<Prompt[]>('prompts');
 const readModes = () => api<Mode[]>('modes');
 
+// An alert that only says it failed leaves the person guessing. One short clause names the
+// cause, and the Retry beside it is the fix for two of the three.
+function trouble(error: unknown) {
+  if (error instanceof ApiError) return `The server answered ${error.status}.`;
+  const name = error instanceof Error ? error.name : '';
+  const message = error instanceof Error ? error.message : '';
+  if (name === 'TimeoutError' || /abort|timed out/i.test(message)) return 'The server took too long to answer.';
+  if (/fetch|network|load failed/i.test(message)) return 'The request never reached the server.';
+  return '';
+}
+
 // Each startup request owns its own error and retry. Keep the last good data
 // through a failed refresh, and ignore older reads that finish out of order.
 function useStartupData<T>(read: () => Promise<T>, initial: T, enabled = true) {
   const [data, setData] = useState(initial);
   const [state, setState] = useState<'loading' | 'ready' | 'failed'>('loading');
+  const [failure, setFailure] = useState<unknown>();
   const latest = useRef<Promise<T> | null>(null);
   const refresh = useCallback(() => {
     const request = read();
@@ -34,9 +46,12 @@ function useStartupData<T>(read: () => Promise<T>, initial: T, enabled = true) {
     return request.then(value => {
       if (request !== latest.current) return;
       setData(value);
+      setFailure(undefined);
       setState('ready');
-    }, () => {
-      if (request === latest.current) setState('failed');
+    }, error => {
+      if (request !== latest.current) return;
+      setFailure(error);
+      setState('failed');
     });
   }, [read]);
   useEffect(() => {
@@ -50,13 +65,15 @@ function useStartupData<T>(read: () => Promise<T>, initial: T, enabled = true) {
     window.addEventListener('online', retry);
     return () => window.removeEventListener('online', retry);
   }, [state, retry]);
-  return { data, setData, refresh, loading: state === 'loading', retry: state === 'failed' ? retry : undefined };
+  return { data, setData, refresh, loading: state === 'loading', failure, retry: state === 'failed' ? retry : undefined };
 }
 
+const reason = (text: string) => text ? <span className="alert-reason">{text}</span> : null;
+
 export default function App() {
-  const { data: profile, setData: setProfile, retry: retryWorkspace } = useStartupData<Profile | undefined>(openWorkspace, undefined);
+  const { data: profile, setData: setProfile, retry: retryWorkspace, failure: workspaceTrouble } = useStartupData<Profile | undefined>(openWorkspace, undefined);
   // An existing desktop workspace can read its chats even if settings are slow.
-  const { data: threads, setData: setThreads, refresh: fetchChats, loading, retry: retryChats } = useStartupData(readChats, [], restoringDesktop || !!profile);
+  const { data: threads, setData: setThreads, refresh: fetchChats, loading, retry: retryChats, failure: chatsTrouble } = useStartupData(readChats, [], restoringDesktop || !!profile);
   const { data: prompts, loading: loadingPrompts, retry: retryPrompts } = useStartupData(readPrompts, []);
   const { data: modes, retry: retryModes } = useStartupData(readModes, []);
   const [active, setActive] = useState<Chat | null>(null);
@@ -442,8 +459,8 @@ export default function App() {
         </div>
       </>}
       <footer className="disclaimer">{temporary && active ? 'Temporary chats aren’t saved to your history.' : 'Sky AI can make mistakes. Check important info.'}</footer>
-      {!profile && retryWorkspace && <div className="app-alert" role="alert"><CircleAlert size={17} />{threads.length ? 'Sky couldn’t load your settings.' : desktop ? 'Sky can’t reach your workspace. Check your connection.' : 'Sky couldn’t connect to your workspace.'}<button onClick={reconnect}>Retry</button></div>}
-      {retryChats && !retryWorkspace && !unsaved && <div className="app-alert" role="alert"><CircleAlert size={17} />Sky couldn’t refresh your chat history.<button onClick={retryChats}>Retry</button></div>}
+      {!profile && retryWorkspace && <div className="app-alert" role="alert"><CircleAlert size={17} />{threads.length ? 'Sky couldn’t load your settings.' : desktop ? 'Sky can’t reach your workspace. Check your connection.' : 'Sky couldn’t connect to your workspace.'}{reason(trouble(workspaceTrouble))}<button onClick={reconnect}>Retry</button></div>}
+      {retryChats && !retryWorkspace && !unsaved && <div className="app-alert" role="alert"><CircleAlert size={17} />Sky couldn’t refresh your chat history.{reason(trouble(chatsTrouble))}<button onClick={retryChats}>Retry</button></div>}
       {unsaved && <div className="app-alert" role="alert"><CircleAlert size={17} />Your chat couldn’t be saved.<button onClick={() => void saveChat(unsaved, !threads.some(t => t.id === unsaved.id))}>Retry</button></div>}
       {notice && <div className={`notice ${notice.error ? 'notice-error' : ''}`} role="status">{notice.error ? <CircleAlert size={17} /> : <Check size={17} />}{notice.message}<button className="ml-1" aria-label="Dismiss notification" onClick={() => setNotice(undefined)}><X size={15} /></button></div>}
     </main>

@@ -64,6 +64,49 @@ describe('opening a workspace', () => {
     expect(calls).toEqual(['GET /api/workspace', 'POST /api/workspace', 'GET /api/workspace']);
   });
 
+  it('opens the workspace through a proxy that strips the bearer', async () => {
+    // The server honours only X-Sky-Workspace here, which is what a stripping proxy leaves.
+    const id = 'ffffffff-ffff-4fff-8fff-ffffffffffff';
+    const seen: string[] = [];
+    vi.stubGlobal('fetch', vi.fn(async (url: string, init?: RequestInit) => {
+      const key = `${init?.method ?? 'GET'} ${String(url)}`;
+      const named = (init?.headers as Record<string, string> | undefined)?.['X-Sky-Workspace'] ?? '';
+      seen.push(`${key} named=${named ? 'yes' : 'no'}`);
+      if (key === 'POST /api/workspace') return json({ id }, 201);
+      if (key === 'GET /api/workspace') return named === id ? json({ name: 'Guest user', theme: 'light', mode: 'auto', instructions: '' }) : json({ error: 'Workspace required' }, 401);
+      throw new Error(`unplanned request: ${key}`);
+    }));
+    const { openWorkspace } = await import('../../src/lib/api');
+    const profile = await openWorkspace();
+    expect(profile.name).toBe('Guest user');
+    expect(seen).toEqual(['POST /api/workspace named=no', 'GET /api/workspace named=yes']);
+  });
+
+  it('falls back to the envelope when every header it does not know is stripped', async () => {
+    // Nothing in the headers survives; only the body is guaranteed to arrive.
+    const id = 'aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee';
+    const seen: string[] = [];
+    vi.stubGlobal('fetch', vi.fn(async (url: string, init?: RequestInit) => {
+      const key = `${init?.method ?? 'GET'} ${String(url)}`;
+      seen.push(key);
+      if (key === 'POST /api/workspace' && !url.includes('desktop')) return json({ id }, 201);
+      if (key === 'GET /api/workspace') return json({ error: 'Workspace required' }, 401);
+      if (key === 'POST /api/workspace?desktop=1') {
+        const envelope = JSON.parse(String(init?.body));
+        expect(envelope).toEqual({ method: 'GET', workspace: id, body: undefined });
+        return json({ id, name: 'Guest user', theme: 'light', mode: 'auto', instructions: '' });
+      }
+      throw new Error(`unplanned request: ${key}`);
+    }));
+    const { openWorkspace } = await import('../../src/lib/api');
+    const profile = await openWorkspace();
+    expect(profile.id).toBe(id);
+    // The successful fallback is remembered: no plain attempt on the next read.
+    const { api } = await import('../../src/lib/api');
+    await api('workspace');
+    expect(seen.at(-1)).toBe('POST /api/workspace?desktop=1');
+  });
+
   it('keeps the id when the failure is transient', async () => {
     localStorage.setItem(STORAGE, 'dddddddd-dddd-4ddd-8ddd-dddddddddddd');
     server({ 'GET /api/workspace': () => json({ error: 'Unable to open your workspace' }, 500) });

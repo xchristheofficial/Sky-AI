@@ -45,7 +45,7 @@ const PROMPTS: Prompt[] = [
   { id: 6, title: 'Create files with SkyAct', category: 'SkyAct', body: '/act create a folder called notes and add a file todo.md with three items' },
 ];
 
-export type DevRequest = IncomingMessage & { body?: unknown; query?: Record<string, string> }
+export type DevRequest = IncomingMessage & { body?: unknown; query?: Record<string, string>; transport?: string }
 export type DevResponse = {
   status(code: number): DevResponse
   json(body: unknown): DevResponse
@@ -74,8 +74,30 @@ const validTurns = (messages: unknown): messages is Turn[] => Array.isArray(mess
 
 /** The dev workspace: the four routes the app needs before it can talk to a model. */
 export async function devWorkspace(name: string, request: DevRequest, res: DevResponse) {
-  const method = request.method ?? 'GET';
-  const id = String(request.headers.authorization ?? '').replace(/^Bearer /, '');
+  let method = request.method ?? 'GET';
+  // A browser behind a proxy that strips headers can still reach this route through the
+  // desktop envelope: a POST whose body carries the method and the id. Search needs neither,
+  // so this is the only transport that survives a request emptied of its headers.
+  let carried = '';
+  let payload = request.body;
+  if (typeof payload === 'string' && payload.startsWith('{')) {
+    try { payload = JSON.parse(payload); } catch { /* not an envelope */ }
+  }
+  if (payload && typeof payload === 'object' && !Array.isArray(payload)) {
+    const { method: inside, workspace: named, body } = payload as { method?: unknown; workspace?: unknown; body?: unknown };
+    if (typeof inside === 'string' && ['GET', 'POST', 'PUT', 'DELETE'].includes(inside)) {
+      method = inside;
+      carried = typeof named === 'string' ? named : '';
+      request.body = body;
+    }
+  }
+  // Either header carries the same opaque id; a proxy that strips `authorization` still
+  // passes `x-sky-workspace`, and `transport` says which one arrived so the terminal answers
+  // "did the browser send a workspace at all?" without a second guess.
+  const bearer = String(request.headers.authorization ?? '').replace(/^Bearer /, '');
+  const named = String(request.headers['x-sky-workspace'] ?? '').trim();
+  const id = carried || bearer || named;
+  request.transport = carried ? 'envelope' : bearer ? 'bearer' : named ? 'header' : 'none';
   if (method === 'OPTIONS') return res.status(204).end();
   res.setHeader('Cache-Control', 'no-store');
 

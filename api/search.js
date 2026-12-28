@@ -2,6 +2,7 @@ import supabase from './db-client.js';
 import { XMLParser } from 'fast-xml-parser';
 import { extractFact, quote, rerank } from '../inference/evidence.js';
 import { liveResult } from '../inference/live.js';
+import { workspaceOf } from '../server/desktop-request.js';
 
 export const maxDuration = 55;
 const text = s => String(s ?? '').replace(/<[^>]*>/g, ' ').replaceAll('&amp;', '&').replaceAll('&quot;', '"').replace(/&#(?:39|x27);|&apos;/g, "'").replace(/&nbsp;/g, ' ').replace(/&#(x[0-9a-f]+|\d+);/gi, (_, n) => String.fromCodePoint(Math.min(0x10ffff, parseInt(n.replace(/^x/i, ''), /^x/i.test(n) ? 16 : 10)))).replace(/\s+/g, ' ').trim();
@@ -200,12 +201,12 @@ const present = (hits, answer) => ({ results: hits.slice(0, 5).map(({ title, sni
 export default async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Sky-Workspace');
   if (req.method === 'OPTIONS') return res.status(204).end();
   res.setHeader('Cache-Control', 'private, no-store');
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
   try {
-    const id = req.headers.authorization?.replace(/^Bearer /, '');
+    const id = workspaceOf(req) || undefined;
     if (!id || !/^[0-9a-f-]{36}$/i.test(id)) return res.status(401).json({ error: 'Reopen Sky to search.' });
     const { data, error } = await supabase.from('sky_workspaces').select('id').eq('id', id).maybeSingle();
     if (error) throw error;

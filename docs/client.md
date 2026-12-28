@@ -32,6 +32,23 @@ connect to your workspace."* A **404 or 401 clears the id and opens a fresh work
 timeout or a 5xx is transient, so it propagates and the Retry keeps the chats behind it. The
 distinction is carried by `ApiError.status`.
 
+### When a request arrives without its workspace
+
+The id travels as `Authorization: Bearer`, and also as `X-Sky-Workspace`. A preview proxy in
+front of a dev server is entitled to strip credentials from a request, and when it does every
+read arrives anonymous — which is indistinguishable, from the app's side, from a workspace that
+does not exist.
+
+So a `401` on a workspace or chat read is answered once by the **envelope**: a `POST` with
+`?desktop=1` and a `text/plain` body carrying `{method, workspace, body}`. A body is the one
+part of a request a proxy must forward. If the envelope works, the session keeps using it and
+stops paying for the failed attempt. The desktop window has always used this transport, so
+`api/` and the dev server already understood it.
+
+The alert says which of the three things went wrong — the server's status, a timeout, or a
+request that never left the browser — because an alert that only says "it failed" makes the
+person guess, and guessing is what the Retry button is not for.
+
 ## The renderer
 
 `AnswerBody.tsx` is a lazy chunk, so the first paint of the app does not pay for Markdown

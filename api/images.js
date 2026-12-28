@@ -3,6 +3,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import { Tokenizer } from '@huggingface/tokenizers';
 import { PNG } from 'pngjs';
 import { paint } from '../inference/paint.js';
+import { workspaceOf } from '../server/desktop-request.js';
 
 export const maxDuration = 300;
 const uuid = /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i;
@@ -137,10 +138,10 @@ async function render(prompt, style, stopped) {
 export default async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Sky-Workspace');
   if (req.method === 'OPTIONS') return res.status(204).end();
   res.setHeader('Cache-Control', 'private, no-store, no-transform');
-  const workspace = req.headers.authorization?.replace(/^Bearer /, '') || '';
+  const workspace = workspaceOf(req);
   if (!uuid.test(workspace)) return res.status(401).json({ error: 'Reopen your workspace to use images.' });
   try {
     if (req.method === 'GET') {
