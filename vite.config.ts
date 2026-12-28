@@ -1,10 +1,126 @@
+import { existsSync, statSync } from 'node:fs'
+import type { IncomingMessage, ServerResponse } from 'node:http'
+import { dirname, join, resolve } from 'node:path'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 import { defineConfig, loadEnv } from 'vite'
+import type { Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 
+const API_DIR = join(dirname(fileURLToPath(import.meta.url)), 'api')
+const BODY_LIMIT = 4 * 1024 * 1024
+
+/** The subset of the Vercel request that the routes under api/ actually read. */
+type RouteRequest = IncomingMessage & { body?: unknown; query?: Record<string, string> }
+
+type RouteResponse = ServerResponse & {
+  status(code: number): RouteResponse
+  json(body: unknown): RouteResponse
+  send(body: unknown): RouteResponse
+}
+
+function readBody(req: IncomingMessage): Promise<unknown> {
+  return new Promise((done, fail) => {
+    const chunks: Buffer[] = []
+    let size = 0
+    req.on('data', (chunk: Buffer) => {
+      size += chunk.length
+      if (size > BODY_LIMIT) {
+        fail(new Error('Request body is larger than 4 MB'))
+        req.destroy()
+        return
+      }
+      chunks.push(chunk)
+    })
+    req.on('end', () => {
+      if (!chunks.length) return done(undefined)
+      const text = Buffer.concat(chunks).toString('utf8')
+      if (/json/i.test(String(req.headers['content-type'] ?? ''))) {
+        try {
+          return done(JSON.parse(text))
+        } catch {
+          return done(text)
+        }
+      }
+      done(text)
+    })
+    req.on('error', fail)
+  })
+}
+
+/** Vercel's two helpers, over a plain ServerResponse. */
+function decorate(res: ServerResponse): RouteResponse {
+  const shim = res as RouteResponse
+  shim.status = (code: number) => {
+    res.statusCode = code
+    return shim
+  }
+  shim.json = (body: unknown) => {
+    if (!res.headersSent) res.setHeader('Content-Type', 'application/json; charset=utf-8')
+    res.end(JSON.stringify(body))
+    return shim
+  }
+  shim.send = (body: unknown) => {
+    res.end(typeof body === 'string' || Buffer.isBuffer(body) ? body : JSON.stringify(body))
+    return shim
+  }
+  return shim
+}
+
+/**
+ * Runs the real handlers under api/ in `npm run dev`.
+ *
+ * Without this, Vite serves `api/health.js` as a module — the browser gets JavaScript where
+ * it asked for JSON, and the app silently loses every route. The handlers that need the
+ * deployment environment (Supabase, the model) still cannot run here; they say so in JSON
+ * instead of failing silently, and SKY_API_PROXY can point /api at a real deployment.
+ */
+function devApi(): Plugin {
+  return {
+    name: 'sky-dev-api',
+    apply: 'serve',
+    configureServer(server) {
+      server.middlewares.use('/api', (req, res) => {
+        const reply = decorate(res)
+        void (async () => {
+          const url = new URL(req.url ?? '/', 'http://localhost')
+          const name = url.pathname.replace(/^\/+/, '').replace(/\/$/, '')
+          const file = resolve(API_DIR, `${name}.js`)
+          if (!name || !file.startsWith(API_DIR) || !existsSync(file)) {
+            return reply.status(404).json({ error: `No route named ${JSON.stringify(name)}; the routes are the files in api/.` })
+          }
+          try {
+            const request = req as RouteRequest
+            request.body = await readBody(req)
+            request.query = Object.fromEntries(url.searchParams)
+            // Re-import when the route file changes, so an edit does not need a restart.
+            const stamp = statSync(file).mtimeMs
+            const module = await import(`${pathToFileURL(file).href}?v=${stamp}`)
+            const handler = module.default as ((request: IncomingMessage, response: RouteResponse) => unknown) | undefined
+            if (typeof handler !== 'function') throw new Error(`${name}.js has no default export`)
+            await handler(request, reply)
+          } catch (error) {
+            const detail = error instanceof Error ? error.message : String(error)
+            const missingEnvironment = /supabaseUrl is required|SUPABASE|createClient/i.test(detail)
+            if (!res.headersSent) {
+              reply.status(missingEnvironment ? 503 : 500).json({
+                error: missingEnvironment ? 'This route needs the deployment environment' : 'The route failed',
+                detail,
+                hint: 'Set SKY_API_PROXY=https://your-deployment.vercel.app to send /api there instead.',
+              })
+            } else if (!res.writableEnded) {
+              res.end()
+            }
+          }
+        })()
+      })
+    },
+  }
+}
+
 // https://vite.dev/config/
 export default defineConfig(async ({ mode }) => {
-  const plugins = [react(), tailwindcss()];
+  const plugins = [react(), tailwindcss(), devApi()];
   try {
     // @ts-expect-error The optional editor plugin has no declaration file.
     const m = await import('./.vite-source-tags.js');

@@ -100,9 +100,11 @@ npm run eval              # capability scoreboard: 180 real questions
 npm run ask -- "…"        # ask anything and see which layer answered, and why
 ```
 
-The UI alone runs fine with `npm run dev`. Anything that talks to `/api/*` needs the
-functions running too. Either use `vercel dev`, or proxy the dev server at a
-deployment:
+The UI runs fine with `npm run dev`, and so do the API routes that need nothing but the
+repository: `vite.config.ts` runs the real handlers under `api/` in development (the ones that
+read the pack, like `/api/health`, answer for real). Routes that need the deployment —
+Supabase, the model — return a JSON explanation that says which. To send `/api/*` to a real
+deployment instead:
 
 ```bash
 SKY_API_PROXY=https://your-deployment.vercel.app npm run dev
