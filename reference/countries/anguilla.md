@@ -1,0 +1,20 @@
+# Anguilla
+
+Facts
+
+- **Capital:** The Valley
+- **Continent:** North America
+- **Currency:** East Caribbean Dollar (XCD)
+- **Calling code:** +1264
+- **Official languages:** English
+- **ISO country code:** AI
+
+Questions this page answers
+
+- `What is the capital of Anguilla?`
+- `What is the currency of Anguilla?`
+- `What is the calling code for Anguilla?`
+- `What languages are spoken in Anguilla?`
+- `What time is it in Anguilla?` (answered with the capital's clock)
+
+_Source: countries-list. See [data-sources](../data-sources.md)._

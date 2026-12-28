@@ -1,0 +1,96 @@
+# English
+
+Official in
+
+- American Samoa
+- Anguilla
+- Antigua and Barbuda
+- Ascension Island
+- Australia
+- Barbados
+- Belize
+- Bermuda
+- Botswana
+- British Indian Ocean Territory
+- British Virgin Islands
+- Cameroon
+- Canada
+- Cayman Islands
+- Christmas Island
+- Cocos (Keeling) Islands
+- Cook Islands
+- Curacao
+- Dominica
+- Eritrea
+- Eswatini
+- Falkland Islands
+- Fiji
+- Ghana
+- Gibraltar
+- Grenada
+- Guam
+- Guernsey
+- Guyana
+- Hong Kong
+- India
+- Ireland
+- Isle of Man
+- Jamaica
+- Jersey
+- Kenya
+- Kiribati
+- Lesotho
+- Liberia
+- Malawi
+- Malta
+- Marshall Islands
+- Mauritius
+- Micronesia
+- Montserrat
+- Namibia
+- Nauru
+- New Zealand
+- Nigeria
+- Niue
+- Norfolk Island
+- Northern Mariana Islands
+- Pakistan
+- Palau
+- Papua New Guinea
+- Pitcairn Islands
+- Puerto Rico
+- Rwanda
+- Saint Helena
+- Saint Kitts and Nevis
+- Saint Lucia
+- Saint Martin
+- Saint Vincent and the Grenadines
+- Samoa
+- Sierra Leone
+- Singapore
+- Sint Maarten
+- Solomon Islands
+- South Africa
+- South Georgia and the South Sandwich Islands
+- South Sudan
+- Sudan
+- Tanzania
+- Tokelau
+- Tonga
+- Trinidad and Tobago
+- Tristan da Cunha
+- Turks and Caicos Islands
+- Tuvalu
+- U.S. Virgin Islands
+- Uganda
+- Vanuatu
+- Zambia
+- Zimbabwe
+- the Bahamas
+- the Gambia
+- the Philippines
+- the Seychelles
+- the United Kingdom
+- the United States
+
+_Source: countries-list. Ask `Which countries speak English?`._

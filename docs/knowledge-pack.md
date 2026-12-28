@@ -41,6 +41,13 @@ resident. Sharded, the first question inflates the few hundred kilobytes it need
 `scripts/bench-knowledge.mjs` rebuilds the old blob in memory and times it beside the
 sharded path, so the comparison is reproducible rather than remembered.
 
+## The browsable copy
+
+`npm run build:reference` writes `reference/` — one Markdown page per country, element,
+currency and language, with the same fields the app answers from. It is generated, never
+edited by hand, and a page cannot claim a fact the pack does not hold: a missing field says
+"not in the pack", which is exactly what the answerers do.
+
 ## Adding a row kind
 
 A new kind is registered in three places — the builder, the loader and the test fixture —

@@ -7,6 +7,9 @@ desktop build and for the CPU-only inference pipelines.
 The web app is a static bundle; every capability that needs a secret, a model or the
 database lives in the serverless functions under `api/`.
 
+`reference/` holds a generated page per country, element, currency and language — the same
+snapshot the app answers from, made browsable (`npm run build:reference`).
+
 Deeper documentation — the answering policy, the pack, the prompt, the API, the client,
 the desktop host, the scoreboard and deployment — lives in [`docs/`](docs/README.md).
 
