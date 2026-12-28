@@ -9,7 +9,7 @@
  *
  * Output: reference/{countries,elements,currencies,languages}/*.md, plus an index.
  */
-import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { gunzipSync } from 'node:zlib';
 import { readFileSync } from 'node:fs';
@@ -93,6 +93,41 @@ function languagePage(record) {
   return `# ${record.language}\n\n${section('Official in', countries)}_Source: countries-list. Ask \`Which countries speak ${record.language}?\`._\n`;
 }
 
+// A page per city only pays for itself where people ask about the city: the top 2,000 by
+// population. Every city in the pack is still answerable — this is a reading aid, not an
+// index the app uses.
+const CITY_FLOOR = 200000;
+
+function cityPage(place, others) {
+  const [lon, lat] = [place.lon, place.lat];
+  const facts = [
+    `- **Population:** ${commas(place.population)} (city proper, GeoNames)`,
+    place.region ? `- **Region:** ${place.region}` : '',
+    `- **Country:** ${place.country}`,
+    `- **Coordinates:** ${Math.abs(lat)}° ${lat < 0 ? 'S' : 'N'}, ${Math.abs(lon)}° ${lon < 0 ? 'W' : 'E'}`,
+    place.tz ? `- **Time zone:** ${place.tz} (${offsetOf(place.tz)})` : '',
+    place.continent ? `- **Continent:** ${place.continent}` : '',
+  ].filter(Boolean).join('\n');
+  const also = others?.length
+    ? `Other places called ${place.name}: ${list(others.map(other => [other.region, other.country].filter(Boolean).join(', ')))}.\n\n`
+    : '';
+  const ask = [
+    `- \`Where is ${place.name}?\``,
+    `- \`What is the population of ${place.name}?\``,
+    `- \`What time is it in ${place.name}?\``,
+    `- \`What time zone is ${place.name} on?\``,
+  ].join('\n');
+  return `# ${place.name}, ${place.country}\n\n${section('Facts', facts)}${also}${section('Questions this page answers', ask)}_Source: GeoNames${place.id ? `, [${place.id}](https://www.geonames.org/${place.id}/)` : ''}. See [data-sources](../docs/data-sources.md).\n`;
+}
+
+const offsetOf = zone => {
+  try {
+    return new Intl.DateTimeFormat('en-GB', { timeZone: zone, timeZoneName: 'shortOffset' }).formatToParts(new Date()).find(part => part.type === 'timeZoneName')?.value ?? '';
+  } catch {
+    return '';
+  }
+};
+
 const groups = {
   countries: { rows: rows('countries.gz'), page: countryPage, name: record => record.name },
   elements: { rows: rows('elements.gz'), page: elementPage, name: record => record.name },
@@ -104,6 +139,20 @@ rmSync(out, { recursive: true, force: true });
 mkdirSync(out, { recursive: true });
 
 const counts = {};
+
+// Cities come from the letter-split place shards, one page per name that clears the floor.
+const cities = (() => {
+  const places = join(pack, 'places');
+  const pages = [];
+  for (const file of readdirSync(places)) {
+    for (const [, found] of rows(join('places', file))) {
+      const [place, ...others] = found;
+      if (!place?.population || place.population < CITY_FLOOR) continue;
+      pages.push({ place, others });
+    }
+  }
+  return pages;
+})();
 for (const [group, { rows: list, page, name: nameOf }] of Object.entries(groups)) {
   // A country has alternates and a currency is indexed by code and by name; write one page
   // per distinct entity, named after the entity and not after one of its fields.
@@ -119,6 +168,18 @@ for (const [group, { rows: list, page, name: nameOf }] of Object.entries(groups)
   }
   counts[group] = written;
 }
+
+mkdirSync(join(out, 'cities'), { recursive: true });
+const seenCities = new Set();
+let cityFiles = 0;
+for (const { place, others } of cities) {
+  const name = `${slug(place.name)}-${slug(place.country)}`;
+  if (seenCities.has(name)) continue;
+  seenCities.add(name);
+  writeFileSync(join(out, 'cities', `${name}.md`), cityPage(place, others));
+  cityFiles++;
+}
+counts.cities = cityFiles;
 
 const index = `# Reference
 

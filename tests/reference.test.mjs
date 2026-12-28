@@ -14,7 +14,7 @@ const read = file => readFileSync(join(reference, file), 'utf8');
 
 test('every group has an index and pages', { skip: !hasPages && 'run npm run build:reference first' }, () => {
   const index = read('README.md');
-  for (const group of ['countries', 'elements', 'currencies', 'languages']) {
+  for (const group of ['countries', 'elements', 'currencies', 'languages', 'cities']) {
     assert.ok(index.includes(`(${group}/)`), `${group} is linked from the index`);
     assert.ok(readdirSync(join(reference, group)).length > 0, `${group} has pages`);
   }
@@ -34,6 +34,19 @@ test('an element page carries the converted temperatures', { skip: !hasPages && 
   assert.match(page, /\*\*Atomic number:\*\* 79/);
   // Kelvin in the pack, °C on the page: 1337.33 K is 1,064 °C.
   assert.match(page, /\*\*Melting point:\*\* 1,064 °C/);
+});
+
+test('a city page carries the coordinates and the clock', { skip: !hasPages && 'run npm run build:reference first' }, () => {
+  const page = read('cities/nairobi-kenya.md');
+  assert.match(page, /^# Nairobi, Kenya$/m);
+  assert.match(page, /\*\*Population:\*\* 2,750,547/);
+  assert.match(page, /1\.28° S, 36\.82° E/);
+  assert.match(page, /\*\*Time zone:\*\* Africa\/Nairobi \(GMT\+3\)/);
+});
+
+test('a city page names the other places of the same name', { skip: !hasPages && 'run npm run build:reference first' }, () => {
+  // The same 8x rule the answerer uses is visible on the page: who else is called Paris.
+  assert.match(read('cities/paris-france.md'), /Other places called Paris: Texas, United States\./);
 });
 
 test('a missing field is stated, not invented', () => {
