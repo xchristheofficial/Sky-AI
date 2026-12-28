@@ -16,10 +16,17 @@ export default defineConfig(async ({ mode }) => {
   for (const [key, value] of Object.entries(env)) {
     processEnvDefines[`process.env.${key}`] = JSON.stringify(value);
   }
+  // The serverless functions live in api/ and only run under Vercel. Point the
+  // dev server at a deployment (or `vercel dev`) to exercise them locally.
+  const api = (env.VITE_API_PROXY || process.env.SKY_API_PROXY || '').trim();
 
   return {
     plugins,
-    server: { host: true, allowedHosts: true as const },
+    server: {
+      host: true,
+      allowedHosts: true as const,
+      proxy: api ? { '/api': { target: api, changeOrigin: true, secure: true } } : undefined,
+    },
     envPrefix: ['VITE_', 'NEXT_PUBLIC_'],
     define: processEnvDefines,
   };

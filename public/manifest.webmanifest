@@ -5,16 +5,53 @@
   "id": "/",
   "start_url": "/",
   "scope": "/",
+  "lang": "en",
+  "dir": "ltr",
   "display": "standalone",
   "background_color": "#f8fbff",
   "theme_color": "#d1eaff",
+  "categories": [
+    "productivity",
+    "utilities"
+  ],
   "icons": [
-    { "src": "/sky-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "/sky-512.png", "sizes": "512x512", "type": "image/png" },
-    { "src": "/sky-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "/sky-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/sky-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "/sky-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ],
   "shortcuts": [
-    { "name": "New chat", "url": "/", "icons": [{"src":"/sky-192.png", "sizes":"192x192"}] },
-    { "name": "SkyAct", "url": "/?skyact", "icons": [{"src":"/sky-192.png", "sizes":"192x192"}] }
+    {
+      "name": "New chat",
+      "url": "/",
+      "icons": [
+        {
+          "src": "/sky-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "SkyAct",
+      "url": "/?skyact",
+      "icons": [
+        {
+          "src": "/sky-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    }
   ]
 }

@@ -45,13 +45,16 @@ desktop/              Optional native desktop wrapper (Go + Wails)
   host.go  host_test.go  platform_*.go  setup.nsi  build.py
 public/               Files served from / (Vite `publicDir`)
   favicon.svg  manifest.webmanifest  sky-worker.js  knowledge-credits.txt
+  sky.webp  sky-mobile.webp  sky-night.webp  sky-cloud.webp  avatar.webp
+  sky-192.png  sky-512.png   brand art, icons and the cloud mascot
 vite.config.ts  tsconfig*.json  eslint.config.js  vercel.json
 ```
 
 Files that are generated or downloaded at build/deploy time are intentionally not in
 source control: `dist/`, `server/knowledge.gz`, `inference/sky-paint.gz`,
-`inference/layout.h`, `native/sky-linux.gz`, `public/sky-*.png` and the desktop
-installers written to `public/desktop/`.
+`inference/layout.h`, `native/sky-linux.gz` and the desktop installers written to
+`public/desktop/`. The `public/` icons are committed so the manifest, service worker
+and download dialog work without running the desktop build first.
 
 ## Commands
 
@@ -64,7 +67,12 @@ npm run lint       # eslint
 ```
 
 The UI alone runs fine with `npm run dev`. Anything that talks to `/api/*` needs the
-functions running too, e.g. `vercel dev`, or a deployment.
+functions running too. Either use `vercel dev`, or proxy the dev server at a
+deployment:
+
+```bash
+SKY_API_PROXY=https://your-deployment.vercel.app npm run dev
+```
 
 ## Configuration
 

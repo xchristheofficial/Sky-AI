@@ -7,10 +7,20 @@
     <link rel="apple-touch-icon" href="/sky-192.png" />
     <link rel="preload" as="image" href="/sky.webp" media="(min-width: 801px), (orientation: landscape)" />
     <link rel="preload" as="image" href="/sky-mobile.webp" media="(max-width: 800px) and (orientation: portrait)" />
+    <link rel="preload" as="image" href="/sky-night.webp" media="(prefers-color-scheme: dark)" />
     <link rel="preload" as="image" href="/sky-cloud.webp" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="Chat with Sky AI to brainstorm ideas, write, code, and make sense of your documents. Keep your favorite conversations in one personal workspace." />
-    <meta name="theme-color" content="#d1eaff" />
+    <meta name="theme-color" content="#d1eaff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0b162c" media="(prefers-color-scheme: dark)" />
+    <meta name="color-scheme" content="light dark" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Sky AI" />
+    <meta property="og:title" content="Sky AI — Chat" />
+    <meta property="og:description" content="Chat with Sky AI to brainstorm ideas, write, code, and make sense of your documents." />
+    <!-- Crawlers need an absolute URL here; point this at the production domain. -->
+    <meta property="og:image" content="/sky-512.png" />
+    <meta name="twitter:card" content="summary_large_image" />
     <title>Sky AI — Chat</title>
     <script data-arena-recording="true">(function(){
 "use strict";
