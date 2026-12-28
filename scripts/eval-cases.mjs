@@ -1,0 +1,104 @@
+// The capability scoreboard: real questions, the answer Sky must produce from the
+// reference pack alone, and the questions where it must stay silent and let the model
+// answer. scripts/eval.mjs prints it; tests/eval.test.mjs enforces it.
+//
+// `answer`   exact string the reader sees
+// `matches`  pattern the answer must satisfy (used where a clock is involved)
+// `context`  no direct answer, but these notes must reach the model
+// `silent`   no reference answer at all — the model handles it without misleading notes
+
+export const cases = [
+  // -- capitals -------------------------------------------------------------
+  { q: 'What is the capital of Kenya?', answer: 'The capital of Kenya is **Nairobi**.' },
+  { q: "What's the capital of Japan?", answer: 'The capital of Japan is **Tokyo**.' },
+  { q: 'capital of France', answer: 'The capital of France is **Paris**.' },
+  { q: 'What is the capital city of Canada?', answer: 'The capital of Canada is **Ottawa**.' },
+  { q: 'What is the capital of the United States?', answer: 'The capital of the United States is **Washington D.C.**' },
+  { q: 'What is the capital of Brazil?', answer: 'The capital of Brazil is **Brasília**.' },
+  { q: 'What is the capital of Australia?', answer: 'The capital of Australia is **Canberra**.' },
+  { q: 'What is the capital of Nigeria?', answer: 'The capital of Nigeria is **Abuja**.' },
+  { q: 'What is capital of kenyaa?', answer: 'The capital of Kenya is **Nairobi**.' },
+
+  // -- currencies -----------------------------------------------------------
+  { q: 'What currency does Switzerland use?', answer: 'Switzerland uses the **Swiss Franc**.' },
+  { q: 'What currency does Japan use?', answer: 'Japan uses the **Yen**.' },
+  { q: 'What is the currency of Kenya?', answer: 'Kenya uses the **Kenyan Shilling**.' },
+  { q: 'What currency does Brazil use?', answer: 'Brazil uses the **Brazilian Real**.' },
+  { q: 'What currency does India use?', answer: 'India uses the **Indian Rupee**.' },
+
+  // -- continents -----------------------------------------------------------
+  { q: 'What continent is Brazil in?', answer: 'Brazil is in **South America**.' },
+  { q: 'Where is Kenya?', answer: 'Kenya is in **Africa**.' },
+  { q: 'What continent is France in?', answer: 'France is in **Europe**.' },
+  { q: 'Is Egypt in Africa?', answer: 'Yes, Egypt is in **Africa**.' },
+  { q: 'Is Japan in Asia?', answer: 'Yes, Japan is in **Asia**.' },
+  { q: 'Is Egypt in Asia?', answer: 'No, Egypt is in **Africa**.' },
+  { q: 'Is the United States in Europe?', answer: 'No, the United States is in **North America**.' },
+
+  // -- elements -------------------------------------------------------------
+  { q: 'What is the chemical symbol for gold?', answer: 'The chemical symbol for gold is **Au**.' },
+  { q: 'What is the symbol of iron?', answer: 'The chemical symbol for iron is **Fe**.' },
+  { q: 'What is the atomic number of carbon?', answer: '**Carbon** (C) has atomic number **6**. Each atom has 6 protons.' },
+  { q: 'How many protons does oxygen have?', answer: '**Oxygen** (O) has atomic number **8**. Each atom has 8 protons.' },
+  { q: 'What is the electronic configuration of gold?', answer: 'The electron configuration of gold (Au) is **[Xe]6s1 4f14 5d10**.' },
+
+  // -- places ---------------------------------------------------------------
+  { q: 'Where is Mombasa?', answer: 'Mombasa is in **Kenya**, in Africa.' },
+  { q: 'Where is Austin?', answer: 'Austin is in **Texas, United States**, in North America.' },
+  { q: 'Where is mombassa?', answer: 'Mombasa is in **Kenya**, in Africa.' },
+  { q: 'Where is Springfield?', matches: /^Several places are called Springfield\. Do you mean / },
+  { q: 'Coordinates of Mombasa', matches: /Mombasa is in \*\*Kenya\*\*.*4\.05° S, 39\.66° E/ },
+
+  // -- distance and population ---------------------------------------------
+  { q: 'How far is Nairobi from Mombasa?', matches: /Nairobi, Kenya and Mombasa, Kenya are \*\*44[0-9] km\*\* apart/ },
+  { q: 'How far is Paris from London in miles?', matches: /\*\*21[0-9] miles\*\* apart/ },
+  { q: 'What is the population of Tokyo?', matches: /^About \*\*8,3\d\d,\d\d\d\*\* people live in Tokyo, Japan/ },
+
+  // -- clock ----------------------------------------------------------------
+  { q: 'What time is it in Tokyo?', matches: /^It is \*\*\d\d:\d\d\*\* in Tokyo, Japan \(GMT\+9\)\.$/ },
+  { q: 'What day is it in Nairobi?', matches: /^It is \*\*\w+day\*\* in Nairobi, Kenya\.$/ },
+
+  // -- definitions and people ----------------------------------------------
+  { q: 'Define serendipity', answer: '**serendipity** — good luck in making unexpected and fortunate discoveries.' },
+  { q: 'What does ubiquitous mean?', matches: /^\*\*ubiquitous\*\* — being present everywhere at once/ },
+  { q: 'What is photosynthesis?', matches: /^\*\*photosynthesis\*\* — / },
+  { q: 'Who is a blacksmith?', matches: /^\*\*blacksmith\*\* — a smith who forges/ },
+  { q: 'Define serendipitty', answer: '**serendipity** — good luck in making unexpected and fortunate discoveries.' },
+
+  // -- second senses --------------------------------------------------------
+  // Two senses: the model writes the answer, the pack supplies the notes.
+  { q: 'What is love?', context: /affection/ },
+
+  // -- more shapes people actually type -------------------------------------
+  { q: 'what is the capital city of kenya', answer: 'The capital of Kenya is **Nairobi**.' },
+  { q: 'Where is Nairobi?', answer: 'Nairobi is in **Kenya**, in Africa.' },
+  { q: 'Which element has atomic number 26?', matches: /\*\*Iron\*\*/ },
+  { q: 'How many electrons does gold have?', answer: 'A neutral atom of gold has **79 electrons**, matching its 79 protons.' },
+  { q: 'distance between Tokyo and Osaka', matches: /\*\*39[0-9] km\*\* apart/ },
+  { q: 'What is the continent of Kenya?', answer: 'Kenya is in **Africa**.' },
+  { q: 'Define ubiquitous', matches: /^\*\*ubiquitous\*\* — / },
+  { q: 'Who wrote Hamlet?', silent: true },
+  { q: 'Who invented the telephone?', silent: true },
+  { q: 'Who painted the Mona Lisa?', silent: true },
+
+  // -- must stay silent -----------------------------------------------------
+  { q: 'What is the capital of Narnia?', silent: true },
+  { q: 'What is the atomic number of unobtainium?', silent: true },
+  { q: 'What is the population of Springfield?', silent: true },
+  { q: 'What currency does Wakanda use?', silent: true },
+  // No such city in the gazetteer, but the word itself is described, which is a
+  // definition question rather than a place one.
+  { q: 'Where is Atlantis?', context: /island in the Atlantic/ },
+  { q: 'What is the chemical symbol for adamantium?', silent: true },
+  { q: 'Define tehh', silent: true },
+  { q: 'What is the capital of the Moon?', silent: true },
+  { q: 'How far is the Moon from the Earth?', silent: true },
+  { q: 'a random sentence with no question in it', silent: true },
+
+  // -- questions that belong to the model, not the pack --------------------
+  { q: 'Write a poem about the sea', silent: true },
+  { q: 'Summarise this in three bullets: the report is late', silent: true },
+  { q: 'Translate hello into French', silent: true },
+  { q: 'Rewrite this sentence more formally', silent: true },
+  { q: 'What is the latest news about Kenya?', silent: true },
+];

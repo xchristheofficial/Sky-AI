@@ -115,6 +115,24 @@ async function subjectNotes(db) {
   return topics;
 }
 
+const CONTINENTS = ['africa', 'asia', 'europe', 'north america', 'south america', 'oceania', 'antarctica'];
+
+// "Is Egypt in Africa?" — answered as a yes or a no, never as a hedge.
+function membership(q) {
+  const match = q.match(new RegExp(`^is (?:the )?(.+?) (?:in|part of|located in) (${CONTINENTS.join('|').replace(/ /g, ' ')})$`));
+  if (!match) return;
+  const country = lookup('country', match[1]);
+  if (!country?.continent) return;
+  const asked = match[2];
+  const actual = country.continent.toLowerCase();
+  const yes = asked === actual || (asked === 'oceania' && actual === 'australasia');
+  return {
+    answer: `${yes ? 'Yes' : 'No'}, ${country.name} is in **${country.continent}**.`,
+    label: 'Countries List',
+    link: 'https://github.com/annexare/Countries',
+  };
+}
+
 function geography(q) {
   q = q.replace(/^(?:what is )?(?:the name of )?(.+) s (capital|currency|continent)$/, '$2 of $1')
     .replace(/^(?:what|which) currency (?:do|does) (.+) use$/, 'currency of $1');
@@ -213,12 +231,15 @@ export async function knowledgeFor(db, turns, now = new Date(), zone = '') {
   }
   const question = /^(?:who|what|when|where|which|why|how|define|describe|compare|explain|tell me|meaning of|definition of|difference between|capital of|atomic number|chemical symbol|element|give me|is|does|can|are)\b/.test(q) || text.endsWith('?');
   if (!question && q.split(' ').length > 4) return;
-  const fact = geography(q) ?? chemistry(q);
+  const fact = membership(q) ?? geography(q) ?? chemistry(q);
   if (fact) return { ...fact, context: fact.answer.replaceAll('**', '') };
   // These questions have a single, checkable answer. If the reference set does
   // not hold it, hand the question to the model unanswered: glossary notes about
   // the words "capital" or "atomic number" only mislead it.
   if (/^(?:(?:what|where|which)(?: city)? is )?(?:the )?(?:capital(?: city)?|currency|continent) (?:of|for|in) |^(?:what|which) currency (?:do|does|is) |^how (?:many|much) (?:protons|electrons|neutrons) |^(?:what is (?:the )?)?(?:chemical symbol|symbol|atomic number|number of protons|electron(?:ic)? configuration) (?:of|for|in) /.test(q)) return;
+  // Authorship is not in the pack. "Who wrote Hamlet?" must not be answered with a
+  // note defining a hamlet — the model knows who wrote it, the dictionary does not.
+  if (/^who (?:wrote|painted|composed|invented|discovered|designed|founded|directed|authored|created)\b/.test(q)) return;
 
   const topic = subject(q);
   const phrase = ` ${q} `;

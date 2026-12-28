@@ -44,6 +44,9 @@ server/               Modules used only by the functions
   geo.js              Distances and city populations from the packed places
 scripts/
   build-knowledge.mjs Builds the reference pack (npm run build:knowledge)
+  bench-knowledge.mjs Times a cold question against the old single-blob pack
+  eval-cases.mjs      The capability scoreboard's questions and expected answers
+  eval.mjs            Prints the scoreboard (npm run eval)
 tests/                server suites under node:test, client suites under vitest
   client/             assistant + SkyAct behaviour in jsdom (npm run test:client)
 inference/            Server-side model code, never bundled into the client
@@ -79,6 +82,7 @@ npm run test:server   # reference pack, prompt, request envelope
 npm run test:client   # title, image and search parsing, SkyAct file safety
 npm run build:knowledge   # regenerate server/knowledge/ (~5.8 MB in 64 shards)
 npm run bench:knowledge   # what the sharding buys: cold-question timings
+npm run eval              # capability scoreboard: 67 real questions
 ```
 
 The UI alone runs fine with `npm run dev`. Anything that talks to `/api/*` needs the
@@ -113,6 +117,11 @@ question in a serverless container therefore inflates the few hundred kilobytes 
 needs instead of all 25 MB, and only those shards stay in memory. `npm run
 bench:knowledge` measures it: a cold question averages ~5 ms here, against ~65 ms to
 inflate the single blob, with definitions paying for one letter's worth of words.
+
+`npm run eval` prints the scoreboard — 67 real questions with the answer each must
+produce, the notes a two-sense word must supply, and the questions that must be left to
+the model — and `tests/eval.test.mjs` enforces it, so a capability cannot regress
+quietly.
 
 A missed term is retried against its sorted neighbourhood (`server/fuzzy.js`), so
 "capital of kenyaa" and "where is mombassa" still answer, while short words are left

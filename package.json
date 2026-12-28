@@ -12,7 +12,8 @@
     "preview": "vite preview",
     "test:server": "node --test tests/*.test.mjs",
     "test:client": "vitest run",
-    "bench:knowledge": "node scripts/bench-knowledge.mjs"
+    "bench:knowledge": "node scripts/bench-knowledge.mjs",
+    "eval": "node scripts/eval.mjs"
   },
   "dependencies": {
     "@fontsource-variable/dm-sans": "^5.3.1",
