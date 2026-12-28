@@ -1,8 +1,14 @@
-import type { Unit } from 'convert';
-import { Decimal } from 'decimal.js';
+// What Sky asks for, and how it reads the answer back.
+//
+// The exact answers — letters, arithmetic, units, document highlights, facts already in
+// the conversation — live in lib/quick/, because each is a self-contained rule set.
 import { answerHead, cutRepetition, trimSignOff } from './answer-text';
-import { requestSky } from './api';
+import { arithmetic } from './quick/math';
+import { countLetters } from './quick/letters';
 import { dateMath } from './dates';
+import { highlights } from './quick/highlights';
+import { recall } from './quick/recall';
+import { requestSky } from './api';
 import type { Turn, Profile, Mode, Source } from './types';
 
 export function makeTitle(turn: Turn) {
@@ -67,6 +73,7 @@ export function codingTask(turns: Turn[]) {
 
 // Reserve room in the model's small context for relevant older turns and passages,
 // rather than always using just the beginning of an attached file.
+
 function focusedTurns(turns: Turn[]) {
   const question = turns[turns.length - 1];
   const keywords = (text: string) => new Set(text.toLowerCase().match(/[\p{L}\d_]{3,}/gu)?.map(w => w.replace(/^([a-z]{4,}[^s])s$/, '$1')));
@@ -115,166 +122,6 @@ function focusedTurns(turns: Turn[]) {
   return selected;
 }
 
-function recall(turns: Turn[], query: string) {
-  const ask = query.match(/^(?:what(?:'s| is| was)|(?:do you )?remember|can you recall) my ([\p{L} -]{1,40})[.?!]*$/iu);
-  if (!ask) return;
-  const key = ask[1].toLowerCase().trim().replace('favourite', 'favorite');
-  const pattern = new RegExp(`\\bmy ${key.replace('favorite', 'favou?rite')} (?:is|was) ([^.,;!?\\n]{1,90})`, 'i');
-  for (let i = turns.length - 2; i >= 0; i--) {
-    const turn = turns[i];
-    if (turn.role !== 'user') continue;
-    const fact = turn.text.match(pattern) ?? (key === 'name' ? turn.text.match(/\bcall me ([\p{L}'-]+)/iu) : null);
-    if (fact) return `You told me your ${key} is **${fact[1].trim().replace(/([*_`[\]])/g, '\\$1')}**.`;
-  }
-}
-
-// Resolve verifiable numerical questions with decimal arithmetic, not token prediction.
-const Num = Decimal.clone({ precision: 170, toExpPos: 170, toExpNeg: -15 });
-
-// Solve first-degree equations on both sides of '=' without evaluating user code.
-function linearEquation(text: string) {
-  const q = text.replace(/^(?:for [a-z]|the equation)\s*:?\s*/i, '').replace(/\s*[,;]?\s*for [a-z]$/i, '').replace(/\s+/g, '');
-  if (q.length > 300 || !/^[a-z\d.+*-]+=[a-z\d.+*-]+$/i.test(q)) return;
-  const vars = new Set(q.match(/[a-z]/gi));
-  if (vars.size !== 1) return;
-  const variable = [...vars][0];
-  if (variable.toLowerCase() === 'e') return;
-  let slope = new Num(0), constant = new Num(0);
-  for (const [index, side] of q.split('=').entries()) {
-    const terms = side.match(/[+-]?[^+-]+/g);
-    if (!terms || terms.join('') !== side) return;
-    for (const term of terms) {
-      const match = term.match(/^([+-]?)(\d*\.?\d+)?(\*?[a-z])?$/i);
-      if (!match || !match[2] && (!match[3] || match[3].startsWith('*'))) return;
-      const value = new Num(match[2] || 1).times((match[1] === '-' ? -1 : 1) * (index ? -1 : 1));
-      if (match[3]) slope = slope.plus(value); else constant = constant.minus(value);
-    }
-  }
-  if (slope.isZero()) return constant.isZero() ? `Every value of **${variable}** satisfies this equation.` : 'There is **no solution**: the variable terms cancel, but the constants differ.';
-  const value = constant.div(slope).toSignificantDigits(16);
-  return `**${variable} ${slope.times(value).eq(constant) ? '=' : '≈'} ${value}**\n\nCollecting like terms gives \`${slope}${variable} = ${constant}\`. Divide both sides by ${slope}.`;
-}
-
-async function conversion(query: string) {
-  const direct = query.match(/^(?:convert\s+)?([+-]?[\d.]+)\s*([\p{L}°²³ ]+?)\s+(?:in|to|into|as)\s+([\p{L}°²³ ]+)$/iu);
-  const inverse = query.match(/^how many ([\p{L}°²³ ]+?) (?:are (?:there )?)?in (?:an? |one |([\d.]+)\s*)?([\p{L}°²³ ]+)$/iu);
-  if (!direct && !inverse) return;
-  const { default: convert, getMeasureKind, MeasureKind } = await import('convert');
-  const value = Number(direct?.[1] ?? inverse?.[2] ?? 1);
-  if (!Number.isFinite(value)) return;
-  const unit = (name: string) => {
-    const symbol = name.trim().replace(/^degrees?\s+/i, '').replace(/^°?\s*([cfk])$/i, (_, s) => s.toUpperCase());
-    return (getMeasureKind(symbol) === undefined ? symbol.toLowerCase() : symbol) as Unit;
-  };
-  const from = unit(direct?.[2] ?? inverse![3]);
-  const to = unit(direct?.[3] ?? inverse![1]);
-  if (getMeasureKind(from) === undefined || getMeasureKind(from) !== getMeasureKind(to)) return;
-  const kind = getMeasureKind(from);
-  const result = convert(value, from).to(to);
-  if (!Number.isFinite(result)) return;
-  const nearZero = kind === MeasureKind.Temperature && Math.abs(result) < 1e-12;
-  const rounded = nearZero ? 0 : Number(result.toPrecision(12));
-  const relation = nearZero || Math.abs(result - rounded) <= Math.abs(result) * 1e-14 ? '=' : '≈';
-  const basis = /\b(months?|years?)\b/i.test(query) ? ' (using 30-day months and 365-day years)' : '';
-  return `${value} ${from} ${relation} **${rounded} ${to}**${basis}`;
-}
-
-async function arithmetic(query: string) {
-  if (query.length > 260 || !/\d|^how many/i.test(query)) return;
-  const q = query.replace(/^(?:(?:please|what(?:['’]s| is)|how much is|solve|compute|calculate|evaluate|the value of|the answer to)[:\s]+)+/i, '')
-    .replace(/[=?.\s]+$/, '').replace(/−/g, '-').replace(/(\d),(?=\d{3}(?:\D|$))/g, '$1');
-  const converted = linearEquation(q) ?? await conversion(q);
-  if (converted) return converted;
-  const compare = q.match(/^(?:which(?: is|['’]s)? )?(larger|greater|bigger|smaller|less|higher|lower|compare)[:,]?\s+(-?\d+(?:\.\d+)?)\s*(?:,|or|and|vs\.?)\s*(-?\d+(?:\.\d+)?)$/i);
-  if (compare) {
-    const [, word, a, b] = compare;
-    const diff = new Num(a).cmp(b);
-    if (!diff) return `**${a} and ${b} are equal.**`;
-    const first = (diff > 0) !== /smaller|less|lower/i.test(word);
-    return `**${first ? a : b}** is ${/^compare$/i.test(word) ? 'larger' : word.toLowerCase()}. (${a} ${diff > 0 ? '>' : '<'} ${b})`;
-  }
-  const change = q.match(/^(?:the )?(?:percent(?:age)? )?(?:increase|decrease|change) from (\d+(?:\.\d+)?) to (\d+(?:\.\d+)?)$/i);
-  if (change) {
-    const delta = new Num(change[2]).minus(change[1]);
-    if (delta.isZero()) return 'There is no change.';
-    if (+change[1] === 0) return `The change is **${delta}**. A percentage change from zero is undefined.`;
-    const percent = delta.abs().times(100).div(change[1]).toSignificantDigits(12);
-    return `A change of **${delta}** (${percent}% ${delta.isPositive() ? 'increase' : 'decrease'}).`;
-  }
-  const percent = q.match(/^(?:what|which) percent(?:age)? (?:is (\d+(?:\.\d+)?) of (\d+(?:\.\d+)?)|of (\d+(?:\.\d+)?) is (\d+(?:\.\d+)?))$/i);
-  if (percent) {
-    const total = percent[2] ?? percent[3];
-    if (!+total) return 'The percentage is undefined because the total is zero.';
-    return `**${new Num(percent[1] ?? percent[4]).times(100).div(total).toSignificantDigits(12)}%**`;
-  }
-  const clean = q.replace(/\bplus\b/gi, '+').replace(/\bminus\b/gi, '-').replace(/\*\*|\bto the power of\b/gi, '^')
-    .replace(/multiplied by|times|×|(\d)\s*x(?=\s*\d)/gi, '$1*').replace(/divided by|÷/gi, '/')
-    .replace(/(?:%|\bpercent)\s*of\b/gi, '/100*').replace(/\bsquared\b|²/gi, '^2').replace(/\bcubed\b|³/gi, '^3')
-    .replace(/(?:the )?square root of|sqrt|√/gi, '√').replace(/^factorial of (\d+)$/i, '$1!').trim();
-  if (clean.length > 1000 || !/^[\d.\s+*/^()!√-]+$/.test(clean) || !/[\d)]\s*[+*/^!-]|√/.test(clean)) return;
-  const t = clean.match(/[\d.]+|[()+*/^!√-]/g) ?? [];
-  let p = 0;
-  function atom(): Decimal {
-    const tok = t[p++];
-    if (tok === '√') return atom().sqrt();
-    if (tok === '(') { const n = sum(); return t[p++] === ')' ? n : new Num(NaN); }
-    return new Num(tok && /^\d*\.?\d+$/.test(tok) ? tok : NaN);
-  }
-  function power(): Decimal {
-    if (t[p] === '-') { p++; return power().negated(); }
-    if (t[p] === '+') { p++; return power(); }
-    const n = atom();
-    if (t[p] === '!') {
-      p++;
-      if (!n.isInteger() || n.isNegative() || n.gt(100)) return new Num(NaN);
-      let product = new Num(1);
-      for (let i = 2; i <= n.toNumber(); i++) product = product.times(i);
-      return product;
-    }
-    if (t[p] === '^') { p++; const exp = power(); return exp.abs().lte(10000) ? n.pow(exp) : new Num(NaN); }
-    return n;
-  }
-  function product(): Decimal {
-    let n = power();
-    while (t[p] === '*' || t[p] === '/') n = t[p++] === '*' ? n.times(power()) : n.div(power());
-    return n;
-  }
-  function sum(): Decimal {
-    let n = product();
-    while (t[p] === '+' || t[p] === '-') n = t[p++] === '+' ? n.plus(product()) : n.minus(product());
-    return n;
-  }
-  const value = sum();
-  if (p !== t.length) return;
-  if (!value.isFinite()) return 'I couldn’t find a finite real result. Check the expression for division by zero, invalid roots or unsupported powers.';
-  const rounded = value.isInteger() ? value : value.toSignificantDigits(16);
-  return `\`${q}\` ${rounded.equals(value) ? '=' : '≈'} **${rounded}**`;
-}
-
-// Count characters directly: language models see subword tokens, not individual letters.
-function countLetters(text: string) {
-  const match = text.match(/^how many (?:times does (?:the letter )?[“"'‘]?([\p{L}])[”"'’]? (?:appear|occur)|(?:letter )?[“"'‘]?([\p{L}])[”"'’]?(?:['’]?s)?|letters) (?:are (?:there )?)?in (?:the word )?["'“‘`]?([\p{L}]+)["'”’`]?\s*[?.!]*$/iu);
-  if (!match) return;
-  const letter = match[1] || match[2];
-  const word = match[3];
-  const count = [...word].filter(c => !letter || c.toLowerCase() === letter.toLowerCase()).length;
-  return letter ? `The letter **${letter}** appears **${count}** ${count === 1 ? 'time' : 'times'} in “${word}”.` : `“${word}” has **${count}** ${count === 1 ? 'letter' : 'letters'}.`;
-}
-
-// Rank sentences by the distribution of important words without sending the file elsewhere.
-function highlights(source: string, n: number) {
-  const sentences = Array.from(new Intl.Segmenter(undefined, { granularity: 'sentence' }).segment(source), s => s.segment.trim()).filter(s => s.length > 16);
-  if (sentences.length < 5) return;
-  const counts = new Map<string, number>();
-  const words = sentences.map(sentence => new Set(sentence.toLowerCase().match(/\p{L}{4,}/gu)?.filter(w => !/^(that|this|with|about|there|into|from|they|were|have|been|will|what|than|each|when|your|which|their|some|also|more|these|then|such|would|should|could|where|while|other|only)$/.test(w))));
-  for (const row of words) for (const word of row) counts.set(word, (counts.get(word) ?? 0) + 1);
-  const ranked = words.map((row, i) => ({ i, weight: Array.from(row).reduce((total, word) => total + Math.log(1 + (counts.get(word) ?? 0)), 0) / Math.pow(row.size + 1, .72) }));
-  const best = ranked.sort((a, b) => b.weight - a.weight).slice(0, Math.min(n, Math.ceil(sentences.length / 3))).sort((a, b) => a.i - b.i);
-  return '**Key points**\n\n' + best.map(({ i }) => '- ' + sentences[i].replace(/^[*#>-]+\s*/, '')).join('\n\n');
-}
-
-// Resolve short follow-ups only against a previous public search. Never send
-// attached documents, ordinary chat history or custom instructions to a search engine.
 export function searchQuery(turns: Turn[]) {
   const question = turns.at(-1)!.text.trim();
   const previous = turns.at(-3);
