@@ -3,6 +3,9 @@
 // what would make the question answerable, or which switch turns on the missing capability.
 const RETRY = 'Try again in a moment';
 
+/** What this build can answer without a model — the same list the stand-in gives. */
+const BUILT_IN = 'a fact, a sum, a percentage, a date, a conversion, a country, a code or a word';
+
 /**
  * @param {{ reason?: string, reference?: { answer?: string, label?: string }, question?: string }} context
  * @returns {{ answer: string, label: string }}
@@ -16,6 +19,8 @@ export function fallbackAnswer({ reason = 'model', reference, question = '' } = 
     timeout: 'The model took too long to answer.',
     early: 'The answer stopped early.',
     model: 'The model could not be reached.',
+    // No model is attached to this build at all: "try again" would be a promise it cannot keep.
+    offline: 'This build has no language model attached, so I can’t write new prose here.',
   }[reason] ?? 'The model could not be reached.';
 
   // A reference answer is the best thing to offer: it is exact, and it is not the model.
@@ -27,9 +32,12 @@ export function fallbackAnswer({ reason = 'model', reference, question = '' } = 
   }
 
   const live = /\b(?:today|current(?:ly)?|latest|recent|news|price|rate|weather|score|who is the (?:president|prime minister|ceo))\b/i.test(question);
+  if (reason === 'offline') {
+    return { answer: `${opening} Ask me ${BUILT_IN} and the answer is exact. Or connect a model to this deployment — then open questions like this one are answered by it, not by an apology.`, label: 'Sky' };
+  }
   const advice = live
     ? 'This one needs a current source: turn on **Search** in the prompt bar and ask again.'
-    : 'Ask me again, or narrow the question and I will answer from what is built in.';
+    : `Ask me ${BUILT_IN} and I will answer from what is built in.`;
   return { answer: `${opening} ${advice} ${RETRY}.`, label: 'Sky' };
 }
 

@@ -20,7 +20,7 @@ import { membership } from './answers/membership.js';
 import { PROFILE_SHAPES, profileAnswer } from './answers/profile/index.js';
 import { RANKING_SHAPES, rankingAnswer } from './answers/ranking/index.js';
 import { SHAPES as CODE_SHAPES, codes } from './answers/codes.js';
-import { definitionAnswer } from './answers/words.js';
+import { definitionAnswer, spellingAnswer } from './answers/words.js';
 import { followQuestion } from './answers/follow.js';
 import { repairIntent } from './answers/repair.js';
 import { explode } from './swarm/parts.js';
@@ -170,6 +170,10 @@ export async function knowledgeFor(db, turns, now = new Date(), zone = '') {
     const { passage, topic: label, link } = best.item;
     return { answer: passage, label, link, context: passage };
   }
+  // "Spell receive" is an instruction, not a question, and it is exact when the pack knows the
+  // word — so it is answered before the gate that sends non-questions to the model.
+  const spelling = spellingAnswer(q);
+  if (spelling) return spelling;
   if (!question) return undefined;
 
   const definition = definitionAnswer(q, topic);

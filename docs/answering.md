@@ -98,3 +98,30 @@ sentence matches what actually happened.
   deployment with a broken database answers everything the pack holds.
 - **A repair cannot invent.** The intent repair only rewrites words the dictionary does not
   know, at most twelve of them, and only after a first attempt found nothing.
+
+## Without a model
+
+A checkout has no model and no key, and a preview is the first place a person meets Sky. So the
+answers that need no model at all are answered anyway:
+
+- **`server/stand-in.js`** — the social half of a conversation: greetings (including *habari*,
+  *jambo*, *asante*), *who are you*, *what can you do*, thanks, farewells, the date in the
+  person's zone, and a joke. Every line is deterministic and true, and the capability answer
+  only lists things this build can actually do. "Hello" must never come back as "the model could
+  not be reached".
+- **Spelling** — `spell necessary` is exact when the pack holds the word: the letters are the
+  headword's own, so nothing is guessed.
+- **A mass ounce against a volume is a fluid ounce.** `how many ounces in a cup` has one
+  answer, `8 fl oz`; against a mass unit the ounce stays a mass ounce. The other side decides.
+- **The fallback says which failure it is.** `offline` means no model is attached to this build,
+  so there is no *try again in a moment* — that would be a promise the build cannot keep. It
+  names what does work, and that connecting a model to the deployment is what changes it.
+
+`define happy` used to throw: the second sense of a word was passed to a string helper as if it
+were a string, and the person got a blank bubble. A reference layer may decline to answer; it
+may never throw — senses with no usable gloss are skipped, and a malformed gloss is declined
+rather than trusted.
+
+In development, `vite.config.ts` watches `server/` and `dev/` and restarts, because those
+modules are imported once and cached: without it an edit to an answer looks exactly like a fix
+that did not work.

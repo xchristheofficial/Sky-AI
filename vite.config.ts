@@ -9,7 +9,8 @@ import type { Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 
-const API_DIR = join(dirname(fileURLToPath(import.meta.url)), 'api')
+const ROOT = dirname(fileURLToPath(import.meta.url))
+const API_DIR = join(ROOT, 'api')
 const BODY_LIMIT = 4 * 1024 * 1024
 
 /** The subset of the Vercel request that the routes under api/ actually read. */
@@ -83,6 +84,14 @@ function devApi(): Plugin {
     apply: 'serve',
     configureServer(server) {
       const logger = server.config.logger
+      // The server modules are imported once and then cached by the module graph, so without
+      // this an edit under server/ leaves the preview answering from the previous version until
+      // the process is restarted by hand — which looks exactly like a fix that did not work.
+      // Vite already restarts for its own config; the answer code deserves the same.
+      server.watcher.add([join(ROOT, 'server'), join(ROOT, 'dev')])
+      server.watcher.on('change', file => {
+        if (file.endsWith('.js') || file.endsWith('.ts') || file.endsWith('.mjs')) void server.restart().catch(() => {})
+      })
       server.middlewares.use('/api', (req, res) => {
         const reply = decorate(res)
         // One line per request: a preview that fails in the browser and not in curl is a
