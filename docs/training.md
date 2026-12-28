@@ -24,7 +24,7 @@ the weights:
 ## The corpus
 
 ```bash
-npm run corpus        # corpus/sky-corpus.jsonl — 393,938 pairs, 82 MB, ~2 s
+npm run corpus        # corpus/sky-corpus.jsonl — 393,944 pairs, 82 MB, ~2 s
 ```
 
 Every row of the pack becomes the question it answers, in the shape a ChatML fine-tune
@@ -45,7 +45,7 @@ expects:
 | element | 2,013 |
 | currency | 302 |
 | language | 40 |
-| ranking | 240 |
+| ranking | 246 |
 | quick | 29 |
 
 The generator (`scripts/corpus/records.mjs`) is one function per kind, and it is *not*
@@ -66,5 +66,5 @@ The output is gitignored. It is derived data, it is 82 MB, and it takes two seco
 4. Ship the adapter beside the pinned GGUF, with its own digest — the same way weights are
    pinned today.
 
-Until that exists, the pack plus the readers answer 161 scored questions in ~250 ms without a
+Until that exists, the pack plus the readers answer 177 scored questions in ~250 ms without a
 model at all, which is the cheaper way to be right.

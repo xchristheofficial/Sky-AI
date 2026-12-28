@@ -27,3 +27,23 @@ test('a place the pack cannot rank stays silent', () => {
   assert.equal(superlative('what is the biggest city in narnia', lookup), undefined);
   assert.equal(superlative('what is the capital of kenya', lookup), undefined);
 });
+
+// A continent is not a country and not a name: "the biggest city in Africa" needs its own row
+// and falls back to it only after the country row misses.
+test('a continent answers for its biggest city', async () => {
+  const { superlative } = await import('../../../server/answers/ranking/superlative.js');
+  const { lookup } = await import('./fixture.mjs');
+  const africa = superlative('what is the biggest city in africa', lookup);
+  assert.match(africa.answer, /\*\*Lagos\*\*, with 9,000,000 people/);
+  assert.match(africa.answer, /in Africa/);
+  // A country row still wins for a country: Kenya is not a continent.
+  assert.match(superlative('what is the biggest city in kenya', lookup).answer, /Nairobi/);
+  // And a continent nobody ranks stays silent.
+  assert.equal(superlative('what is the biggest city in narnia', lookup), undefined);
+});
+
+test('a continent name keeps its capitals, a country name keeps its small words', async () => {
+  const { superlative } = await import('../../../server/answers/ranking/superlative.js');
+  const { lookup } = await import('./fixture.mjs');
+  assert.match(superlative('what is the largest country in north america', lookup)?.answer ?? '', /North America/);
+});

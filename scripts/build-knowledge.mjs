@@ -386,6 +386,23 @@ for (const [country, list] of citiesIn) {
   const best = list.sort((a, b) => b.population - a.population).slice(0, 3);
   if (best.length) rows.set(`ranking:city ${normalize(country)}`, { order: 'largest', kind: 'place', country, list: best });
 }
+// "The biggest city in Africa" is neither a country nor a name to look up: the continent is
+// the subject, so it gets a row of its own, one per continent.
+// Country names come in two forms — the summary says "the United States", the place records
+// say "United States" — so both keys are registered. Without this, the biggest cities of the
+// United States and the United Kingdom were missing from their own continents.
+const continentOf = new Map();
+for (const entry of summary.values()) {
+  continentOf.set(normalize(entry.name), entry.continent);
+  continentOf.set(normalize(entry.name.replace(/^the /, '')), entry.continent);
+}
+for (const continent of regions) {
+  const inContinent = [...citiesIn.entries()]
+    .filter(([country]) => continentOf.get(normalize(country)) === continent)
+    .flatMap(([, list]) => list)
+    .sort((a, b) => b.population - a.population);
+  if (inContinent.length) rank(`city population ${continent}`, { order: 'largest', kind: 'place', field: 'population', continent, list: inContinent.slice(0, 5) });
+}
 
 /* --------------------------------------------------------------- Elements -- */
 

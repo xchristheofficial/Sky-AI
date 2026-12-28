@@ -4,7 +4,11 @@ import { lookup as packLookup } from '../../pack/index.js';
 import { commas } from '../profile/country.js';
 
 const SOURCE = { label: 'World Countries', link: 'https://github.com/mledoze/countries' };
-const shown = name => name.replace(/^the /, '').replace(/^./, letter => letter.toUpperCase());
+// "north america" arrives folded, and a continent is two words that both carry a capital;
+// the small connectors inside a name ("Democratic Republic of the Congo") do not.
+const SMALL = new Set(['of', 'the', 'and', 'in', 'de', 'la', 'del', 'du', 'on']);
+const shown = name => name.replace(/^the /, '').split(' ').map((word, index) => (index && SMALL.has(word) ? word : word.replace(/^./, letter => letter.toUpperCase()))).join(' ');
+
 
 const PATTERNS = [
   { key: 'country count', pattern: /^how many countries (?:are there|exist|are in the world)(?: in total)?$/ },

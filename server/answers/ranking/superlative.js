@@ -22,7 +22,11 @@ export const SHAPES = [...COUNTRY, ...CITY];
 
 const smallest = q => /smallest|tiniest/.test(q);
 const rank = (lookup, key) => lookup('ranking', key);
-const shown = name => name.replace(/^the /, '').replace(/^./, letter => letter.toUpperCase());
+// "north america" arrives folded, and a continent is two words that both carry a capital;
+// the small connectors inside a name ("Democratic Republic of the Congo") do not.
+const SMALL = new Set(['of', 'the', 'and', 'in', 'de', 'la', 'del', 'du', 'on']);
+const shown = name => name.replace(/^the /, '').split(' ').map((word, index) => (index && SMALL.has(word) ? word : word.replace(/^./, letter => letter.toUpperCase()))).join(' ');
+
 
 export function superlative(q, lookup = packLookup) {
   for (const pattern of COUNTRY) {
@@ -48,7 +52,10 @@ export function superlative(q, lookup = packLookup) {
     if (!match) continue;
     const subject = match[1]?.trim();
     const world = /^the (?:world|globe)$/.test(subject ?? '') || !subject;
-    const value = world ? rank(lookup, 'city population') : rank(lookup, `city ${subject}`);
+    // A country first ("the biggest city in Japan"), then a continent ("in Africa"): the
+    // continent rows hold only the top cities, which is all a superlative needs.
+    const value = world ? rank(lookup, 'city population')
+      : rank(lookup, `city ${subject}`) ?? rank(lookup, `city population ${subject}`);
     if (!value?.list?.length) return undefined;
     const [first] = value.list;
     return {

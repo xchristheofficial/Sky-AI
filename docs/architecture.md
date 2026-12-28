@@ -18,7 +18,7 @@ Everything under `server/` is pure: it takes strings and a lookup function and r
 objects. It never reads a request, a secret or a database row, except for the one module
 that deliberately does (`server/topics.js`, which reads the public subject notes). That is
 what lets the whole reference layer be tested with `node --test` and no network, and why
-the scoreboard can run 161 real questions in 250 ms.
+the scoreboard can run 177 real questions in 250 ms.
 
 `api/` is the only place that knows about HTTP, Supabase, tokens or the model process.
 

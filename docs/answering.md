@@ -35,8 +35,10 @@ tries, in this order:
    Rankings are the one family that is not a name lookup: "the largest country" has no term
    to search for, so the pack carries the precomputed answer instead — ten rows of ranked
    countries by area, per-continent rankings, the top cities of every country, and the counts
-   (247 countries, 45 landlocked, 118 elements). It costs 240 rows and answers in the same
-   microsecond as a lookup.
+   (247 countries, 45 landlocked, 118 elements), and — because a continent is neither a
+   country nor a name — the biggest cities of each continent, so "the biggest city in Africa"
+   answers without a lookup at all. It costs 246 rows and answers in the same microsecond as
+   a lookup.
 6. **Stand-aside rules.** A question with a checkable single answer that the pack does not
    hold (authorship, an element it does not have, a capital it cannot find) returns
    `undefined` rather than glossary notes about the words in it. `FACT_SHAPES` covers the

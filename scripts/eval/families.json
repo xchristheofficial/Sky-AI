@@ -131,7 +131,8 @@
     "100-what-is-the-atomic-mass-of-unobtainium.mjs",
     "101-what-is-the-density-of-happiness.mjs",
     "102-synonyms-of-a-word-with-none-recorded.mjs",
-    "103-how-many-people-live-in-a-county.mjs"
+    "103-how-many-people-live-in-a-county.mjs",
+    "177-what-is-the-biggest-city-in-narnia.mjs"
   ],
   "questions that belong to the model, not the pack": [
     "104-write-a-poem-about-the-sea.mjs",
@@ -174,7 +175,11 @@
     "137-how-many-countries-are-landlocked.mjs",
     "138-how-many-countries-are-in-africa.mjs",
     "139-how-many-countries-are-in-narnia.mjs",
-    "140-what-is-the-largest-city-in-japan.mjs"
+    "140-what-is-the-largest-city-in-japan.mjs",
+    "173-what-is-the-biggest-city-in-africa.mjs",
+    "174-what-is-the-largest-city-in-asia.mjs",
+    "175-what-is-the-most-populous-city-in-europe.mjs",
+    "176-what-is-the-biggest-city-in-north-america.mjs"
   ],
   "exact answers": [
     "141-what-is-15-of-240.mjs",
