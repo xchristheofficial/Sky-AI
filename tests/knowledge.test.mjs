@@ -18,6 +18,17 @@ let workspace;
 const rows = [
   ['country:kenya', { name: 'Kenya', capital: 'Nairobi', currency: 'Kenyan Shilling', continent: 'Africa' }],
   ['country:united states', { name: 'the United States', capital: 'Washington D.C.', currency: 'US Dollar', continent: 'North America' }],
+  ['place:austin', [
+    { name: 'Austin', region: 'Texas', country: 'United States', continent: 'North America', lat: 30.27, lon: -97.74, id: 4671654, population: 1028225 },
+    { name: 'Austin', region: 'Minnesota', country: 'United States', continent: 'North America', lat: 43.67, lon: -92.97, id: 5016884, population: 25138 },
+  ]],
+  ['place:mombasa', [
+    { name: 'Mombasa', region: '', country: 'Kenya', continent: 'Africa', lat: -4.05, lon: 39.66, id: 186301, population: 1208333 },
+  ]],
+  ['place:springfield', [
+    { name: 'Springfield', region: 'Missouri', country: 'United States', continent: 'North America', lat: 37.22, lon: -93.29, id: 4409896, population: 169176 },
+    { name: 'Springfield', region: 'Massachusetts', country: 'United States', continent: 'North America', lat: 42.1, lon: -72.59, id: 4951788, population: 155929 },
+  ]],
   ['element:au', { name: 'Gold', symbol: 'Au', number: 79, configuration: '[Xe] 4f14 5d10 6s1' }],
   ['element:gold', { name: 'Gold', symbol: 'Au', number: 79, configuration: '[Xe] 4f14 5d10 6s1' }],
   ['element:79', { name: 'Gold', symbol: 'Au', number: 79, configuration: '[Xe] 4f14 5d10 6s1' }],
@@ -75,6 +86,20 @@ test('accepts the article and possessive forms people actually type', async () =
 test('reports currency and continent in a sentence', async () => {
   assert.equal((await ask('What currency does Kenya use?')).answer, 'Kenya uses the **Kenyan Shilling**.');
   assert.equal((await ask('What is the continent of Kenya?')).answer, 'Kenya is in **Africa**.');
+});
+
+test('locates a city, with coordinates when asked for them', async () => {
+  assert.equal((await ask('Where is Mombasa?')).answer, 'Mombasa is in **Kenya**, in Africa.');
+  assert.match((await ask('What are the coordinates of Mombasa?')).answer, /4\.05° S, 39\.66° E/);
+});
+
+test('a clearly dominant city answers directly, comparable ones ask which', async () => {
+  // Austin, Texas is 40× bigger than Austin, Minnesota: answer it.
+  assert.equal((await ask('Where is Austin?')).answer, 'Austin is in **Texas, United States**, in North America.');
+  // Springfield, Missouri and Springfield, Massachusetts are the same size: ask.
+  const ambiguous = await ask('Where is Springfield?');
+  assert.match(ambiguous.answer, /^Several places are called Springfield\. Do you mean /);
+  assert.match(ambiguous.answer, /Missouri, United States/);
 });
 
 test('finds elements by name, symbol and atomic number', async () => {

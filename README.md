@@ -36,6 +36,7 @@ api/                  Vercel serverless functions (one file per /api/<name> rout
 server/               Modules used only by the functions
   desktop-request.js  Normalises desktop (text/plain) and browser requests
   knowledge.js        Packed reference library + retrieval
+  prompt.js           ChatML prompt assembly, evidence rules, context budget
 scripts/
   build-knowledge.mjs Builds the reference pack (npm run build:knowledge)
 tests/                node:test suites for server/ (npm test)
@@ -92,9 +93,12 @@ npm run build:knowledge     # ~4s, writes server/knowledge.gz
 
 `scripts/build-knowledge.mjs` reads pinned upstream works (WordNet 3.1 via
 `wordnet-db`, Countries via `countries-list`, ISO 4217 currency names via
-`currency-codes`, the PubChem periodic table via `periodic-table-data`), folds every
-term the way the runtime folds a question, and writes `type:term<TAB>JSON` rows sorted
-by UTF-8 key — the layout `server/knowledge.js` binary-searches without parsing.
+`currency-codes`, the PubChem periodic table via `periodic-table-data`, GeoNames
+settlements via `all-the-cities`), folds every term the way the runtime folds a
+question, and writes `type:term<TAB>JSON` rows sorted by UTF-8 key — the layout
+`server/knowledge.js` binary-searches without parsing. City lookups carry population,
+so "where is Austin" answers Texas directly while "where is Springfield" asks which
+one: only genuinely comparable candidates produce a question.
 Senses follow WordNet's own frequency ranking, so `love` answers with affection rather
 than with its last-listed sense. Sources, transformations and licences are listed in
 `public/knowledge-credits.txt`.

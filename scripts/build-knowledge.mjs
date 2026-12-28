@@ -162,6 +162,43 @@ for (const country of Object.values(countries)) {
   for (const term of [country.name, ...(country.alias ?? [])]) put('country', term, value);
 }
 
+/* ----------------------------------------------------------------- Places -- */
+
+// GeoNames records via all-the-cities: name, coordinates, population and the
+// geoname id used for the source link. Cities under 15 000 people are left out,
+// which keeps the pack small and keeps "where is X" answers meaningful.
+const cities = require('all-the-cities');
+const REGIONS = {
+  US: { AL: 'Alabama', AK: 'Alaska', AZ: 'Arizona', AR: 'Arkansas', CA: 'California', CO: 'Colorado', CT: 'Connecticut', DE: 'Delaware', DC: 'District of Columbia', FL: 'Florida', GA: 'Georgia', HI: 'Hawaii', ID: 'Idaho', IL: 'Illinois', IN: 'Indiana', IA: 'Iowa', KS: 'Kansas', KY: 'Kentucky', LA: 'Louisiana', ME: 'Maine', MD: 'Maryland', MA: 'Massachusetts', MI: 'Michigan', MN: 'Minnesota', MS: 'Mississippi', MO: 'Missouri', MT: 'Montana', NE: 'Nebraska', NV: 'Nevada', NH: 'New Hampshire', NJ: 'New Jersey', NM: 'New Mexico', NY: 'New York', NC: 'North Carolina', ND: 'North Dakota', OH: 'Ohio', OK: 'Oklahoma', OR: 'Oregon', PA: 'Pennsylvania', RI: 'Rhode Island', SC: 'South Carolina', SD: 'South Dakota', TN: 'Tennessee', TX: 'Texas', UT: 'Utah', VT: 'Vermont', VA: 'Virginia', WA: 'Washington', WV: 'West Virginia', WI: 'Wisconsin', WY: 'Wyoming', PR: 'Puerto Rico' },
+  CA: { AB: 'Alberta', BC: 'British Columbia', MB: 'Manitoba', NB: 'New Brunswick', NL: 'Newfoundland and Labrador', NS: 'Nova Scotia', NT: 'Northwest Territories', NU: 'Nunavut', ON: 'Ontario', PE: 'Prince Edward Island', QC: 'Quebec', SK: 'Saskatchewan', YT: 'Yukon' },
+  AU: { ACT: 'Australian Capital Territory', NSW: 'New South Wales', NT: 'Northern Territory', QLD: 'Queensland', SA: 'South Australia', TAS: 'Tasmania', VIC: 'Victoria', WA: 'Western Australia' },
+};
+
+const places = new Map();
+for (const city of cities) {
+  if (!(city.population >= 15000) || !Array.isArray(city.loc?.coordinates)) continue;
+  const country = countries[city.country];
+  const key = normalize(city.name ?? '');
+  if (!country || !key) continue;
+  const [lon, lat] = city.loc.coordinates;
+  const list = places.get(key) ?? [];
+  list.push({
+    name: city.name,
+    region: REGIONS[city.country]?.[city.adminCode] ?? '',
+    country: country.name,
+    continent: continents[country.continent],
+    lat: Math.round(lat * 100) / 100,
+    lon: Math.round(lon * 100) / 100,
+    id: city.cityId,
+    population: city.population,
+  });
+  places.set(key, list);
+}
+for (const [term, list] of places) {
+  // Biggest first, four at most: enough to offer "did you mean" without noise.
+  rows.set(`place:${term}`, list.sort((a, b) => b.population - a.population).slice(0, 4));
+}
+
 /* --------------------------------------------------------------- Elements -- */
 
 const elements = require('periodic-table-data/periodicTableData.json');
@@ -185,4 +222,4 @@ writeFileSync(output, gzipSync(plain, { level: 9 }));
 
 const count = type => sorted.filter(([key]) => key.startsWith(type + ':')).length;
 console.log(`knowledge.gz  ${(statSync(output).size / 1048576).toFixed(2)} MB from ${(plain.length / 1048576).toFixed(2)} MB of rows`);
-console.log(`  words ${count('word')}  countries ${count('country')}  elements ${count('element')}`);
+console.log(`  words ${count('word')}  countries ${count('country')}  places ${count('place')}  elements ${count('element')}`);

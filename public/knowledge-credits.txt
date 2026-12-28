@@ -592,9 +592,15 @@ SOFTWARE.
 
 Place records from GeoNames · https://www.geonames.org/
 Licensed under CC BY 4.0 · https://creativecommons.org/licenses/by/4.0/
-Via geonamescache 3.0.2. Selected named places and administrative fields, normalized names, consolidated duplicates and rounded coordinates. No endorsement implied.
+Via all-the-cities 3.1.0, which packages the GeoNames gazetteer. Settlements of
+15 000 people or more, biggest four per name, coordinates rounded to two decimals,
+state and province names resolved for the United States, Canada and Australia.
+No endorsement implied.
 
 ----------------------------------------------------------------------
+
+all-the-cities: MIT License, Copyright (c) 2018 Nabil Ashraf
+(https://github.com/zeke/all-the-cities)
 
 Copyright (C) 2021 by Ramiro Gómez (https://ramiro.org/)
 
@@ -660,3 +666,8 @@ packed buffer. Definitions keep the first two WordNet senses in WordNet's own
 frequency order, minus example quotations. Country rows carry name, capital,
 currency name and continent. Element rows are reachable by name, symbol and atomic
 number. No conversation, upload or personal detail is part of this material.
+
+----------------------------------------------------------------------
+
+Chat prompts: server/prompt.js. The wording, the evidence rules and the context
+budget are covered by tests/prompt.test.mjs.

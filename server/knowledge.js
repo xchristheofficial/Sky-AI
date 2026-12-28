@@ -82,10 +82,13 @@ function geography(q) {
   // A town named Earth or Mars is not usually the subject of “Where is Earth?”.
   const meanings = lookup('word', name);
   if (meanings && !q.includes('city of ') && !meanings.some(s => /\b(?:city|capital|town|village|port|municipality|seaport|resort|metropolis|borough|suburb)\b/i.test(s.definition))) return;
-  const place = places[0];
   const where = p => [p.region, p.country].filter(Boolean).join(', ');
-  if (places.length > 1) {
-    const options = new Intl.ListFormat('en', { type: 'disjunction' }).format([...places.map(where), 'another location']);
+  const [place, next] = places;
+  // Only ask which one was meant when the biggest match is not clearly the one
+  // people mean: Austin, Texas outranks Austin, Minnesota by a wide margin.
+  const comparable = next && !(place.population && next.population && place.population >= next.population * 8);
+  if (comparable) {
+    const options = new Intl.ListFormat('en', { type: 'disjunction' }).format([...places.slice(0, 3).map(where), 'another location']);
     return { answer: `Several places are called ${place.name}. Do you mean ${options}?` };
   }
   const coords = /coordinates/.test(q) ? ` Its coordinates are about ${Math.abs(place.lat)}° ${place.lat < 0 ? 'S' : 'N'}, ${Math.abs(place.lon)}° ${place.lon < 0 ? 'W' : 'E'}.` : '';
