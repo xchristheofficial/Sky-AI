@@ -1,0 +1,52 @@
+# The HTTP API
+
+Eleven serverless functions under `api/`, each a default-exported handler. The browser
+calls them through `src/lib/api.ts`, which adds the Supabase session token and normalises
+errors.
+
+| route | method | what it does |
+| --- | --- | --- |
+| `chats` | GET / POST / PATCH / DELETE | conversation list and messages for the signed-in workspace |
+| `prompts` | GET | starter prompts for the empty state |
+| `modes` | GET | the four answer modes and their token budgets |
+| `response` | POST | the answering stream (below) |
+| `search` | POST | web results for Search mode, with snippets and citations |
+| `images` | POST | text-to-image, through the native renderer |
+| `vision` | POST | describe or read an attached image |
+| `voice` | POST | speech for a spoken reply |
+| `attachments` | POST | extract text from a document or archive |
+| `workspace` | GET | the anonymous workspace id the app stores in the session |
+| `db-*` | — | helpers, not routes: `db-client.js`, `db-wake.js` |
+
+## `POST /api/response`
+
+The only route that streams. The body carries the turns, the mode key, the standing
+preferences, `web`, `voice`, and the caller's IANA `zone` (so "what time is it" works
+without naming a city). The response is newline-delimited JSON:
+
+```json
+{"status":"Thinking"}
+{"piece":"Nairobi"}
+{"done":true}
+```
+
+Before the model is touched, `knowledgeFor` is asked. If the pack answers, the single
+`piece` is the finished sentence followed by its source link, then `done` — no model, no
+tokens, no latency.
+
+Other fields the client may see: `{"status":"Using the compact model","reason":"capacity"}`,
+`{"unavailable":true}` when inference cannot start, and `{"error":"…"}` for a rejected
+request.
+
+## Model lifecycle
+
+`api/response.js` downloads a pinned GGUF (with its SHA-256), caches it in the function's
+own storage, and runs `native/llama`-based inference in a child process. Nothing about a
+conversation is sent to a model host: the weights are fetched, the work is local. If the
+large model does not fit, the route says so and falls back to the compact one.
+
+## Errors
+
+Every handler answers with `{ error }` and a status that matches: 400 for a malformed body,
+401 for no session, 429 when the model is busy, 503 when inference is unavailable. The
+client shows the message and a Retry action.
