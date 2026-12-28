@@ -6,6 +6,8 @@ let workspace = '';
 try { workspace = localStorage.getItem(storageKey) || ''; } catch { /* ephemeral browser */ }
 export const restoringDesktop = desktop && !!workspace;
 let starting: Promise<Profile> | undefined;
+// Set once the app knows a plain request loses its workspace on the way out.
+let envelope = false;
 
 const catalog = (name: string) => name === 'prompts' || name === 'modes' || name.startsWith('modes?');
 
@@ -19,7 +21,26 @@ export class ApiError extends Error {
   }
 }
 
+const carried = (name: string) => name === 'workspace' || name === 'chats';
+
+/**
+ * The desktop transport, used here as a fallback: the method and the id travel in the body.
+ *
+ * A body is the one part of a request a proxy has to forward, so this is what is left when a
+ * request arrives stripped of the headers that carry the workspace. `api/` and the dev server
+ * already understand it, because the desktop window has always had to avoid headers it cannot
+ * preflight.
+ */
+function envelopeRequest(name: string, method: string, payload?: unknown, signal?: AbortSignal) {
+  return fetch(apiPath(name) + '?desktop=1', {
+    method: 'POST', signal, cache: 'no-store', redirect: 'error', credentials: 'omit',
+    headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+    body: JSON.stringify({ method, workspace, body: payload }),
+  });
+}
+
 export function requestSky(name: string, method: string, payload?: unknown, signal?: AbortSignal) {
+  if (!desktop && envelope && carried(name)) return envelopeRequest(name, method, payload, signal);
   // No OPTIONS round trip from a custom WebView scheme. Keep the ID out of
   // URLs and out of model requests, and never forward it across redirects.
   if (desktop && (name === 'workspace' || name === 'chats' || name === 'response' || name === 'voice')) {
@@ -31,7 +52,13 @@ export function requestSky(name: string, method: string, payload?: unknown, sign
   }
   const headers: Record<string, string> = {};
   if (payload !== undefined) headers['Content-Type'] = 'application/json';
-  if (workspace && !catalog(name) && name !== 'response') headers.Authorization = 'Bearer ' + workspace;
+  if (workspace && !catalog(name) && name !== 'response') {
+    headers.Authorization = 'Bearer ' + workspace;
+    // The same capability, in a header that is not a credential: a preview proxy in front of a
+    // dev server is entitled to strip `authorization`, and when it does every read the app
+    // makes is anonymous — which looks exactly like a workspace that cannot be opened.
+    headers['X-Sky-Workspace'] = workspace;
+  }
   return fetch(apiPath(name), {
     method, headers, signal, cache: 'no-store', body: payload === undefined ? undefined : JSON.stringify(payload),
   });
@@ -57,6 +84,17 @@ export async function api<T = unknown>(name: string, method = 'GET', payload?: u
   if (!response || (startupRead && (response.status === 408 || response.status >= 500))) {
     await new Promise(resolve => setTimeout(resolve, 600));
     response = await request();
+  }
+  // A workspace read can arrive anonymous even though the app sent the id, because a proxy in
+  // front of a dev server is entitled to drop `authorization` — and may drop any header it does
+  // not know. One 401 is answered by the envelope; if that works the session keeps using it.
+  if (!desktop && !envelope && response.status === 401 && workspace && carried(name)) {
+    // A failure here is the same 401 the plain request already had, so it changes nothing.
+    const retried = await envelopeRequest(name, method, payload, timed ? startupDeadline() : signal);
+    if (retried.ok) {
+      envelope = true;
+      response = retried;
+    }
   }
   if (!response.ok && /^(?:images|search|voice|attachments|vision)\b/.test(name)) {
     const issue = await response.json().catch(() => null);

@@ -25,6 +25,33 @@ test('reads a browser request from the header and body', () => {
   assert.equal(res.statusCode, 0);
 });
 
+test('reads the workspace from the header a proxy will not strip', () => {
+  // Some proxies in front of a preview drop `authorization`; the same opaque id in a plain
+  // header has to be enough, or every read the app makes arrives anonymous.
+  const res = reply();
+  const result = clientRequest(
+    { method: 'GET', headers: { 'x-sky-workspace': ' cap-789 ' }, body: undefined, query: {} },
+    res,
+  );
+  assert.deepEqual(result, { method: 'GET', workspace: 'cap-789', body: undefined });
+  assert.equal(res.statusCode, 0);
+});
+
+test('the bearer wins when both headers are present', () => {
+  const res = reply();
+  const result = clientRequest(
+    { method: 'GET', headers: { authorization: 'Bearer abc-123', 'x-sky-workspace': 'cap-789' }, query: {} },
+    res,
+  );
+  assert.equal(result.workspace, 'abc-123');
+});
+
+test('no header at all is still no workspace', () => {
+  const res = reply();
+  const result = clientRequest({ method: 'GET', headers: {}, query: {} }, res);
+  assert.equal(result.workspace, '');
+});
+
 test('reads a desktop request from the text/plain envelope', () => {
   const res = reply();
   const result = clientRequest(

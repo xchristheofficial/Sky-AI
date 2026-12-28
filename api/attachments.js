@@ -1,5 +1,6 @@
 import supabase from './db-client.js';
 import { randomUUID } from 'node:crypto';
+import { workspaceOf } from '../server/desktop-request.js';
 
 const uuid = /^[a-f\d]{8}-[a-f\d]{4}-4[a-f\d]{3}-[89ab][a-f\d]{3}-[a-f\d]{12}$/i;
 const storage = supabase.storage.from('sky-files');
@@ -8,11 +9,11 @@ const maxBytes = 25 * 1024 * 1024;
 export default async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Sky-Workspace');
   if (req.method === 'OPTIONS') return res.status(204).end();
   res.setHeader('Cache-Control', 'private, no-store');
   try {
-    const owner = req.headers.authorization?.replace(/^Bearer /, '') || '';
+    const owner = workspaceOf(req);
     if (!uuid.test(owner)) return res.status(401).json({ error: 'Reopen your workspace to use files.' });
     const path = key => `${owner}/uploads/${key}`;
     if (req.method === 'GET') {

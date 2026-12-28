@@ -1,5 +1,6 @@
 import supabase from './db-client.js';
 import { tmpdir } from 'node:os';
+import { workspaceOf } from '../server/desktop-request.js';
 
 export const maxDuration = 100;
 let pending;
@@ -17,12 +18,12 @@ async function load() {
 export default async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Sky-Workspace');
   if (req.method === 'OPTIONS') return res.status(204).end();
   res.setHeader('Cache-Control', 'private, no-store');
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
   try {
-    const workspace = req.headers.authorization?.replace(/^Bearer /, '') || '';
+    const workspace = workspaceOf(req);
     if (!/^[a-f0-9-]{36}$/i.test(workspace)) return res.status(401).json({ error: 'Reopen Sky to read pictures.' });
     const { image, readText } = req.body ?? {};
     if (typeof image !== 'string' || image.length > 2200000 || !image.startsWith('/9j/')) return res.status(400).json({ error: 'Invalid image preview.' });
