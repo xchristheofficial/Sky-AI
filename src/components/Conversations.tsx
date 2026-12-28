@@ -90,6 +90,24 @@ export function Conversations({ turns, generating, status, error, onRetry, onEdi
     setSpeaking(i);
     window.speechSynthesis.speak(utterance);
   };
+  // A screen reader hears "Sky is thinking" from the status line, but nothing when the
+  // answer lands: a reply that is already on screen is not announced by itself.
+  const [announcement, setAnnouncement] = useState('');
+  const wasGenerating = useRef(false);
+  useEffect(() => {
+    const last = turns.at(-1);
+    if (wasGenerating.current && !generating && !error && last?.role === 'assistant' && last.text) {
+      setAnnouncement('Answer ready. ' + last.text
+        .replace(/```[^`]*```/g, ' code block ')
+        .replace(/!\[[^\]]*\]\([^)]*\)/g, '')
+        .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
+        .replace(/[#*_`>|]/g, '')
+        .replace(/\s+/g, ' ')
+        .trim()
+        .slice(0, 300));
+    }
+    wasGenerating.current = generating;
+  }, [generating, turns, error]);
   const waiting = generating && turns.at(-1)?.role !== 'assistant';
   return <div className="conversation" aria-label="Conversation">
     {turns.map((turn, index) => {
@@ -124,6 +142,7 @@ export function Conversations({ turns, generating, status, error, onRetry, onEdi
     })}
     {waiting && <div className="speaker thinking" role="status"><SkyMark size={28} />{status}<span className="loading-dots"><i /><i /><i /></span></div>}
     {waiting && !!pendingSources.length && <SourceList sources={pendingSources} />}
+    <div className="sr-only" role="status" aria-live="polite">{announcement}</div>
     {!generating && (error || turns.at(-1)?.role === 'user') && <div className="reply-error" role="alert"><CircleAlert size={17} /><span>{error || 'This response was interrupted.'}</span><button onClick={onRetry}><RefreshCw size={14} />Retry</button></div>}
   </div>;
 }

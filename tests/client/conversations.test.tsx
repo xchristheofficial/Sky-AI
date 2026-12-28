@@ -61,6 +61,44 @@ describe('Conversations', () => {
     expect(host.querySelector('[role="status"]')?.textContent).toContain('Thinking');
   });
 
+  it('announces a finished answer to a screen reader, once', async () => {
+    await import('../../src/components/AnswerBody');
+    host = document.createElement('div');
+    document.body.append(host);
+    root = createRoot(host);
+    const props = {
+      generating: true, status: 'Thinking', error: '', onRetry: () => {}, onEdit: () => {},
+      notify: () => {}, pendingSources: [], onSkyAct: () => {},
+    };
+    const turns: Turn[] = [{ role: 'user', text: 'Where is Mombasa?' }];
+    await act(async () => { root!.render(<Conversations {...props} turns={turns} />); });
+    await flush();
+    expect(host.querySelector('[role="status"][aria-live="polite"]')?.textContent).toBe('');
+
+    const done: Turn[] = [...turns, { role: 'assistant', text: 'Mombasa is in **Kenya**.[1](https://example.com)' }];
+    await act(async () => { root!.render(<Conversations {...props} generating={false} turns={done} />); });
+    await flush();
+    const live = host.querySelector('[role="status"][aria-live="polite"]')?.textContent ?? '';
+    expect(live).toContain('Answer ready.');
+    expect(live).toContain('Mombasa is in Kenya.');
+    expect(live).not.toContain('**');
+    expect(live).not.toContain('https://example.com');
+  });
+
+  it('does not announce an answer that failed', async () => {
+    host = document.createElement('div');
+    document.body.append(host);
+    root = createRoot(host);
+    const turns: Turn[] = [{ role: 'user', text: 'Hi' }, { role: 'assistant', text: 'partial' }];
+    const props = { status: '', error: 'Network failed', onRetry: () => {}, onEdit: () => {}, notify: () => {}, pendingSources: [], onSkyAct: () => {} };
+    await act(async () => { root!.render(<Conversations {...props} turns={turns} generating />); });
+    await flush();
+    await act(async () => { root!.render(<Conversations {...props} turns={turns} generating={false} />); });
+    await flush();
+    expect(host.querySelector('[role="status"][aria-live="polite"]')?.textContent).toBe('');
+    expect(host.querySelector('[role="alert"]')?.textContent).toContain('Network failed');
+  });
+
   it('offers a retry when a response was interrupted', async () => {
     const host = await mount([{ role: 'user', text: 'Hi' }], false);
     expect(host.querySelector('[role="alert"]')?.textContent).toContain('interrupted');
