@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { gunzipSync } from 'node:zlib';
 import { clockFor, parseClock } from './clock.js';
+import { geoFor, parseDistance, parsePopulation } from './geo.js';
 
 // Immutable reference snapshot. Rows are sorted by UTF-8 key (type:term<TAB>JSON).
 // Search the shared byte buffer in place; only parse the entries a question needs.
@@ -134,6 +135,15 @@ export async function knowledgeFor(db, turns, now = new Date(), zone = '') {
     // A clock question we cannot place (no city, no browser zone) should go to the
     // model unanswered rather than come back with a dictionary entry for "time".
     if (parseClock(text)) return;
+  }
+  // Distance and population use the same packed place records: coordinates for the
+  // great-circle distance, the GeoNames population for the count.
+  if (text.length <= 200) {
+    const geo = geoFor(text, name => lookup('place', name));
+    if (geo) return geo;
+    // Same reasoning as the clock: an unanswerable "how far" is not a question about
+    // the words "far" or "population".
+    if (parseDistance(text) || parsePopulation(text)) return;
   }
   if (text.length > 420 || turns.some(t => t.context != null) || /[\n`<>]|https?:|^\/|\b(?:today|current(?:ly)?|latest|recent|live|news|now|my|your|rewrite|translate|write|poem|story|roleplay)\b/i.test(text)) return;
   let q = cleanQuestion(text);

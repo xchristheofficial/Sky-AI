@@ -597,6 +597,11 @@ Via all-the-cities 3.1.0, which packages the GeoNames gazetteer. Settlements of
 state and province names resolved for the United States, Canada and Australia.
 No endorsement implied.
 
+These records also answer two kinds of question: "how far is Nairobi from Mombasa" is
+the great-circle distance between the two coordinates, and "what is the population of
+Tokyo" is the population above. Those figures are city proper, from the release this
+package carries — not a live census — and the answer states as much.
+
 ----------------------------------------------------------------------
 
 all-the-cities: MIT License, Copyright (c) 2018 Nabil Ashraf

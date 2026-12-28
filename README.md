@@ -40,6 +40,7 @@ server/               Modules used only by the functions
   knowledge.js        Packed reference library + retrieval
   prompt.js           ChatML prompt assembly, evidence rules, context budget
   clock.js            Local time and date from the packed IANA zones
+  geo.js              Distances and city populations from the packed places
 scripts/
   build-knowledge.mjs Builds the reference pack (npm run build:knowledge)
 tests/                server suites under node:test, client suites under vitest
@@ -102,10 +103,12 @@ npm run build:knowledge     # ~4s, writes server/knowledge.gz
 `currency-codes`, the PubChem periodic table via `periodic-table-data`, GeoNames
 settlements via `all-the-cities`), folds every term the way the runtime folds a
 question, and writes `type:term<TAB>JSON` rows sorted by UTF-8 key — the layout
-`server/knowledge.js` binary-searches without parsing. City lookups carry population and an
+`server/knowledge.js` binary-searches without parsing. City lookups carry population, coordinates and an
 IANA time zone, so "where is Austin" answers Texas directly while "where is
-Springfield" asks which one, and `server/clock.js` answers local time and dates from
-the zone alone — no network, no inference. The client passes the browser's zone with
+Springfield" asks which one, `server/clock.js` answers local time and dates from the
+zone alone, and `server/geo.js` answers "how far is Nairobi from Mombasa" with the
+great-circle distance between the two packed coordinates and "what is the population
+of Tokyo" with the GeoNames city count — no network, no inference. The client passes the browser's zone with
 each reply request, so "what time is it" works without naming a city.
 Senses follow WordNet's own frequency ranking, so `love` answers with affection rather
 than with its last-listed sense. Sources, transformations and licences are listed in
