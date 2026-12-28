@@ -19,6 +19,38 @@ errors.
 | `health` | GET | whether the reference pack shipped: shard count, size, rows per kind |
 | `db-*` | — | helpers, not routes: `db-client.js`, `db-wake.js` |
 
+## Running the routes locally
+
+`npm run dev` serves the app and the routes: `vite.config.ts` mounts a middleware that imports
+the handler in `api/<name>.js` and hands it a Vercel-shaped request (`method`, `headers`,
+`body`, `query`) and response (`status`, `json`, `send`, `setHeader`, `write`, `end`). Anything
+that reads only the repository — `/api/health` is the example — answers in development exactly
+as it does in production.
+
+Two things make the preview usable without a database or a model:
+
+- **A workspace on disk.** `dev/workspace.ts` answers `workspace`, `chats`, `prompts` and `modes`
+  with the same shapes and the same refusals as `api/`, and stores everything in
+  `.dev-workspace.json` (gitignored). Without it the app opens, asks `POST /api/workspace`,
+  gets a 503 and shows "Sky couldn't connect to your workspace" — a preview nobody can type
+  into.
+- **The reference layer for `/api/response`.** `dev/respond.ts` does what the real handler does
+  before it touches the model: ask `knowledgeFor` and stream the packed answer. A question the
+  pack cannot answer gets the same fallback text production writes when inference fails, so
+  the blank-bubble case is visible rather than silent. No tokens are generated: there is no
+  model in a checkout.
+
+Every other route needs the deployment environment and says so in JSON instead of failing
+silently:
+
+```json
+{"error":"This route needs the deployment environment","detail":"supabaseUrl is required.","hint":"Set SKY_API_PROXY=https://your-deployment.vercel.app to send /api there instead."}
+```
+
+Before this middleware existed, Vite served `api/health.js` as a module: the browser asked for
+JSON and got JavaScript, and every route looked broken in development while being fine in
+production.
+
 ## `POST /api/response`
 
 The only route that streams. The body carries the turns, the mode key, the standing
