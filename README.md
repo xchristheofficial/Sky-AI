@@ -100,11 +100,12 @@ npm run eval              # capability scoreboard: 180 real questions
 npm run ask -- "…"        # ask anything and see which layer answered, and why
 ```
 
-The UI runs fine with `npm run dev`, and so do the API routes that need nothing but the
-repository: `vite.config.ts` runs the real handlers under `api/` in development (the ones that
-read the pack, like `/api/health`, answer for real). Routes that need the deployment —
-Supabase, the model — return a JSON explanation that says which. To send `/api/*` to a real
-deployment instead:
+`npm run dev` runs the API too: `vite.config.ts` mounts the handlers under `api/` behind
+Vercel-shaped requests, so `/api/health` reports the pack that is on disk. Two dev-only
+stand-ins make the preview usable without Supabase or a model — a workspace kept in
+`.dev-workspace.json` (`dev/workspace.ts`), and `/api/response` answering from the reference
+layer (`dev/respond.ts`), which is what production does before it reaches for a model. To send
+`/api/*` to a real deployment instead:
 
 ```bash
 SKY_API_PROXY=https://your-deployment.vercel.app npm run dev

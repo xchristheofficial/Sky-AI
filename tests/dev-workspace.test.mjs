@@ -1,0 +1,79 @@
+// The dev stand-in for Supabase: if this drifts from api/, the preview breaks in a way no
+// production test would catch.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtempSync, readFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+// The dev backend is TypeScript, and it is loaded the way `npm run dev` loads it: through
+// Node's type stripping. A runtime without it cannot run this file, and says so.
+const strip = process.features.typescript;
+const skip = !strip && 'this runtime cannot strip types';
+
+const store = join(mkdtempSync(join(tmpdir(), 'sky-dev-')), 'workspace.json');
+process.env.SKY_DEV_WORKSPACE = store;
+const { devWorkspace, DEV_ROUTES } = strip ? await import('../dev/workspace.ts') : {};
+
+function exchange(name, method, { body, workspace } = {}) {
+  const out = { status: undefined, body: undefined, ended: false, headers: {} };
+  const res = {
+    status(code) { out.status = code; return res; },
+    json(value) { out.body = value; return res; },
+    setHeader(key, value) { out.headers[key] = value; },
+    end() { out.ended = true; return res; },
+  };
+  const req = { method, headers: workspace ? { authorization: `Bearer ${workspace}` } : {}, body, query: {} };
+  return devWorkspace(name, req, res).then(() => out);
+}
+
+const uuid = () => crypto.randomUUID();
+
+test('the app can open a workspace and read it back', { skip }, async () => {
+  const created = await exchange('workspace', 'POST', { body: {} });
+  assert.equal(created.status, 201);
+  assert.match(created.body.id, /^[0-9a-f-]{36}$/);
+
+  const read = await exchange('workspace', 'GET', { workspace: created.body.id });
+  assert.equal(read.status, 200);
+  assert.equal(read.body.name, 'Guest user');
+  assert.equal(read.body.mode, 'auto');
+
+  const updated = await exchange('workspace', 'PUT', { workspace: created.body.id, body: { name: 'Chris', theme: 'dark' } });
+  assert.equal(updated.body.name, 'Chris');
+  assert.equal(updated.body.theme, 'dark');
+});
+
+test('a chat round-trips, and is on disk afterwards', { skip }, async () => {
+  const { body: { id } } = await exchange('workspace', 'POST', { body: {} });
+  const chat = uuid();
+  const saved = await exchange('chats', 'POST', {
+    workspace: id,
+    body: { id: chat, title: 'Hello', messages: [{ role: 'user', text: 'hi' }, { role: 'assistant', text: 'Hello!' }] },
+  });
+  assert.equal(saved.status, 201);
+  const list = await exchange('chats', 'GET', { workspace: id });
+  assert.equal(list.body.length, 1);
+  assert.equal(list.body[0].title, 'Hello');
+  const disk = JSON.parse(readFileSync(store, 'utf8'));
+  assert.equal(disk.chats[id][chat].messages.length, 2);
+  const removed = await exchange('chats', 'DELETE', { workspace: id, body: { id: chat } });
+  assert.equal(removed.body.ok, true);
+  assert.deepEqual((await exchange('chats', 'GET', { workspace: id })).body, []);
+});
+
+test('it refuses what api/ refuses', { skip }, async () => {
+  assert.equal((await exchange('workspace', 'GET', {})).status, 401);
+  assert.equal((await exchange('workspace', 'GET', { workspace: uuid() })).status, 404);
+  assert.equal((await exchange('chats', 'POST', { workspace: uuid(), body: { id: 'nope', title: 'x', messages: [] } })).status, 400);
+});
+
+test('the composer has modes and the library has prompts', { skip }, async () => {
+  const modes = await exchange('modes', 'GET');
+  assert.ok(modes.body.some(mode => mode.key === 'auto'));
+  assert.ok(modes.body.every(mode => mode.instruction && mode.tokens > 0));
+  const prompts = await exchange('prompts', 'GET');
+  assert.ok(prompts.body.length > 0);
+  assert.ok(prompts.body.every(prompt => prompt.title && prompt.category && prompt.body));
+  assert.deepEqual(DEV_ROUTES, ['workspace', 'chats', 'prompts', 'modes']);
+});

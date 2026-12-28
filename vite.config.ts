@@ -3,6 +3,8 @@ import type { IncomingMessage, ServerResponse } from 'node:http'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { defineConfig, loadEnv } from 'vite'
+import { devRespond } from './dev/respond'
+import { DEV_ROUTES, devWorkspace } from './dev/workspace'
 import type { Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
@@ -93,6 +95,17 @@ function devApi(): Plugin {
             const request = req as RouteRequest
             request.body = await readBody(req)
             request.query = Object.fromEntries(url.searchParams)
+            // The four routes the app needs before it can talk to a model have a local
+            // stand-in, so the preview opens with a workspace instead of an error banner.
+            if (DEV_ROUTES.includes(name)) {
+              const handled = await devWorkspace(name, request, reply)
+              if (handled !== undefined) return
+            }
+            // The model cannot run in a checkout; the reference layer can. Answer from it.
+            if (name === 'response' && req.method === 'POST') {
+              await devRespond(request, reply)
+              return
+            }
             // Re-import when the route file changes, so an edit does not need a restart.
             const stamp = statSync(file).mtimeMs
             const module = await import(`${pathToFileURL(file).href}?v=${stamp}`)
