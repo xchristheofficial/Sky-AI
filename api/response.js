@@ -1,6 +1,7 @@
 import supabase from './db-client.js';
 import { clientRequest } from '../server/desktop-request.js';
 import { knowledgeFor } from '../server/knowledge.js';
+import { failurePiece } from '../server/fallback.js';
 import { promptFor } from '../server/prompt.js';
 import { validZone } from '../server/clock.js';
 import { createHash } from 'node:crypto';
@@ -127,6 +128,9 @@ export default async function handler(req, res) {
   let closed = false;
   let child;
   let timeout;
+  // Hoisted: the failure path needs to know what was asked and what the pack already said.
+  let request = '';
+  let reference;
   const send = value => { if (!closed && !res.writableEnded) res.write(JSON.stringify(value) + '\n'); };
   res.once('close', () => { closed = true; if (child && child.exitCode === null) child.kill(); });
   try {
@@ -136,7 +140,7 @@ export default async function handler(req, res) {
     const coding = mode.key === 'code';
     res.status(200);
     res.setHeader('Content-Type', 'application/x-ndjson; charset=utf-8');
-    const request = turns.at(-1).text.trim();
+    request = turns.at(-1).text.trim();
     const live = /\b(current(?:ly)?|today|right now|latest|live|real[- ]time)\b/i.test(request)
       && /\b(prices?|stock|exchange rate|forecast|weather|scores?|standings|news|headlines|president|prime minister|ceo|officeholder|version|market cap|election results)\b/i.test(request);
     if (!coding && live && !turns.at(-1).context && /^(?:who|what|which|how much|give me|show me|tell me|check)\b/i.test(request)) {
@@ -144,7 +148,7 @@ export default async function handler(req, res) {
       send({ done: true });
       return res.end();
     }
-    const reference = !web && (style === 'auto' || style === 'fast')
+    reference = !web && (style === 'auto' || style === 'fast')
       ? await knowledgeFor(supabase, turns, new Date(), validZone(zone)).catch(() => undefined) : undefined;
     if (closed) return;
     if (reference?.answer && !preference.trim()) {
@@ -215,7 +219,12 @@ export default async function handler(req, res) {
     console.error('Inference unavailable:', err.message);
     if (closed) return;
     if (!res.headersSent) return res.status(503).json({ error: 'Inference unavailable' });
-    send({ unavailable: true });
+    // A question never dead-ends. The stream has already started, so the honest thing is to
+    // finish it with what we do know: the reference answer when there is one, and otherwise
+    // the reason plus the switch that would answer it.
+    const { piece, fallback } = failurePiece(err, { reference, question: request });
+    send({ piece, fallback });
+    send({ done: true });
     res.end();
   } finally {
     clearTimeout(timeout);

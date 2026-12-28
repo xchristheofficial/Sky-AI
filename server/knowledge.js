@@ -19,6 +19,7 @@ import { geography } from './answers/geography.js';
 import { membership } from './answers/membership.js';
 import { PROFILE_SHAPES, profileAnswer } from './answers/profile/index.js';
 import { RANKING_SHAPES, rankingAnswer } from './answers/ranking/index.js';
+import { SHAPES as CODE_SHAPES, codes } from './answers/codes.js';
 import { definitionAnswer } from './answers/words.js';
 import { followQuestion } from './answers/follow.js';
 import { repairIntent } from './answers/repair.js';
@@ -48,7 +49,7 @@ const LONGEST_CLOCK = 160;
 const LONGEST_PLACE = 200;
 
 /** The readers that answer a single fact from the pack, in the order they are tried. */
-const readers = (q, repair) => membership(q) ?? geography(q) ?? profileAnswer(q, lookup) ?? rankingAnswer(q, lookup) ?? chemistry(q)
+const readers = (q, repair) => membership(q) ?? geography(q) ?? profileAnswer(q, lookup) ?? rankingAnswer(q, lookup) ?? codes(q, lookup) ?? chemistry(q)
   ?? countryFacts(q, lookup) ?? elementFacts(q, lookup) ?? relationFacts(q, lookup);
 
 // High-confidence facts can be read directly. For open-ended questions, give
@@ -125,7 +126,9 @@ export async function knowledgeFor(db, turns, now = new Date(), zone = '') {
 
   if (text.length > LONGEST_QUESTION || turns.some(t => t.context != null) || live(text)) return undefined;
   let q = cleanQuestion(text);
-  const question = QUESTION.test(q) || text.endsWith('?');
+  // "country code of brazil" asks a question without a question mark, and a code shape is
+  // narrow enough to say so.
+  const question = QUESTION.test(q) || text.endsWith('?') || CODE_SHAPES.some(pattern => pattern.test(q));
   if (!question && q.split(' ').length > 4) return undefined;
 
   let fact = readers(q);
@@ -151,10 +154,14 @@ export async function knowledgeFor(db, turns, now = new Date(), zone = '') {
   // A superlative or a count the pack cannot make ("the largest country in Narnia") is a
   // question about a fact, not about the words in it.
   if (RANKING_SHAPES.some(pattern => pattern.test(q))) return undefined;
+  if (CODE_SHAPES.some(pattern => pattern.test(q))) return undefined;
 
   const topic = subject(q);
   const phrase = ` ${q} `;
-  const matches = (await subjectNotes(db)).map(item => {
+  // The subject notes are a database read, and a question must still be answerable when the
+  // database is not: the pack does not depend on it, so neither does this.
+  const subjects = await subjectNotes(db).catch(() => []);
+  const matches = subjects.map(item => {
     const terms = item.terms.filter(t => phrase.includes(` ${t} `));
     return { item, score: Math.max(0, ...terms.map(t => t === topic || t === q ? 1000 : t.length)) };
   }).filter(match => match.score).sort((a, b) => b.score - a.score);

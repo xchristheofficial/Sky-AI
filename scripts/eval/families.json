@@ -189,5 +189,13 @@
     "153-what-date-is-30-days-after-1-january-2026.mjs",
     "154-what-date-is-2-weeks-before-1-march-2026.mjs",
     "155-how-many-days-until-31-december-2026.mjs"
+  ],
+  "codes": [
+    "156-what-is-the-country-code-for-kenya.mjs",
+    "157-what-is-the-iso-code-for-japan.mjs",
+    "158-what-is-the-calling-code-for-kenya.mjs",
+    "159-what-is-the-language-code-for-swahili.mjs",
+    "160-what-is-the-iso-code-for-french.mjs",
+    "161-what-is-the-internet-domain-for-kenya.mjs"
   ]
 }

@@ -24,6 +24,11 @@ npm run check         # lint, build, both suites, and the scoreboard
 | `quick/` | arithmetic, percentages and conversions, one file per kind |
 | `dates/` | date parsing, calendar arithmetic, and the date questions |
 | `answers/ranking/` | superlatives, comparisons, counts — the questions with no name to look up |
+| `codes.test.mjs` | country and language codes, and that "country code" is never a domain |
+| `any-question.test.mjs` | for any input at all: no throw, no hang, no half-answer, no injected role |
+| `fallback.test.mjs` | what gets said when the model cannot answer, and which switch to flip |
+| `api-response.test.mjs` | the chat handler refuses what it cannot serve, and says why |
+| `health.test.mjs` | `/api/health` against the pack that is actually on disk |
 | `pack-properties.test.mjs` | every packed fact still answers, in one sentence, reachable by typing |
 | `swarm/` | the fan-out, the vote, the arbitration, the trace, the place candidates |
 | `corpus.test.mjs` | every generated pair is answered by the app with the same words |

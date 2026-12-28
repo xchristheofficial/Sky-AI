@@ -27,6 +27,11 @@ tries, in this order:
    fact readers (country details, element properties, word relations). Each is offered the
    cleaned question, then — only if nothing answered — the intent-repaired reading of it.
 
+   Codes are their own reader: "the country code for Kenya" is ISO 3166 (`KE`, `KEN`), "the
+   code for Swahili" is ISO 639 (`swh`), and the standard travels with the code so the answer
+   can be checked. The dialling prefix is a different question and stays with the country
+   facts. See `server/answers/codes.js`.
+
    Rankings are the one family that is not a name lookup: "the largest country" has no term
    to search for, so the pack carries the precomputed answer instead — ten rows of ranked
    countries by area, per-continent rankings, the top cities of every country, and the counts
@@ -40,6 +45,26 @@ tries, in this order:
    notes, then short glosses of its own words, capped at 1,450 characters. A definition
    question gets the WordNet gloss as a note, not as an answer.
 
+## When nothing can answer
+
+A reader that stays silent is not a dead end: the question goes to the model with whatever
+notes the pack could give it. But the model is not always there — busy, out of disk, a
+binary that will not load, a stream that dies mid-sentence. `server/fallback.js` is what
+gets written then, and it is never "something went wrong":
+
+- **A reference answer, if there is one.** "The model is busy with another answer right now.
+  What the reference pack knows about this: The capital of Kenya is Nairobi." Exact, and not
+  the model.
+- **The switch that would answer it.** A question about something live — news, prices, a
+  current officeholder — says to turn on **Search** and ask again.
+- **A next step.** Everything ends with "Try again in a moment."
+
+The failure that happens *after* the stream has started is the important one: the client
+already has an open message, so the handler finishes it with this text (`failurePiece`) and
+`done: true` rather than leaving a half-written bubble and an error. The reason code
+(`capacity`, `storage`, `runtime`, `timeout`, `model`) comes from the error itself, so the
+sentence matches what actually happened.
+
 ## The rules that keep it honest
 
 - **Silence is a value.** Every reader returns `undefined` rather than a plausible number:
@@ -51,5 +76,8 @@ tries, in this order:
 - **Ambiguity is asked, not guessed.** When the leading place is not 8× the next, the answer
   is "Several places are called X. Do you mean …?" with each candidate's population beside
   it, so the reply can be one word.
+- **A database is not a dependency of an answer.** The subject notes are the only database
+  read on the pack path; if it fails, the notes are empty and the pack still answers. A
+  deployment with a broken database answers everything the pack holds.
 - **A repair cannot invent.** The intent repair only rewrites words the dictionary does not
   know, at most twelve of them, and only after a first attempt found nothing.

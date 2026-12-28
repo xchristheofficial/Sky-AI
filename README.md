@@ -7,9 +7,10 @@ desktop build and for the CPU-only inference pipelines.
 The web app is a static bundle; every capability that needs a secret, a model or the
 database lives in the serverless functions under `api/`.
 
-What Sky answers without the model is a reference layer, not a prompt trick: 128 scored
-questions (capitals, currencies, areas, neighbours, translations, elements, distances,
-populations, clocks, definitions) answered in about **180 ms** from a packed snapshot, with
+What Sky answers without the model is a reference layer, not a prompt trick: 161 scored
+questions (capitals, currencies, codes, areas, neighbours, translations, elements,
+distances, populations, clocks, sums, dates, definitions) answered in about **250 ms** from
+a packed snapshot, with
 the reader that answered named and the source linked. `npm run eval` prints the whole
 scoreboard; `npm run swarm -- "what countries border kenya"` shows the readers disagreeing.
 
@@ -93,9 +94,10 @@ npm run lint       # eslint
 npm test           # server (node:test) then client (vitest)
 npm run test:server   # reference pack, prompt, request envelope
 npm run test:client   # title, image and search parsing, SkyAct file safety
-npm run build:knowledge   # regenerate server/knowledge/ (~5.8 MB in 64 shards)
+npm run build:knowledge   # regenerate server/knowledge/ (7.7 MB in 102 shards)
 npm run bench:knowledge   # what the sharding buys: cold-question timings
-npm run eval              # capability scoreboard: 108 real questions
+npm run eval              # capability scoreboard: 161 real questions
+npm run ask -- "…"        # ask anything and see which layer answered, and why
 ```
 
 The UI alone runs fine with `npm run dev`. Anything that talks to `/api/*` needs the
@@ -123,7 +125,7 @@ sees a question, which is what lets Sky answer "what is the capital of Kenya",
 instantly and identically every time. The snapshot is generated, not hand-written:
 
 ```bash
-npm run build:knowledge     # ~4s, writes server/knowledge/ (101 shards)
+npm run build:knowledge     # ~4s, writes server/knowledge/ (102 shards)
 ```
 
 `scripts/build-knowledge.mjs` reads pinned upstream works (WordNet 3.1 via
@@ -158,7 +160,7 @@ question in a serverless container therefore inflates only what it needs instead
 cold question averages ~9 ms here, against ~85 ms to inflate the single blob, with a
 definition paying for one letter's worth of words.
 
-`npm run eval` prints the scoreboard — 108 real questions with the answer each must
+`npm run eval` prints the scoreboard — 161 real questions with the answer each must
 produce, the notes a two-sense word must supply, and the questions that must be left to
 the model — and `tests/eval.test.mjs` enforces it, so a capability cannot regress
 quietly.

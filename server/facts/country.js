@@ -3,8 +3,10 @@
 import { country, list, sample } from './shared.js';
 
 export function countryFacts(q, lookup) {
-  const code = q.match(/^(?:what is |which is |what are |which are )?(?:the )?(?:calling|dial?ling|phone|telephone|country) code(?: is it)? (?:of|for) (?:the )?(.+)$/)
-    ?? q.match(/^(.+?) s (?:calling|dial?ling|phone|telephone|country) code$/);
+  // "Country code" is not a calling code — that is ISO 3166 and belongs to
+  // server/answers/codes.js. Asking for it here used to answer with the dialling prefix.
+  const code = q.match(/^(?:what is |which is |what are |which are )?(?:the )?(?:calling|dial?ling|phone|telephone) code(?: is it)? (?:of|for) (?:the )?(.+)$/)
+    ?? q.match(/^(.+?) s (?:calling|dial?ling|phone|telephone) code$/);
   if (code) {
     const found = country(code[1], lookup);
     if (!found?.phone) return;
