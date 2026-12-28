@@ -1,15 +1,31 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { gunzipSync } from 'node:zlib';
+import { clockFor, parseClock } from './clock.js';
+import { geoFor, parseDistance, parsePopulation } from './geo.js';
 
 // Immutable reference snapshot. Rows are sorted by UTF-8 key (type:term<TAB>JSON).
 // Search the shared byte buffer in place; only parse the entries a question needs.
 // Sources, versions, transformations and licences: public/knowledge-credits.txt.
 let library;
+// Built by `npm run build:knowledge`; absent in a bare checkout. A missing pack
+// must degrade to "no reference notes", never to a thrown error on every request.
+function packed() {
+  if (library === undefined) {
+    try {
+      library = gunzipSync(readFileSync(join(process.cwd(), 'server', 'knowledge.gz')));
+    } catch {
+      library = null;
+      console.warn('Sky reference pack not found. Run `npm run build:knowledge` to answer factual questions locally.');
+    }
+  }
+  return library ?? undefined;
+}
 const normalize = text => text.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 function lookup(type, term) {
   if (!term || term.length > 100) return;
-  const data = library ??= gunzipSync(readFileSync(join(process.cwd(), 'server', 'knowledge.gz')));
+  const data = packed();
+  if (!data) return;
   const key = Buffer.from(`${type}:${term}`);
   let left = 0, right = data.length;
   while (left < right) {
@@ -68,10 +84,13 @@ function geography(q) {
   // A town named Earth or Mars is not usually the subject of “Where is Earth?”.
   const meanings = lookup('word', name);
   if (meanings && !q.includes('city of ') && !meanings.some(s => /\b(?:city|capital|town|village|port|municipality|seaport|resort|metropolis|borough|suburb)\b/i.test(s.definition))) return;
-  const place = places[0];
   const where = p => [p.region, p.country].filter(Boolean).join(', ');
-  if (places.length > 1) {
-    const options = new Intl.ListFormat('en', { type: 'disjunction' }).format([...places.map(where), 'another location']);
+  const [place, next] = places;
+  // Only ask which one was meant when the biggest match is not clearly the one
+  // people mean: Austin, Texas outranks Austin, Minnesota by a wide margin.
+  const comparable = next && !(place.population && next.population && place.population >= next.population * 8);
+  if (comparable) {
+    const options = new Intl.ListFormat('en', { type: 'disjunction' }).format([...places.slice(0, 3).map(where), 'another location']);
     return { answer: `Several places are called ${place.name}. Do you mean ${options}?` };
   }
   const coords = /coordinates/.test(q) ? ` Its coordinates are about ${Math.abs(place.lat)}° ${place.lat < 0 ? 'S' : 'N'}, ${Math.abs(place.lon)}° ${place.lon < 0 ? 'W' : 'E'}.` : '';
@@ -79,7 +98,7 @@ function geography(q) {
 }
 
 function chemistry(q) {
-  const match = q.match(/^(?:what is (?:the )?)?(?:chemical symbol|symbol|atomic number|number of protons|electron configuration) (?:of|for|in) (.+)$/)
+  const match = q.match(/^(?:what is (?:the )?)?(?:chemical symbol|symbol|atomic number|number of protons|electron(?:ic)? configuration) (?:of|for|in) (.+)$/)
     || q.match(/^how many (?:protons|electrons) (?:does (?:a |an )?(?:neutral )?(.+?) (?:atom )?have|are (?:there )?in (?:a |an )?(?:neutral )?(.+?)(?: atom)?)$/)
     || q.match(/^(?:(?:which|what) (?:chemical )?element (?:has|is|uses)|element) (?:the )?(?:(?:atomic )?number |(?:chemical )?symbol )?([a-z]{1,2}|\d{1,3})(?: protons)?$/);
   if (!match) return;
@@ -106,8 +125,26 @@ function wordEntry(term) {
 
 // High-confidence facts can be read directly. For open-ended questions, give
 // the language model just the relevant passages, not an entire search index.
-export async function knowledgeFor(db, turns) {
+export async function knowledgeFor(db, turns, now = new Date(), zone = '') {
   const text = turns.at(-1).text.trim();
+  // The clock is the one reference answer that depends on "now", so it runs before
+  // the guard that hands live questions to search.
+  if (text.length <= 160) {
+    const clock = clockFor(text, name => lookup('place', name), now, zone);
+    if (clock) return clock;
+    // A clock question we cannot place (no city, no browser zone) should go to the
+    // model unanswered rather than come back with a dictionary entry for "time".
+    if (parseClock(text)) return;
+  }
+  // Distance and population use the same packed place records: coordinates for the
+  // great-circle distance, the GeoNames population for the count.
+  if (text.length <= 200) {
+    const geo = geoFor(text, name => lookup('place', name));
+    if (geo) return geo;
+    // Same reasoning as the clock: an unanswerable "how far" is not a question about
+    // the words "far" or "population".
+    if (parseDistance(text) || parsePopulation(text)) return;
+  }
   if (text.length > 420 || turns.some(t => t.context != null) || /[\n`<>]|https?:|^\/|\b(?:today|current(?:ly)?|latest|recent|live|news|now|my|your|rewrite|translate|write|poem|story|roleplay)\b/i.test(text)) return;
   let q = cleanQuestion(text);
   const follow = q.match(/^(?:and|what about|how about) (.+)$/);
@@ -120,6 +157,10 @@ export async function knowledgeFor(db, turns) {
   if (!question && q.split(' ').length > 4) return;
   const fact = geography(q) ?? chemistry(q);
   if (fact) return { ...fact, context: fact.answer.replaceAll('**', '') };
+  // These questions have a single, checkable answer. If the reference set does
+  // not hold it, hand the question to the model unanswered: glossary notes about
+  // the words "capital" or "atomic number" only mislead it.
+  if (/^(?:(?:what|where|which)(?: city)? is )?(?:the )?(?:capital(?: city)?|currency|continent) (?:of|for|in) |^(?:what|which) currency (?:do|does|is) |^how (?:many|much) (?:protons|electrons|neutrons) |^(?:what is (?:the )?)?(?:chemical symbol|symbol|atomic number|number of protons|electron(?:ic)? configuration) (?:of|for|in) /.test(q)) return;
 
   const topic = subject(q);
   const phrase = ` ${q} `;
@@ -147,7 +188,7 @@ export async function knowledgeFor(db, turns) {
   const notes = matches.slice(0, 3).map(({ item }) => item.passage);
   const words = topic.split(' ').slice(0, 34);
   for (let i = 0; i < words.length && notes.length < 3; i++) {
-    if (words[i].length < 3 || /^(?:the|and|why|what|which|who|can|how|are|between|that|this|does|from|for|with|some|have|about|example|difference|work|using|simple|terms|explain|when|where|did|was|were|more|like|into|use|mean|word|important|many|much|give|make|tell|compare|than|their|they)$/.test(words[i])) continue;
+    if (words[i].length < 3 || /^(?:the|and|why|what|which|who|can|how|are|between|that|this|does|from|for|with|some|have|about|example|difference|work|using|simple|terms|explain|when|where|did|was|were|more|like|into|use|mean|word|important|many|much|give|make|tell|compare|than|their|they|country|city|continent|capital|currency|element|symbol|atom|atoms|protons|electrons|configuration)$/.test(words[i])) continue;
     for (let n = Math.min(5, words.length - i); n > 0; n--) {
       const term = words.slice(i, i + n).join(' ');
       if (matches.some(({ item }) => item.terms.some(t => ` ${t} `.includes(` ${term} `)))) { i += n - 1; break; }

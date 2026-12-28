@@ -1,6 +1,19 @@
 // Public shell only. Never cache API calls, uploads, personal files or downloads.
-const CACHE = 'sky-shell-3';
+const CACHE = 'sky-shell-5';
+const SHELL = ['/', '/sky-192.png', '/sky-512.png', '/sky.webp', '/sky-mobile.webp', '/sky-night.webp', '/sky-cloud.webp', '/avatar.webp'];
 const entryFiles = html => Array.from(html.matchAll(/(?:href|src)="(\/assets\/[\w.-]+\.(?:css|js))"/g), m => m[1]);
+
+// A missing picture or font must never abort the install. Cache what the server
+// has, remember what it doesn't, and let the fetch handler serve the next best
+// thing. (cache.addAll rejects as a whole on a single 404.)
+async function keep(cache, path) {
+  try {
+    await cache.add(new Request(path, { cache: 'reload' }));
+    return true;
+  } catch {
+    return false;
+  }
+}
 
 // The offline entry only needs the local React bundle and styles. Online-only
 // scripts can't initialize without a connection, but the file editor can.
@@ -13,16 +26,25 @@ async function offlinePage(saved) {
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE);
-    await cache.addAll(['/', '/sky-192.png', '/sky-512.png', '/sky.webp', '/sky-mobile.webp', '/sky-night.webp', '/avatar.webp', '/sky-cloud.webp']);
-    const html = await (await cache.match('/')).text();
-    const assets = entryFiles(html);
-    await cache.addAll(assets);
-    for (const asset of assets) {
-      const source = await (await cache.match(asset)).text();
-      const local = asset.endsWith('.css')
-        ? Array.from(source.matchAll(/url\((\/assets\/[\w.-]+\.woff2)\)/g), m => m[1])
-        : Array.from(source.matchAll(/import\("\.\/(browser-[\w-]+\.js)"\)/g), m => '/assets/' + m[1]);
-      await cache.addAll([...new Set(local)]);
+    await Promise.all(SHELL.map(path => keep(cache, path)));
+    const shell = await cache.match('/');
+    if (shell) {
+      const html = await shell.text();
+      const assets = entryFiles(html);
+      await Promise.all(assets.map(path => keep(cache, path)));
+      for (const asset of assets) {
+        const saved = await cache.match(asset);
+        if (!saved) continue;
+        const source = await saved.text();
+        // CSS points at fonts; a script points at the chunks it imports on demand
+        // (the answer renderer, syntax highlighting, the sandboxed runner). Those are
+        // separate files in the build, so offline needs them cached too — one level,
+        // scripts only: the WebAssembly payloads stay network-only.
+        const local = asset.endsWith('.css')
+          ? Array.from(source.matchAll(/url\((\/assets\/[\w.-]+\.woff2)\)/g), m => m[1])
+          : Array.from(source.matchAll(/import\("\.\/([\w-]+\.js)"\)/g), m => '/assets/' + m[1]);
+        await Promise.all([...new Set(local)].slice(0, 12).map(path => keep(cache, path)));
+      }
     }
     await self.skipWaiting();
   })());

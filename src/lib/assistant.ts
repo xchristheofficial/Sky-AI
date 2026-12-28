@@ -1,6 +1,7 @@
 import type { Unit } from 'convert';
 import { Decimal } from 'decimal.js';
 import { requestSky } from './api';
+import { dateMath } from './dates';
 import type { Turn, Profile, Mode, Source } from './types';
 
 export function makeTitle(turn: Turn) {
@@ -14,7 +15,7 @@ export function makeTitle(turn: Turn) {
     .replace(/^(?:(?:i(?: would|['’]d) like|i want|i need) to (?:know|learn|understand)(?: more)?(?: about)?|(?:can you )?tell me (?:some )?(?:interesting |fun )?facts about|(?:can you )?explain to me|(?:i['’]m|i am) trying to)\s+/i, '');
   let phrase = topic.replace(/\s+/g, ' ').replace(/^(?:(?:hi|hey|hello)(?: sky)?[,! ]+|(?:please|could you|can you|would you|will you|i need(?: help with)?|i want(?: you to)?|i'd like(?: to)?|help me(?: with)?|show me|tell me about|give me|find me|find|search(?: the web)?(?: for)?|what(?:['’]s| is| are| was)|how (?:can|do) i|explain|describe|summari[sz]e|generate|write|make|create|build|design|implement|develop|for me|\/(?:image|imagine|code)|me|an?|the)\s+)+/i, '')
     .replace(/^difference between (.+?) and (.+)/i, '$1 vs $2').replace(/^(.+?) (?:that|which) (?:can |will )?(.+?)$/i, '$1: $2')
-    .replace(/\s+(?:and (?:please |make sure |also )|so that |in (?:simple terms|detail|one sentence)|please\b).*$/i, '').replace(/[.?!,:;]+$/, '').trim();
+    .replace(/\s+(?:and (?:please |make sure |also )|so that |in (?:simple terms|detail|one sentence)|step by step\b|to (?:me|us)\b|for (?:me|us)\b|about (?:it|this|that)\b|as well\b|please\b).*$/i, '').replace(/[.?!,:;]+$/, '').trim();
   if (htmlSource(turn.text) || /^<(?:!doctype|html|head|body|div)\b/i.test(phrase)) phrase = turn.text.match(/<(?:title|h1)\b[^>]*>([^<]{1,60})<\//i)?.[1] || 'HTML preview';
   if (raw.length < 80 && /^solve\b[^=]*=.+/i.test(raw)) phrase = raw.replace(/^solve(?: for [a-z])?\s*:?\s*/i, '');
   if (!phrase && turn.text.startsWith('```')) {
@@ -298,7 +299,7 @@ export async function answer(turns: Turn[], mode: Mode, profile: Profile, signal
   const text = user.text.trim();
   const spokenNumbers = 'zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty'.split(' ');
   const math = text.replace(/\b[a-z]+\b/gi, word => { const i = spokenNumbers.indexOf(word.toLowerCase()); return i < 0 ? word : String(i); });
-  let quick = !user.document ? countLetters(text) ?? await arithmetic(text) ?? (math !== text ? await arithmetic(math) : undefined) ?? recall(turns, text) : undefined;
+  let quick = !user.document ? countLetters(text) ?? dateMath(text) ?? await arithmetic(text) ?? (math !== text ? await arithmetic(math) : undefined) ?? recall(turns, text) : undefined;
   if (!user.document && /^(hi|hello|hey|hey there|good (morning|evening|afternoon)|hello there)( sky( ai)?)?[\s.,!?👋]*$/iu.test(text)) {
     quick = `Hi${profile.name && profile.name !== 'Guest user' ? ', ' + profile.name.split(' ')[0] : ''}! I’m Sky. What would you like to work on today?`;
   } else if (user.voice && /^(?:(?:hi|hello|hey)[ ,!]+)?(?:sky[ ,!]+)?(?:can you hear me|are you there|are you listening)[\s?.!]*$/i.test(text)) {
@@ -344,6 +345,8 @@ export async function answer(turns: Turn[], mode: Mode, profile: Profile, signal
   try {
     const response = await requestSky('response', 'POST', {
       style: mode.key, preference: profile.instructions, web: !!excerpts, voice: !!user.voice,
+      // Lets the server answer "what time is it" without a city or a network call.
+      zone: Intl.DateTimeFormat().resolvedOptions().timeZone,
       turns: context.map((t, index) => ({ role: t.role, text: t.text.replace(/^\/code\s+/i, '').slice(0, 12000), context: index === context.length - 1 && excerpts ? [excerpts, t.document?.text].filter(Boolean).join('\n\n').slice(0, 10000) : t.document?.text })),
     }, signal);
     if (response.ok && response.body) {

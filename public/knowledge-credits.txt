@@ -592,9 +592,20 @@ SOFTWARE.
 
 Place records from GeoNames · https://www.geonames.org/
 Licensed under CC BY 4.0 · https://creativecommons.org/licenses/by/4.0/
-Via geonamescache 3.0.2. Selected named places and administrative fields, normalized names, consolidated duplicates and rounded coordinates. No endorsement implied.
+Via all-the-cities 3.1.0, which packages the GeoNames gazetteer. Settlements of
+15 000 people or more, biggest four per name, coordinates rounded to two decimals,
+state and province names resolved for the United States, Canada and Australia.
+No endorsement implied.
+
+These records also answer two kinds of question: "how far is Nairobi from Mombasa" is
+the great-circle distance between the two coordinates, and "what is the population of
+Tokyo" is the population above. Those figures are city proper, from the release this
+package carries — not a live census — and the answer states as much.
 
 ----------------------------------------------------------------------
+
+all-the-cities: MIT License, Copyright (c) 2018 Nabil Ashraf
+(https://github.com/zeke/all-the-cities)
 
 Copyright (C) 2021 by Ramiro Gómez (https://ramiro.org/)
 
@@ -633,3 +644,41 @@ The above copyright notice and this permission notice shall be included in all c
 
 THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
+----------------------------------------------------------------------
+
+ISO 4217 currency names · https://www.iso.org/iso-4217-currency-codes.html
+Via currency-codes 2.2.0. Only the first (official) currency listed for a country,
+so fund and complementary units such as USN, CHE/CHW or CLF are left out.
+
+----------------------------------------------------------------------
+
+MIT License
+
+Copyright (c) 2018-present Tobias Baunbæk Christensen
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+----------------------------------------------------------------------
+
+How this snapshot is assembled: scripts/build-knowledge.mjs, run by
+`npm run build:knowledge`. Each term is folded to lowercase without accents or
+punctuation, and rows are sorted by UTF-8 key so the server can binary-search the
+packed buffer. Definitions keep the first two WordNet senses in WordNet's own
+frequency order, minus example quotations. Country rows carry name, capital,
+currency name and continent. Element rows are reachable by name, symbol and atomic
+number. No conversation, upload or personal detail is part of this material.
+
+----------------------------------------------------------------------
+
+Chat prompts: server/prompt.js. The wording, the evidence rules and the context
+budget are covered by tests/prompt.test.mjs.
+
+----------------------------------------------------------------------
+
+IANA time zone boundaries · https://www.iana.org/time-zones
+Via tz-lookup 6.1.25 (CC0-1.0). Each packed city carries the zone its coordinates
+fall in, so local time and dates are answered without a network call or a model.

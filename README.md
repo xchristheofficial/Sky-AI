@@ -18,11 +18,14 @@ src/
   components/         Presentational and feature components
     Brand.tsx  ChatTools.tsx  Composer.tsx  Conversations.tsx
     DesktopInstall.tsx  Dialogs.tsx  LiveVoice.tsx  Sidebar.tsx  SkyAct.tsx
+    AnswerBody.tsx    Markdown + code renderer, a lazy chunk warmed on reply
+    CopyButton.tsx    Shared clipboard button
     skyact.css        Styles for the SkyAct workspace
   lib/                Client-side logic, no JSX
     api.ts            Fetch wrapper + workspace bootstrap
     assistant.ts      Prompting, titles, image/search planning
     attachments.ts    Uploads, PDFs, archives, previews
+    dates.ts          Calendar arithmetic: days until, between, or from a date
     desktop.ts        Native-window bridge, install prompt, service worker
     dialog.ts         Dialog plumbing
     liveSpeech.ts     Microphone capture + speech playback
@@ -36,6 +39,13 @@ api/                  Vercel serverless functions (one file per /api/<name> rout
 server/               Modules used only by the functions
   desktop-request.js  Normalises desktop (text/plain) and browser requests
   knowledge.js        Packed reference library + retrieval
+  prompt.js           ChatML prompt assembly, evidence rules, context budget
+  clock.js            Local time and date from the packed IANA zones
+  geo.js              Distances and city populations from the packed places
+scripts/
+  build-knowledge.mjs Builds the reference pack (npm run build:knowledge)
+tests/                server suites under node:test, client suites under vitest
+  client/             assistant + SkyAct behaviour in jsdom (npm run test:client)
 inference/            Server-side model code, never bundled into the client
   evidence.js  live.js  paint.js
   paint.cpp  build-paint.py  OpenBLAS.LICENSE  Sana.LICENSE
@@ -45,13 +55,16 @@ desktop/              Optional native desktop wrapper (Go + Wails)
   host.go  host_test.go  platform_*.go  setup.nsi  build.py
 public/               Files served from / (Vite `publicDir`)
   favicon.svg  manifest.webmanifest  sky-worker.js  knowledge-credits.txt
-vite.config.ts  tsconfig*.json  eslint.config.js  vercel.json
+  sky.webp  sky-mobile.webp  sky-night.webp  sky-cloud.webp  avatar.webp
+  sky-192.png  sky-512.png   brand art, icons and the cloud mascot
+vite.config.ts  vitest.config.ts  tsconfig*.json  eslint.config.js  vercel.json
 ```
 
 Files that are generated or downloaded at build/deploy time are intentionally not in
 source control: `dist/`, `server/knowledge.gz`, `inference/sky-paint.gz`,
-`inference/layout.h`, `native/sky-linux.gz`, `public/sky-*.png` and the desktop
-installers written to `public/desktop/`.
+`inference/layout.h`, `native/sky-linux.gz` and the desktop installers written to
+`public/desktop/`. The `public/` icons are committed so the manifest, service worker
+and download dialog work without running the desktop build first.
 
 ## Commands
 
@@ -61,10 +74,50 @@ npm run dev        # Vite dev server on http://localhost:5173
 npm run build      # tsc -b && vite build  -> dist/
 npm run preview    # serve the production build
 npm run lint       # eslint
+npm test           # server (node:test) then client (vitest)
+npm run test:server   # reference pack, prompt, request envelope
+npm run test:client   # title, image and search parsing, SkyAct file safety
+npm run build:knowledge   # regenerate server/knowledge.gz (~5 MB)
 ```
 
 The UI alone runs fine with `npm run dev`. Anything that talks to `/api/*` needs the
-functions running too, e.g. `vercel dev`, or a deployment.
+functions running too. Either use `vercel dev`, or proxy the dev server at a
+deployment:
+
+```bash
+SKY_API_PROXY=https://your-deployment.vercel.app npm run dev
+```
+
+## Teaching Sky facts
+
+`server/knowledge.js` consults a packed reference snapshot before the language model
+sees a question, which is what lets Sky answer "what is the capital of Kenya",
+"define serendipity" or "what time is it in Tokyo" instantly and identically every
+time. The snapshot is generated, not hand-written:
+
+```bash
+npm run build:knowledge     # ~4s, writes server/knowledge.gz
+```
+
+`scripts/build-knowledge.mjs` reads pinned upstream works (WordNet 3.1 via
+`wordnet-db`, Countries via `countries-list`, ISO 4217 currency names via
+`currency-codes`, the PubChem periodic table via `periodic-table-data`, GeoNames
+settlements via `all-the-cities`), folds every term the way the runtime folds a
+question, and writes `type:term<TAB>JSON` rows sorted by UTF-8 key — the layout
+`server/knowledge.js` binary-searches without parsing. City lookups carry population, coordinates and an
+IANA time zone, so "where is Austin" answers Texas directly while "where is
+Springfield" asks which one, `server/clock.js` answers local time and dates from the
+zone alone, and `server/geo.js` answers "how far is Nairobi from Mombasa" with the
+great-circle distance between the two packed coordinates and "what is the population
+of Tokyo" with the GeoNames city count — no network, no inference. The client passes the browser's zone with
+each reply request, so "what time is it" works without naming a city.
+Senses follow WordNet's own frequency ranking, so `love` answers with affection rather
+than with its last-listed sense. Sources, transformations and licences are listed in
+`public/knowledge-credits.txt`.
+
+Vercel builds the pack during deployment (`buildCommand` in `vercel.json`). Locally it
+is git-ignored; without it Sky still chats, it just answers fewer questions from the
+reference set.
 
 ## Configuration
 

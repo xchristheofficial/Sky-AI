@@ -1,0 +1,73 @@
+// Local time answers come from the packed IANA zones, not from the model and not
+// from a network call. These tests fix the wording and — more importantly — the
+// questions this must refuse to answer.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { parseClock, validZone, clockFor } from '../server/clock.js';
+
+const now = new Date('2026-12-28T09:30:00Z');
+const tokyo = { name: 'Tokyo', region: '', country: 'Japan', tz: 'Asia/Tokyo' };
+const nairobi = { name: 'Nairobi', region: '', country: 'Kenya', tz: 'Africa/Nairobi' };
+const places = { tokyo: [tokyo], nairobi: [nairobi], nowhere: [{ name: 'Nowhere', country: 'Atlantis' }] };
+const find = name => places[name];
+
+test('parses the ways people ask for a clock or a date', () => {
+  assert.deepEqual(parseClock('What time is it in Tokyo?'), { kind: 'time', place: 'tokyo' });
+  assert.deepEqual(parseClock("What's the local time in Tokyo"), { kind: 'time', place: 'tokyo' });
+  assert.deepEqual(parseClock('current time in Tokyo'), { kind: 'time', place: 'tokyo' });
+  assert.deepEqual(parseClock('Time in Tokyo'), { kind: 'time', place: 'tokyo' });
+  assert.deepEqual(parseClock('What is the date in Tokyo?'), { kind: 'date', place: 'tokyo' });
+  assert.deepEqual(parseClock("What's today's date in Tokyo?"), { kind: 'date', place: 'tokyo' });
+  assert.deepEqual(parseClock('What day is it in Nairobi?'), { kind: 'day', place: 'nairobi' });
+});
+
+test('does not mistake definitions or other questions for clock questions', () => {
+  for (const text of [
+    'What is time?',
+    'What is a time zone?',
+    'What is the date palm?',
+    'Explain the history of timekeeping',
+    'What is the capital of Kenya?',
+  ]) {
+    assert.equal(parseClock(text), undefined, `"${text}" is not a clock question`);
+  }
+});
+
+test('recognises the bare form only when it is asking about now', () => {
+  assert.deepEqual(parseClock('What time is it?'), { kind: 'time' });
+  assert.deepEqual(parseClock('what is the date today'), { kind: 'date' });
+  assert.equal(parseClock('What is time'), undefined);
+});
+
+test('answers a city clock from the packed zone', () => {
+  const reply = clockFor('What time is it in Tokyo?', find, now);
+  assert.equal(reply.answer, 'It is **18:30** in Tokyo, Japan (GMT+9).');
+  assert.match(reply.context, /Tokyo, Japan: 18:30 on Monday, 28 December 2026, time zone Asia\/Tokyo/);
+});
+
+test('answers dates and weekdays without a clock', () => {
+  assert.equal(clockFor('What is the date in Tokyo?', find, now).answer,
+    'It is **Monday, 28 December 2026** in Tokyo, Japan (GMT+9).');
+  assert.equal(clockFor('What day is it in Nairobi?', find, now).answer,
+    'It is **Monday** in Nairobi, Kenya.');
+});
+
+test('uses the caller zone when no city is named, and a city name that reads', () => {
+  const reply = clockFor('What time is it?', find, now, 'America/New_York');
+  assert.equal(reply.answer, 'It is **04:30** in your time zone (New York, GMT-5).');
+});
+
+test('stays silent without a zone, an unknown city, or a place without a zone', () => {
+  assert.equal(clockFor('What time is it?', find, now), undefined);
+  assert.equal(clockFor('What time is it?', find, now, 'Not/AZone'), undefined);
+  assert.equal(clockFor('What time is it in Atlantis?', find, now), undefined);
+  assert.equal(clockFor('What time is it in Nowhere?', find, now), undefined);
+});
+
+test('rejects zone strings that are not plain IANA names', () => {
+  assert.equal(validZone('Europe/London'), 'Europe/London');
+  assert.equal(validZone('UTC'), 'UTC');
+  for (const bad of ['', 'Europe/London\nX-Injected: 1', '../../etc/passwd', 'A'.repeat(80), null, 42, 'Etc/GMT+25']) {
+    assert.equal(validZone(bad), '', `${String(bad)} must be refused`);
+  }
+});
