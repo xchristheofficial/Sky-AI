@@ -25,6 +25,7 @@ src/
     api.ts            Fetch wrapper + workspace bootstrap
     assistant.ts      Prompting, titles, image/search planning
     attachments.ts    Uploads, PDFs, archives, previews
+    dates.ts          Calendar arithmetic: days until, between, or from a date
     desktop.ts        Native-window bridge, install prompt, service worker
     dialog.ts         Dialog plumbing
     liveSpeech.ts     Microphone capture + speech playback

@@ -1,6 +1,7 @@
 import type { Unit } from 'convert';
 import { Decimal } from 'decimal.js';
 import { requestSky } from './api';
+import { dateMath } from './dates';
 import type { Turn, Profile, Mode, Source } from './types';
 
 export function makeTitle(turn: Turn) {
@@ -298,7 +299,7 @@ export async function answer(turns: Turn[], mode: Mode, profile: Profile, signal
   const text = user.text.trim();
   const spokenNumbers = 'zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty'.split(' ');
   const math = text.replace(/\b[a-z]+\b/gi, word => { const i = spokenNumbers.indexOf(word.toLowerCase()); return i < 0 ? word : String(i); });
-  let quick = !user.document ? countLetters(text) ?? await arithmetic(text) ?? (math !== text ? await arithmetic(math) : undefined) ?? recall(turns, text) : undefined;
+  let quick = !user.document ? countLetters(text) ?? dateMath(text) ?? await arithmetic(text) ?? (math !== text ? await arithmetic(math) : undefined) ?? recall(turns, text) : undefined;
   if (!user.document && /^(hi|hello|hey|hey there|good (morning|evening|afternoon)|hello there)( sky( ai)?)?[\s.,!?👋]*$/iu.test(text)) {
     quick = `Hi${profile.name && profile.name !== 'Guest user' ? ', ' + profile.name.split(' ')[0] : ''}! I’m Sky. What would you like to work on today?`;
   } else if (user.voice && /^(?:(?:hi|hello|hey)[ ,!]+)?(?:sky[ ,!]+)?(?:can you hear me|are you there|are you listening)[\s?.!]*$/i.test(text)) {
