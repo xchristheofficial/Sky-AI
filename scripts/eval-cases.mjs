@@ -18,6 +18,11 @@ export const cases = [
   { q: 'What is the capital of Australia?', answer: 'The capital of Australia is **Canberra**.' },
   { q: 'What is the capital of Nigeria?', answer: 'The capital of Nigeria is **Abuja**.' },
   { q: 'What is capital of kenyaa?', answer: 'The capital of Kenya is **Nairobi**.' },
+  { q: 'What is the capitl of Kenya?', answer: 'The capital of Kenya is **Nairobi**.' },
+  // "capitol" is a real word (a building), so this one is a confusion, not a typo.
+  { q: 'What is the capitol of Kenya?', answer: 'The capital of Kenya is **Nairobi**.' },
+  { q: 'What is the electronc configuration of gold?', matches: /\[Xe\]/ },
+  { q: 'what is the popultion of Tokyo?', matches: /^About \*\*8,3/ },
 
   // -- currencies -----------------------------------------------------------
   { q: 'What currency does Switzerland use?', answer: 'Switzerland uses the **Swiss Franc**.' },
@@ -94,6 +99,8 @@ export const cases = [
   { q: 'What is the capital of the Moon?', silent: true },
   { q: 'How far is the Moon from the Earth?', silent: true },
   { q: 'a random sentence with no question in it', silent: true },
+  // A real word is never rewritten into an intent word to force an answer.
+  { q: 'How many people live in a county?', silent: true },
 
   // -- questions that belong to the model, not the pack --------------------
   { q: 'Write a poem about the sea', silent: true },

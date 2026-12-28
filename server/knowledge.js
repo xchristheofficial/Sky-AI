@@ -86,7 +86,7 @@ function near(data, key, term, limit) {
   return best?.candidate;
 }
 
-function lookup(type, term) {
+function lookup(type, term, exact = false) {
   if (!term || term.length > 100) return undefined;
   const data = packed(type, term);
   if (!data) return undefined;
@@ -95,7 +95,7 @@ function lookup(type, term) {
   if (hit.found) return JSON.parse(data.toString('utf8', hit.tab + 1, hit.end));
   // Accept one slip for a five-letter term, two for nine or more: "kenyaa" and
   // "mombassa" resolve, "teh" does not become "tea".
-  const limit = allowance(term);
+  const limit = exact ? 0 : allowance(term);
   if (!limit) return undefined;
   return near(data, key, term, limit)?.value;
 }
@@ -188,6 +188,36 @@ function chemistry(q) {
   return { answer, label: `PubChem · ${name}`, link: `https://pubchem.ncbi.nlm.nih.gov/element/${name}` };
 }
 
+// The words that decide which answerer runs. A misspelling here is not a typo in the
+// subject, it is the question being lost, so it is repaired before the answerers give
+// up — but only for words the dictionary does not already know, so "county" is never
+// rewritten into "country".
+const INTENT = ['capital', 'currency', 'continent', 'population', 'element', 'symbol', 'atomic', 'configuration', 'electronic', 'protons', 'electrons', 'coordinates', 'definition', 'meaning', 'distance'];
+// "capitol" is a real word (a building) and the most common misspelling of "capital",
+// so distance alone cannot catch it.
+const CONFUSED = { capitol: 'capital', capitols: 'capitals' };
+
+function repairIntent(q) {
+  let changed = false;
+  let looked = 0;
+  const repaired = q.split(' ').map(word => {
+    if (word.length < 5 || INTENT.includes(word)) return word;
+    if (CONFUSED[word] && q.includes(`${word} of `)) {
+      changed = true;
+      return CONFUSED[word];
+    }
+    if (looked++ > 12 || lookup('word', word, true)) return word;
+    for (const intent of INTENT) {
+      if (Math.abs(intent.length - word.length) <= 1 && distance(word, intent, 1) === 1) {
+        changed = true;
+        return intent;
+      }
+    }
+    return word;
+  });
+  return changed ? repaired.join(' ') : undefined;
+}
+
 const cleanQuestion = text => normalize(text.replace(/\b(?:[a-z]\.)+[a-z]\b\.?/gi, token => token.replaceAll('.', ''))
   .replace(/\b(what|where|who)[’']s\b/gi, '$1 is').replace(/[’']s\b/gi, ' s'))
   .replace(/^(?:please |can you |could you |would you )+/, '').replace(/ please$/, '')
@@ -203,6 +233,13 @@ function wordEntry(term) {
 // the language model just the relevant passages, not an entire search index.
 export async function knowledgeFor(db, turns, now = new Date(), zone = '') {
   const text = turns.at(-1).text.trim();
+  // The repaired question is computed at most once, and only when a first attempt found
+  // nothing: the answerers each take a plausible reading of the same sentence.
+  let repaired;
+  const repair = () => {
+    if (repaired === undefined) repaired = repairIntent(cleanQuestion(text)) ?? null;
+    return repaired ?? undefined;
+  };
   // The clock is the one reference answer that depends on "now", so it runs before
   // the guard that hands live questions to search.
   if (text.length <= 160) {
@@ -215,7 +252,8 @@ export async function knowledgeFor(db, turns, now = new Date(), zone = '') {
   // Distance and population use the same packed place records: coordinates for the
   // great-circle distance, the GeoNames population for the count.
   if (text.length <= 200) {
-    const geo = geoFor(text, name => lookup('place', name));
+    const find = name => lookup('place', name);
+    const geo = geoFor(text, find) ?? (repair() ? geoFor(repair(), find) : undefined);
     if (geo) return geo;
     // Same reasoning as the clock: an unanswerable "how far" is not a question about
     // the words "far" or "population".
@@ -231,7 +269,17 @@ export async function knowledgeFor(db, turns, now = new Date(), zone = '') {
   }
   const question = /^(?:who|what|when|where|which|why|how|define|describe|compare|explain|tell me|meaning of|definition of|difference between|capital of|atomic number|chemical symbol|element|give me|is|does|can|are)\b/.test(q) || text.endsWith('?');
   if (!question && q.split(' ').length > 4) return;
-  const fact = membership(q) ?? geography(q) ?? chemistry(q);
+  let fact = membership(q) ?? geography(q) ?? chemistry(q);
+  // A misspelled intent word would otherwise fall through to glossary notes about the
+  // words in the question ("capitl" → nothing, "capitol" → a building).
+  if (!fact) {
+    const fixed = repair();
+    if (fixed) {
+      const retried = membership(fixed) ?? geography(fixed) ?? chemistry(fixed);
+      if (retried) return { ...retried, context: `${retried.answer.replaceAll('**', '')} (the question was read as: ${fixed})` };
+      q = fixed;
+    }
+  }
   if (fact) return { ...fact, context: fact.answer.replaceAll('**', '') };
   // These questions have a single, checkable answer. If the reference set does
   // not hold it, hand the question to the model unanswered: glossary notes about

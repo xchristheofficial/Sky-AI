@@ -83,7 +83,7 @@ npm run test:server   # reference pack, prompt, request envelope
 npm run test:client   # title, image and search parsing, SkyAct file safety
 npm run build:knowledge   # regenerate server/knowledge/ (~5.8 MB in 64 shards)
 npm run bench:knowledge   # what the sharding buys: cold-question timings
-npm run eval              # capability scoreboard: 67 real questions
+npm run eval              # capability scoreboard: 72 real questions
 ```
 
 The UI alone runs fine with `npm run dev`. Anything that talks to `/api/*` needs the
@@ -119,14 +119,17 @@ needs instead of all 25 MB, and only those shards stay in memory. `npm run
 bench:knowledge` measures it: a cold question averages ~5 ms here, against ~65 ms to
 inflate the single blob, with definitions paying for one letter's worth of words.
 
-`npm run eval` prints the scoreboard — 67 real questions with the answer each must
+`npm run eval` prints the scoreboard — 72 real questions with the answer each must
 produce, the notes a two-sense word must supply, and the questions that must be left to
 the model — and `tests/eval.test.mjs` enforces it, so a capability cannot regress
 quietly.
 
 A missed term is retried against its sorted neighbourhood (`server/fuzzy.js`), so
 "capital of kenyaa" and "where is mombassa" still answer, while short words are left
-alone — "teh" is not quietly turned into a different word. `vercel.json` names the pack
+alone — "teh" is not quietly turned into a different word. A misspelled *intent* word
+("capitl of Kenya", "popultion of Tokyo", even the classic "capitol of Kenya") is
+repaired against a small vocabulary, but only when the word is not already a real one,
+so "county" is never rewritten into "country" to force an answer. `vercel.json` names the pack
 in `includeFiles`, because a dynamic `readFileSync` is invisible to Vercel's tracing.
 
 City lookups carry population, coordinates and an
