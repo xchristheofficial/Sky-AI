@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { answerHead, trimSignOff } from '../../src/lib/answer-text';
+import { answerHead, cutRepetition, trimSignOff } from '../../src/lib/answer-text';
 
 describe('answerHead', () => {
   it('drops a stock opener and capitalises what follows', () => {
@@ -39,5 +39,23 @@ describe('trimSignOff', () => {
     const answer = 'Let me know if is a common English phrase with an implied object.';
     expect(trimSignOff(answer)).toBe(answer);
     expect(trimSignOff('Done.')).toBe('Done.');
+  });
+});
+
+describe('cutRepetition', () => {
+  it('stops a looping answer at its first copy', () => {
+    const line = 'The mitochondria is the powerhouse of the cell, and it makes ATP for the cell to use. ';
+    const looped = line + line + line + line;
+    expect(cutRepetition(looped)).toBe(line.trimEnd());
+  });
+
+  it('leaves short answers and a repeated chorus line alone', () => {
+    const short = 'Na na na na, na na na na, hey hey hey, goodbye!';
+    expect(cutRepetition(short)).toBe(short);
+    const chorus = 'Verse one describes a river running to the sea. '
+      + 'Oh oh oh, la la la. '
+      + 'Verse two describes the mountains and the rain that falls on them each night. '
+      + 'Oh oh oh, la la la.';
+    expect(cutRepetition(chorus)).toBe(chorus);
   });
 });

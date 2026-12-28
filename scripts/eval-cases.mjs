@@ -62,6 +62,8 @@ export const cases = [
   // -- clock ----------------------------------------------------------------
   { q: 'What time is it in Tokyo?', matches: /^It is \*\*\d\d:\d\d\*\* in Tokyo, Japan \(GMT\+9\)\.$/ },
   { q: 'What time is it in Kenya?', matches: /^It is \*\*\d\d:\d\d\*\* in Nairobi, the capital of Kenya \(GMT\+3\)\.$/ },
+  { q: 'What time zone is Tokyo in?', answer: 'Tokyo, Japan is on **Asia/Tokyo** (GMT+9).' },
+  { q: 'What is the time zone of Kenya?', matches: /^Nairobi, the capital of Kenya is on \*\*Africa\/Nairobi\*\* \(GMT\+3\)\.$/ },
   { q: 'What day is it in Japan?', matches: /^It is \*\*(?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day\*\* in Tokyo, the capital of Japan\.$/ },
   { q: 'What day is it in Nairobi?', matches: /^It is \*\*\w+day\*\* in Nairobi, Kenya\.$/ },
 
@@ -77,6 +79,8 @@ export const cases = [
   { q: 'What is love?', context: /affection/ },
 
   // -- country details ------------------------------------------------------
+  { q: 'What is the capital and currency of Kenya?', matches: /^The capital of Kenya is \*\*Nairobi\*\*\.\n\nKenya uses the \*\*Kenyan Shilling\*\*\.$/ },
+  { q: 'What are the population and time zone of Tokyo?', matches: /^About \*\*[\d,]+\*\* people live in Tokyo, Japan \(city population, GeoNames\)\.\n\nTokyo, Japan is on \*\*Asia\/Tokyo\*\* \(GMT\+9\)\.$/ },
   { q: 'What is the calling code for Kenya?', answer: 'The calling code for Kenya is **+254**.' },
   { q: 'What languages are spoken in Kenya?', answer: 'Kenya has 2 official languages: **English and Swahili**.' },
   { q: 'What language do they speak in Brazil?', answer: 'The official language of Brazil is **Portuguese**.' },
@@ -126,6 +130,9 @@ export const cases = [
   { q: 'How far is the Moon from the Earth?', silent: true },
   { q: 'a random sentence with no question in it', silent: true },
   { q: 'What is the calling code for Narnia?', silent: true },
+  // A country is not a city: silence beats this country's population read off a town
+  // whose name happens to be one slip away.
+  { q: 'What is the population of Kenya?', silent: true },
   { q: 'What is the atomic mass of unobtainium?', silent: true },
   { q: 'What is the density of happiness?', silent: true },
   { q: 'Synonyms of a word with none recorded', silent: true },

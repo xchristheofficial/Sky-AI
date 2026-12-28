@@ -1,6 +1,6 @@
 import type { Unit } from 'convert';
 import { Decimal } from 'decimal.js';
-import { answerHead, trimSignOff } from './answer-text';
+import { answerHead, cutRepetition, trimSignOff } from './answer-text';
 import { requestSky } from './api';
 import { dateMath } from './dates';
 import type { Turn, Profile, Mode, Source } from './types';
@@ -368,7 +368,7 @@ export async function answer(turns: Turn[], mode: Mode, profile: Profile, signal
           if (packet.status) status(packet.status);
           if (packet.piece) {
             raw += packet.piece;
-            output = answerHead(raw);
+            output = cutRepetition(answerHead(raw));
             if (!excerpts) update(output);
           }
           if (packet.done) complete = true;
@@ -376,7 +376,7 @@ export async function answer(turns: Turn[], mode: Mode, profile: Profile, signal
         }
       }
       reader.releaseLock();
-      output = trimSignOff(answerHead(raw, true));
+      output = trimSignOff(cutRepetition(answerHead(raw, true)));
     }
   } catch {
     if (signal.aborted) return output;

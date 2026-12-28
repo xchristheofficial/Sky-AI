@@ -83,6 +83,13 @@ test('reports currency and continent in a sentence', async () => {
   assert.equal((await ask('What is the continent of Kenya?')).answer, 'Kenya is in **Africa**.');
 });
 
+test('two facts about one subject are answered together, or not at all', async () => {
+  const reply = await ask('What is the capital and currency of Kenya?');
+  assert.equal(reply.answer, 'The capital of Kenya is **Nairobi**.\n\nKenya uses the **Kenyan Shilling**.');
+  // A country is not a city: the second half must not answer for a similar town.
+  assert.equal(await ask('What is the capital and population of Kenya?'), undefined);
+});
+
 test('locates a city, with coordinates when asked for them', async () => {
   assert.equal((await ask('Where is Mombasa?')).answer, 'Mombasa is in **Kenya**, in Africa.');
   assert.match((await ask('What are the coordinates of Mombasa?')).answer, /4\.05° S, 39\.66° E/);

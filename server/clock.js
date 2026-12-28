@@ -36,6 +36,42 @@ export function validZone(zone) {
   }
 }
 
+// "what time zone is Tokyo in", "what is the time zone of Tokyo", "Tokyo's time zone".
+const ZONE = [
+  /^(?:what|which) (?:time ?zone|tz)(?: is| are| does| do)? (.+?)(?: in| on| use| have)?$/,
+  /^(?:what|which) is the (?:time ?zone|tz) (?:of|for|in) (.+)$/,
+  /^(?:what|which) is (.+?) (?:time ?zone|tz)$/,
+];
+
+export function parseZone(text) {
+  const clean = String(text ?? '').trim().toLowerCase().replace(/[?!.;]+$/, '').replace(/\s+/g, ' ')
+    .replace(/[’']s\b/g, ' s');
+  for (const pattern of ZONE) {
+    const match = clean.match(pattern);
+    const place = match?.[1].trim();
+    if (place && place.length <= 60) return place;
+  }
+  return '';
+}
+
+const whereOf = (place, country) => (country ? `${place.name}, the capital of ${country}` : [place.name, place.region, place.country].filter(Boolean).join(', '));
+
+/** The IANA zone behind "what time zone is Tokyo in", for a city or a country. */
+export function zoneFor(text, findPlace, now = new Date(), capitalOf) {
+  const name = parseZone(text);
+  if (!name) return;
+  const { place, country } = locate(name, findPlace, capitalOf);
+  if (!validZone(place?.tz)) return;
+  const described = describe(place.tz, now);
+  if (!described) return;
+  const where = whereOf(place, country);
+  return {
+    answer: `${where} is on **${place.tz}** (${described.offset}).`,
+    context: `${where}: time zone ${place.tz}, offset ${described.offset} on ${described.date}.`,
+    label: 'IANA time zone data',
+  };
+}
+
 const part = (format, at, type) => format.formatToParts(at).find(item => item.type === type)?.value ?? '';
 
 function describe(zone, now) {
@@ -56,6 +92,28 @@ function describe(zone, now) {
   }
 }
 
+// A country has no single clock, but its capital's is the one people mean — and the
+// answer names the city, so it stays exactly true for a country with several zones.
+// A country named outright wins over a fuzzily similar city ("Kenya" → not Kenda).
+function locate(name, findPlace, capitalOf) {
+  const capital = capitalOf?.(name, true);
+  if (capital) {
+    const found = findPlace(capital.capital);
+    const place = Array.isArray(found) ? found[0] : found;
+    if (place?.tz) return { place, country: capital.country };
+  }
+  const found = findPlace(name);
+  const place = Array.isArray(found) ? found[0] : found;
+  if (place?.tz) return { place };
+  const near = capitalOf?.(name);
+  if (near) {
+    const again = findPlace(near.capital);
+    const city = Array.isArray(again) ? again[0] : again;
+    if (city?.tz) return { place: city, country: near.country };
+  }
+  return {};
+}
+
 /**
  * @param {string} text   the user's message
  * @param {(name: string) => any} findPlace  returns the packed place record(s) for a name
@@ -67,33 +125,12 @@ export function clockFor(text, findPlace, now = new Date(), zone = '', capitalOf
   const request = parseClock(text);
   if (!request) return;
   let place;
-  let timeZone = '';
-  // A country has no single clock, but its capital's is the one people mean — and the
-  // answer names the city, so it stays exactly true for a country with several zones.
-  // A country named outright wins over a fuzzily similar city ("Kenya" → not Kenda).
   let country = '';
+  let timeZone = '';
   if (request.place) {
-    const capital = capitalOf?.(request.place, true);
-    if (capital) {
-      const found = findPlace(capital.capital);
-      place = Array.isArray(found) ? found[0] : found;
-      if (place?.tz) country = capital.country;
-    }
-    if (!place) {
-      const found = findPlace(request.place);
-      place = Array.isArray(found) ? found[0] : found;
-    }
-    if (!place && capitalOf) {
-      const near = capitalOf(request.place);
-      if (near) {
-        const found = findPlace(near.capital);
-        const city = Array.isArray(found) ? found[0] : found;
-        if (city?.tz) {
-          place = city;
-          country = near.country;
-        }
-      }
-    }
+    const located = locate(request.place, findPlace, capitalOf);
+    place = located.place;
+    country = located.country ?? '';
     timeZone = validZone(place?.tz);
     if (!timeZone) return;
   } else {
@@ -107,9 +144,7 @@ export function clockFor(text, findPlace, now = new Date(), zone = '', capitalOf
   const zoneName = timeZone.split('/').at(-1).replaceAll('_', ' ');
   // "Nairobi, the capital of Kenya" says which clock this is without a stray trailing
   // clause, and reads the same for the date and the weekday answers.
-  const where = place
-    ? country ? `${place.name}, the capital of ${country}` : [place.name, place.region, place.country].filter(Boolean).join(', ')
-    : `your time zone (${zoneName})`;
+  const where = place ? whereOf(place, country) : `your time zone (${zoneName})`;
   const suffix = place ? `${where} (${described.offset})` : `your time zone (${zoneName}, ${described.offset})`;
   const inWhere = place ? `in ${where}` : 'where you are';
   if (request.kind === 'date') {

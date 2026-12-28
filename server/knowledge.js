@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { gunzipSync } from 'node:zlib';
-import { clockFor, parseClock } from './clock.js';
+import { clockFor, parseClock, parseZone, zoneFor } from './clock.js';
 import { geoFor, parseDistance, parsePopulation } from './geo.js';
 import { FACT_SHAPES, countryFacts, elementFacts, relationFacts } from './facts.js';
 import { allowance, distance } from './fuzzy.js';
@@ -238,6 +238,18 @@ const cleanQuestion = text => normalize(text.replace(/\b(?:[a-z]\.)+[a-z]\b\.?/g
   .replace(/\b(what|where|who)[’']s\b/gi, '$1 is').replace(/[’']s\b/gi, ' s'))
   .replace(/^(?:please |can you |could you |would you )+/, '').replace(/ please$/, '')
   .replace(/^(?:who (?:is|was) )?(?:the )?author of /, 'who wrote ');
+// "What is the capital and currency of Kenya?" is two questions about one subject, so
+// it becomes two: the parts are answered separately and only joined when both answer,
+// which keeps a false split ("a language and a dialect of English") from inventing one.
+const splitCompound = q => {
+  const match = q.match(/^(?:what|which) (?:is|are) (?:the )?(.+?) and (.+?)(?: of| in| for) (.+)$/);
+  if (!match) return;
+  const [, first, second, subject] = match;
+  if (first.length > 40 || second.length > 40 || subject.length > 60) return;
+  // "the" is kept: "what is population of Tokyo" is not the shape the readers parse.
+  return [`what is the ${first} of ${subject}`, `what is the ${second} of ${subject}`];
+};
+
 const subject = q => q.replace(/^(?:(?:what|who) (?:is|was|are|were)|tell me about|explain|describe|define|definition of|meaning of) (?:the |an? )?/, '')
   .replace(/^(?:the )?(?:meaning|definition) of (?:the word )?/, '').replace(/^what does (?:the word )?(.+) mean$/, '$1');
 
@@ -259,16 +271,39 @@ export async function knowledgeFor(db, turns, now = new Date(), zone = '') {
   // The clock is the one reference answer that depends on "now", so it runs before
   // the guard that hands live questions to search.
   if (text.length <= 160) {
-    const clock = clockFor(text, name => lookup('place', name), now, zone, capitalOf);
+    const find = name => lookup('place', name);
+    const clock = clockFor(text, find, now, zone, capitalOf);
     if (clock) return clock;
+    const zoneAnswer = zoneFor(text, find, now, capitalOf);
+    if (zoneAnswer) return zoneAnswer;
     // A clock question we cannot place (no city, no browser zone) should go to the
     // model unanswered rather than come back with a dictionary entry for "time".
-    if (parseClock(text)) return;
+    if (parseClock(text) || parseZone(text)) return;
+  }
+  // Two facts about one subject are answered together, before the single-fact readers
+  // get a chance to answer only the second half.
+  const compound = text.length <= 160 ? splitCompound(cleanQuestion(text)) : undefined;
+  if (compound) {
+    const parts = [];
+    for (const part of compound) {
+      const answer = await knowledgeFor(db, [{ role: 'user', text: part }], now, zone);
+      if (!answer?.answer) break;
+      parts.push(answer);
+    }
+    if (parts.length === 2) {
+      return {
+        answer: parts.map(part => part.answer).join('\n\n'),
+        context: parts.map(part => part.context).filter(Boolean).join('\n') || undefined,
+        label: parts[0].label,
+        link: parts[0].link ?? parts[1].link,
+      };
+    }
   }
   // Distance and population use the same packed place records: coordinates for the
   // great-circle distance, the GeoNames population for the count.
   if (text.length <= 200) {
-    const find = name => lookup('place', name);
+    // A country is not a city: "population of Kenya" must not answer for Kenda, India.
+    const find = name => lookup('place', name, !!lookup('country', ALIAS[name] ?? name, true));
     const geo = geoFor(text, find) ?? (repair() ? geoFor(repair(), find) : undefined);
     if (geo) return geo;
     // Same reasoning as the clock: an unanswerable "how far" is not a question about

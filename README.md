@@ -94,6 +94,14 @@ deployment:
 SKY_API_PROXY=https://your-deployment.vercel.app npm run dev
 ```
 
+## Reading an answer
+
+The server streams tokens, so the client cleans as they arrive (`src/lib/answer-text.ts`):
+a stock opener ("Certainly!", "Sure,") is cut before it can appear, holding a partial
+word rather than flashing it; a model that loops on a sentence stops advancing at the
+second copy; and a closing "Let me know if…" is dropped from the finished answer. Pack
+answers never go through this — they are already the finished sentence.
+
 ## Teaching Sky facts
 
 `server/knowledge.js` consults a packed reference snapshot before the language model
@@ -126,6 +134,9 @@ Six kinds of row come out of it:
 A country name in a clock question ("what time is it in Kenya?") is answered with its
 capital's clock, and the answer says so — "It is **16:29** in Nairobi, the capital of
 Kenya (GMT+3)." — because a country can span several zones but a capital is one place.
+"what time zone is Tokyo in" answers from the same data, and two facts about one subject
+("the capital and currency of Kenya") are answered together when both halves resolve,
+never one half and a plausible guess.
 
 The pack is **sharded**, not one blob: the small kinds are one file each, and words,
 relations and places are split by the first letter of the term. The first factual

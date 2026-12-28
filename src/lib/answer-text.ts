@@ -44,3 +44,17 @@ export function trimSignOff(text: string): string {
   const before = text.slice(0, match.index).trimEnd();
   return before || text.trimEnd();
 }
+
+/**
+ * Small models derail into a loop now and then and repeat a sentence until the token
+ * limit. The useful answer is the first copy, so the stream stops advancing at the
+ * second: an exact 80-character repeat is a loop, while a chorus or a repeated short
+ * line is shorter than the window and survives.
+ */
+export function cutRepetition(text: string): string {
+  if (text.length < 240) return text;
+  const tail = text.slice(-80);
+  const first = text.indexOf(tail);
+  if (first < 0 || first > text.length - 161) return text;
+  return trimSignOff(text.slice(0, first + 80));
+}
