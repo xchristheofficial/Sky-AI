@@ -17,6 +17,7 @@ test('each reason says what actually happened', () => {
     storage: /no space left/,
     runtime: /cannot run the model binary/,
     timeout: /took too long/,
+    early: /stopped early/,
     unknown: /could not be reached/,
   };
   for (const [reason, pattern] of Object.entries(reasons)) {
@@ -44,7 +45,7 @@ test('a failure after the stream started still finishes with an answer', async (
   assert.equal(reasonFor(new Error('Insufficient model storage space')), 'storage');
   assert.equal(reasonFor(Object.assign(new Error('Cannot find module'), { code: 'MODULE_NOT_FOUND' })), 'runtime');
   assert.equal(reasonFor(Object.assign(new Error('timed out'), { name: 'TimeoutError' })), 'timeout');
-  assert.equal(reasonFor(new Error('Generation ended early')), 'model');
+  assert.equal(reasonFor(new Error('Generation ended early')), 'early');
   assert.equal(reasonFor(undefined), 'model');
 
   const withReference = failurePiece(new Error('Generation ended early'), {

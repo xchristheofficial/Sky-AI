@@ -14,6 +14,7 @@ export function fallbackAnswer({ reason = 'model', reference, question = '' } = 
     storage: 'The model could not be unpacked on this machine (no space left).',
     runtime: 'This server cannot run the model binary.',
     timeout: 'The model took too long to answer.',
+    early: 'The answer stopped early.',
     model: 'The model could not be reached.',
   }[reason] ?? 'The model could not be reached.';
 
@@ -34,6 +35,7 @@ export function fallbackAnswer({ reason = 'model', reference, question = '' } = 
 
 /** The reason codes the API reports, from whatever the failure threw. */
 export function reasonFor(error = {}) {
+  if (/ended early|interrupted/i.test(error?.message ?? '')) return 'early';
   if (error?.message === 'Limited model memory') return 'capacity';
   if (/storage/i.test(error?.message ?? '')) return 'storage';
   if (error?.code === 'MODULE_NOT_FOUND' || error?.code === 'ERR_DLOPEN_FAILED') return 'runtime';
