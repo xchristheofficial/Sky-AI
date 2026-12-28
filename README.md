@@ -36,6 +36,9 @@ api/                  Vercel serverless functions (one file per /api/<name> rout
 server/               Modules used only by the functions
   desktop-request.js  Normalises desktop (text/plain) and browser requests
   knowledge.js        Packed reference library + retrieval
+scripts/
+  build-knowledge.mjs Builds the reference pack (npm run build:knowledge)
+tests/                node:test suites for server/ (npm test)
 inference/            Server-side model code, never bundled into the client
   evidence.js  live.js  paint.js
   paint.cpp  build-paint.py  OpenBLAS.LICENSE  Sana.LICENSE
@@ -64,6 +67,8 @@ npm run dev        # Vite dev server on http://localhost:5173
 npm run build      # tsc -b && vite build  -> dist/
 npm run preview    # serve the production build
 npm run lint       # eslint
+npm test           # node:test — reference pack, request envelope
+npm run build:knowledge   # regenerate server/knowledge.gz (~5 MB)
 ```
 
 The UI alone runs fine with `npm run dev`. Anything that talks to `/api/*` needs the
@@ -73,6 +78,30 @@ deployment:
 ```bash
 SKY_API_PROXY=https://your-deployment.vercel.app npm run dev
 ```
+
+## Teaching Sky facts
+
+`server/knowledge.js` consults a packed reference snapshot before the language model
+sees a question, which is what lets Sky answer "what is the capital of Kenya" or
+"define serendipity" instantly and identically every time. The snapshot is generated,
+not hand-written:
+
+```bash
+npm run build:knowledge     # ~4s, writes server/knowledge.gz
+```
+
+`scripts/build-knowledge.mjs` reads pinned upstream works (WordNet 3.1 via
+`wordnet-db`, Countries via `countries-list`, ISO 4217 currency names via
+`currency-codes`, the PubChem periodic table via `periodic-table-data`), folds every
+term the way the runtime folds a question, and writes `type:term<TAB>JSON` rows sorted
+by UTF-8 key — the layout `server/knowledge.js` binary-searches without parsing.
+Senses follow WordNet's own frequency ranking, so `love` answers with affection rather
+than with its last-listed sense. Sources, transformations and licences are listed in
+`public/knowledge-credits.txt`.
+
+Vercel builds the pack during deployment (`buildCommand` in `vercel.json`). Locally it
+is git-ignored; without it Sky still chats, it just answers fewer questions from the
+reference set.
 
 ## Configuration
 

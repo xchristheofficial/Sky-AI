@@ -6,10 +6,24 @@ import { gunzipSync } from 'node:zlib';
 // Search the shared byte buffer in place; only parse the entries a question needs.
 // Sources, versions, transformations and licences: public/knowledge-credits.txt.
 let library;
+// Built by `npm run build:knowledge`; absent in a bare checkout. A missing pack
+// must degrade to "no reference notes", never to a thrown error on every request.
+function packed() {
+  if (library === undefined) {
+    try {
+      library = gunzipSync(readFileSync(join(process.cwd(), 'server', 'knowledge.gz')));
+    } catch {
+      library = null;
+      console.warn('Sky reference pack not found. Run `npm run build:knowledge` to answer factual questions locally.');
+    }
+  }
+  return library ?? undefined;
+}
 const normalize = text => text.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 function lookup(type, term) {
   if (!term || term.length > 100) return;
-  const data = library ??= gunzipSync(readFileSync(join(process.cwd(), 'server', 'knowledge.gz')));
+  const data = packed();
+  if (!data) return;
   const key = Buffer.from(`${type}:${term}`);
   let left = 0, right = data.length;
   while (left < right) {
@@ -79,7 +93,7 @@ function geography(q) {
 }
 
 function chemistry(q) {
-  const match = q.match(/^(?:what is (?:the )?)?(?:chemical symbol|symbol|atomic number|number of protons|electron configuration) (?:of|for|in) (.+)$/)
+  const match = q.match(/^(?:what is (?:the )?)?(?:chemical symbol|symbol|atomic number|number of protons|electron(?:ic)? configuration) (?:of|for|in) (.+)$/)
     || q.match(/^how many (?:protons|electrons) (?:does (?:a |an )?(?:neutral )?(.+?) (?:atom )?have|are (?:there )?in (?:a |an )?(?:neutral )?(.+?)(?: atom)?)$/)
     || q.match(/^(?:(?:which|what) (?:chemical )?element (?:has|is|uses)|element) (?:the )?(?:(?:atomic )?number |(?:chemical )?symbol )?([a-z]{1,2}|\d{1,3})(?: protons)?$/);
   if (!match) return;
@@ -120,6 +134,10 @@ export async function knowledgeFor(db, turns) {
   if (!question && q.split(' ').length > 4) return;
   const fact = geography(q) ?? chemistry(q);
   if (fact) return { ...fact, context: fact.answer.replaceAll('**', '') };
+  // These questions have a single, checkable answer. If the reference set does
+  // not hold it, hand the question to the model unanswered: glossary notes about
+  // the words "capital" or "atomic number" only mislead it.
+  if (/^(?:(?:what|where|which)(?: city)? is )?(?:the )?(?:capital(?: city)?|currency|continent) (?:of|for|in) |^(?:what|which) currency (?:do|does|is) |^how (?:many|much) (?:protons|electrons|neutrons) |^(?:what is (?:the )?)?(?:chemical symbol|symbol|atomic number|number of protons|electron(?:ic)? configuration) (?:of|for|in) /.test(q)) return;
 
   const topic = subject(q);
   const phrase = ` ${q} `;
@@ -147,7 +165,7 @@ export async function knowledgeFor(db, turns) {
   const notes = matches.slice(0, 3).map(({ item }) => item.passage);
   const words = topic.split(' ').slice(0, 34);
   for (let i = 0; i < words.length && notes.length < 3; i++) {
-    if (words[i].length < 3 || /^(?:the|and|why|what|which|who|can|how|are|between|that|this|does|from|for|with|some|have|about|example|difference|work|using|simple|terms|explain|when|where|did|was|were|more|like|into|use|mean|word|important|many|much|give|make|tell|compare|than|their|they)$/.test(words[i])) continue;
+    if (words[i].length < 3 || /^(?:the|and|why|what|which|who|can|how|are|between|that|this|does|from|for|with|some|have|about|example|difference|work|using|simple|terms|explain|when|where|did|was|were|more|like|into|use|mean|word|important|many|much|give|make|tell|compare|than|their|they|country|city|continent|capital|currency|element|symbol|atom|atoms|protons|electrons|configuration)$/.test(words[i])) continue;
     for (let n = Math.min(5, words.length - i); n > 0; n--) {
       const term = words.slice(i, i + n).join(' ');
       if (matches.some(({ item }) => item.terms.some(t => ` ${t} `.includes(` ${term} `)))) { i += n - 1; break; }
