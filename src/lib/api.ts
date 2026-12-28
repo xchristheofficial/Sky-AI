@@ -9,6 +9,16 @@ let starting: Promise<Profile> | undefined;
 
 const catalog = (name: string) => name === 'prompts' || name === 'modes' || name.startsWith('modes?');
 
+/** A refused request, with the status kept: some refusals can be repaired, some cannot. */
+export class ApiError extends Error {
+  readonly status: number;
+  constructor(message: string, status: number) {
+    super(message);
+    this.name = 'ApiError';
+    this.status = status;
+  }
+}
+
 export function requestSky(name: string, method: string, payload?: unknown, signal?: AbortSignal) {
   // No OPTIONS round trip from a custom WebView scheme. Keep the ID out of
   // URLs and out of model requests, and never forward it across redirects.
@@ -27,10 +37,14 @@ export function requestSky(name: string, method: string, payload?: unknown, sign
   });
 }
 
+// A dev server compiles its dependency graph on the first request, and a cold preview can sit
+// there for a while before an answer comes back. Twelve seconds was not always enough, and the
+// failure looked like a broken workspace rather than a slow first paint.
 function startupDeadline() {
-  if (typeof AbortSignal.timeout === 'function') return AbortSignal.timeout(12000);
+  const limit = 20000;
+  if (typeof AbortSignal.timeout === 'function') return AbortSignal.timeout(limit);
   const controller = new AbortController();
-  setTimeout(() => controller.abort(), 12000);
+  setTimeout(() => controller.abort(), limit);
   return controller.signal;
 }
 
@@ -46,9 +60,9 @@ export async function api<T = unknown>(name: string, method = 'GET', payload?: u
   }
   if (!response.ok && /^(?:images|search|voice|attachments|vision)\b/.test(name)) {
     const issue = await response.json().catch(() => null);
-    throw new Error(issue?.error || 'Sky couldn’t complete this request. Try again shortly.');
+    throw new ApiError(issue?.error || 'Sky couldn’t complete this request. Try again shortly.', response.status);
   }
-  if (!response.ok) throw new Error('Unable to access your workspace. Please try again.');
+  if (!response.ok) throw new ApiError('Unable to access your workspace. Please try again.', response.status);
   if (name === 'images' && response.headers.get('content-type')?.includes('application/x-ndjson') && response.body) {
     const reader = response.body.getReader();
     const decoder = new TextDecoder();
@@ -92,12 +106,25 @@ export async function openWorkspace() {
     // A locked profile must not be mistaken for a first launch. Retry the
     // storage read before considering creation; never clear a saved ID on error.
     if (desktop && !workspace) workspace = localStorage.getItem(storageKey) || '';
-    if (!workspace) {
-      const result = await api<{ id: string }>('workspace', 'POST', {});
-      if (!result.id) throw new Error('Workspace creation failed.');
-      workspace = result.id;
-      if (!desktop) try { localStorage.setItem(storageKey, workspace); } catch { /* ephemeral browser */ }
+    if (workspace) {
+      try {
+        return await api<Profile>('workspace');
+      } catch (error) {
+        // A saved workspace can be gone — deleted by a cleanup, or a database restored from a
+        // backup — and the app used to keep asking for that id forever: every Retry repeated
+        // the same 404 and the screen never left "Sky couldn't connect to your workspace."
+        // "Not found" and "not yours" mean the id is dead, so it is forgotten and a fresh
+        // workspace is opened. A timeout or a 5xx is transient: retrying it is the fix, and
+        // throwing away the id would discard chats that are still there.
+        if (!(error instanceof ApiError) || (error.status !== 404 && error.status !== 401)) throw error;
+        workspace = '';
+        try { localStorage.removeItem(storageKey); } catch { /* ephemeral browser */ }
+      }
     }
+    const result = await api<{ id: string }>('workspace', 'POST', {});
+    if (!result.id) throw new Error('Workspace creation failed.');
+    workspace = result.id;
+    if (!desktop) try { localStorage.setItem(storageKey, workspace); } catch { /* ephemeral browser */ }
     if (desktop && !localStorage.getItem(storageKey)) localStorage.setItem(storageKey, workspace);
     return api<Profile>('workspace');
   })();

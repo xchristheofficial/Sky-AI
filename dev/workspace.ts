@@ -95,8 +95,12 @@ export async function devWorkspace(name: string, request: DevRequest, res: DevRe
       return res.status(201).json({ id: uid });
     }
     if (!UUID.test(id)) return res.status(401).json({ error: 'Workspace required' });
-    const row = store.workspaces[id];
-    if (!row) return res.status(404).json({ error: 'Workspace not found' });
+    // A dev store is throwaway — deleted with the checkout, or by a sandbox that did not keep
+    // the gitignored file — while a browser keeps the id it was given. So an id that looks
+    // real is adopted rather than refused: the preview opens instead of showing the same
+    // "couldn't connect" banner until someone clears localStorage. `api/` still answers 404
+    // here, and the client heals from that too; this is the dev backend being forgiving.
+    const row = store.workspaces[id] ?? (store.workspaces[id] = { name: 'Guest user', theme: 'light', mode: 'auto', instructions: '' });
     if (method === 'GET') return res.status(200).json(profile(id, row));
     if (method === 'PUT') {
       const body = (request.body ?? {}) as Partial<WorkspaceRow>;

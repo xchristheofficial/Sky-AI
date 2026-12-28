@@ -20,6 +20,18 @@ src/lib/               logic with no JSX: api, assistant, answers, dates, speech
 4. with Search on, the draft is checked against the evidence before it is shown, and a
    draft with unsupported figures is replaced by the closest evidence.
 
+## Opening the workspace
+
+`openWorkspace()` in `src/lib/api.ts` runs once at startup, and everything else waits on it:
+`POST /api/workspace` creates a guest workspace, its id is kept in `localStorage`, and
+`GET /api/workspace` reads the profile. A saved id is used directly.
+
+That id can be gone — a cleanup, or a database restored from a backup — and the app used to
+keep asking for it: every Retry repeated the same 404 and the screen never left *"Sky couldn't
+connect to your workspace."* A **404 or 401 clears the id and opens a fresh workspace**; a
+timeout or a 5xx is transient, so it propagates and the Retry keeps the chats behind it. The
+distinction is carried by `ApiError.status`.
+
 ## The renderer
 
 `AnswerBody.tsx` is a lazy chunk, so the first paint of the app does not pay for Markdown
