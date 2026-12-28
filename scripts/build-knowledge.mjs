@@ -281,6 +281,24 @@ for (const [term, list] of places) {
   rows.set(`place:${term}`, list.sort((a, b) => b.population - a.population).slice(0, 4));
 }
 
+// The gazetteer names a few cities longer than people do, and one of them ("New York")
+// is the name of the state as well, so the short form only answers when no city already
+// owns that key — "Kansas City" must not become an answer for "Kansas".
+const PLACE_ALIAS = {
+  'new york city': ['new york', 'nyc'],
+  'washington, d.c.': ['washington dc', 'washington d c'],
+  'mexico city': ['cdmx'],
+  'sao paulo': ['sampa'],
+};
+for (const [term, aliases] of Object.entries(PLACE_ALIAS)) {
+  const list = rows.get(`place:${normalize(term)}`);
+  if (!list) continue;
+  for (const alias of aliases) {
+    const key = normalize(alias);
+    if (!rows.has(`place:${key}`)) rows.set(`place:${key}`, list);
+  }
+}
+
 /* --------------------------------------------------------------- Elements -- */
 
 const elements = require('periodic-table-data/periodicTableData.json');

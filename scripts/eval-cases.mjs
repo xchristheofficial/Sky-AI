@@ -84,6 +84,11 @@ export const cases = [
   { q: 'What is the calling code for Kenya?', answer: 'The calling code for Kenya is **+254**.' },
   { q: 'What languages are spoken in Kenya?', answer: 'Kenya has 2 official languages: **English and Swahili**.' },
   { q: 'What language do they speak in Brazil?', answer: 'The official language of Brazil is **Portuguese**.' },
+  { q: 'What is the calling code for the UK?', answer: 'The calling code for the United Kingdom is **+44**.' },
+  { q: 'What is the currency of Holland?', answer: 'The Netherlands uses the **Euro**.' },
+  { q: 'What time is it in the UAE?', matches: /^It is \*\*\d\d:\d\d\*\* in Abu Dhabi, the capital of the United Arab Emirates \(GMT\+4\)\.$/ },
+  { q: 'Where is New York?', answer: 'New York City is in **New York, United States**, in North America.' },
+  { q: 'What is the population of NYC?', matches: /^About \*\*[\d,]+\*\* people live in New York City, New York, United States \(city population, GeoNames\)\.$/ },
   { q: 'What is the currency code of Kenya?', answer: 'The currency code for Kenya is **KES** (Kenyan Shilling).' },
   { q: 'Which countries use the euro?', matches: /^\*\*EUR\*\* \(Euro\) is the currency of 3\d countries and territories: Aland, Andorra, Austria, Belgium/ },
   { q: 'Which countries speak Swahili?', matches: /^\*\*Swahili\*\* is an official language in 4 countries and territories: Kenya, Tanzania, Uganda, and / },
@@ -133,6 +138,8 @@ export const cases = [
   // A country is not a city: silence beats this country's population read off a town
   // whose name happens to be one slip away.
   { q: 'What is the population of Kenya?', silent: true },
+  // A town that happens to share a name with a planet is not the subject.
+  { q: 'Where is Earth?', silent: true },
   { q: 'What is the atomic mass of unobtainium?', silent: true },
   { q: 'What is the density of happiness?', silent: true },
   { q: 'Synonyms of a word with none recorded', silent: true },

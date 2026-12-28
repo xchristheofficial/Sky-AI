@@ -87,13 +87,11 @@ function near(data, key, term, limit) {
   return best?.candidate;
 }
 
-// People abbreviate a handful of countries, and the pack stores full names only.
-const ALIAS = { uk: 'united kingdom', usa: 'united states', us: 'united states', uae: 'united arab emirates' };
-const findCountry = term => lookup('country', ALIAS[term] ?? term);
-
 /** The capital of a country, folded the way the place shard is keyed. */
 function capitalOf(term, exact = false) {
-  const record = lookup('country', ALIAS[term] ?? term, exact);
+  // countries-list already carries the alternates people type — uk, usa, uae, holland,
+  // britain, burma, swaziland — so the pack is the only list of names to keep current.
+  const record = lookup('country', term, exact);
   if (!record?.capital) return;
   const name = record.name ?? term;
   // The answer reads "the capital of the United States"; a comma list does not, which
@@ -173,11 +171,13 @@ function geography(q) {
   if (!location || name.length < 3) return;
   const places = lookup('place', name) ?? lookup('place', `${name} city`);
   if (!places) return;
-  // A town named Earth or Mars is not usually the subject of “Where is Earth?”.
-  const meanings = lookup('word', name);
-  if (meanings && !q.includes('city of ') && !meanings.some(s => /\b(?:city|capital|town|village|port|municipality|seaport|resort|metropolis|borough|suburb)\b/i.test(s.definition))) return;
   const where = p => [p.region, p.country].filter(Boolean).join(', ');
   const [place, next] = places;
+  // A town named Earth or Mars is not usually the subject of “Where is Earth?”. A city of
+  // millions that shares its name with a state is: “Where is New York?” means the city.
+  const meanings = lookup('word', name);
+  const famous = (place.population ?? 0) >= 1000000;
+  if (!famous && meanings && !q.includes('city of ') && !meanings.some(s => /\b(?:city|capital|town|village|port|municipality|seaport|resort|metropolis|borough|suburb)\b/i.test(s.definition))) return;
   // Only ask which one was meant when the biggest match is not clearly the one
   // people mean: Austin, Texas outranks Austin, Minnesota by a wide margin.
   const comparable = next && !(place.population && next.population && place.population >= next.population * 8);
@@ -303,7 +303,7 @@ export async function knowledgeFor(db, turns, now = new Date(), zone = '') {
   // great-circle distance, the GeoNames population for the count.
   if (text.length <= 200) {
     // A country is not a city: "population of Kenya" must not answer for Kenda, India.
-    const find = name => lookup('place', name, !!lookup('country', ALIAS[name] ?? name, true));
+    const find = name => lookup('place', name, !!lookup('country', name, true));
     const geo = geoFor(text, find) ?? (repair() ? geoFor(repair(), find) : undefined);
     if (geo) return geo;
     // Same reasoning as the clock: an unanswerable "how far" is not a question about
@@ -323,15 +323,14 @@ export async function knowledgeFor(db, turns, now = new Date(), zone = '') {
   let fact = membership(q) ?? geography(q) ?? chemistry(q);
   // Country details, element properties and word relations come from the same pack,
   // one shard at a time.
-  const factLookup = (type, term, exact) => lookup(type, type === 'country' ? ALIAS[term] ?? term : term, exact);
-  if (!fact) fact = countryFacts(q, factLookup) ?? elementFacts(q, factLookup) ?? relationFacts(q, factLookup);
+  if (!fact) fact = countryFacts(q, lookup) ?? elementFacts(q, lookup) ?? relationFacts(q, lookup);
   // A misspelled intent word would otherwise fall through to glossary notes about the
   // words in the question ("capitl" → nothing, "capitol" → a building).
   if (!fact) {
     const fixed = repair();
     if (fixed) {
       const retried = membership(fixed) ?? geography(fixed) ?? chemistry(fixed)
-        ?? countryFacts(fixed, factLookup) ?? elementFacts(fixed, factLookup) ?? relationFacts(fixed, factLookup);
+        ?? countryFacts(fixed, lookup) ?? elementFacts(fixed, lookup) ?? relationFacts(fixed, lookup);
       if (retried) return { ...retried, context: `${retried.answer.replaceAll('**', '')} (the question was read as: ${fixed})` };
       q = fixed;
     }

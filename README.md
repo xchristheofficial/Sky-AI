@@ -83,7 +83,7 @@ npm run test:server   # reference pack, prompt, request envelope
 npm run test:client   # title, image and search parsing, SkyAct file safety
 npm run build:knowledge   # regenerate server/knowledge/ (~5.8 MB in 64 shards)
 npm run bench:knowledge   # what the sharding buys: cold-question timings
-npm run eval              # capability scoreboard: 94 real questions
+npm run eval              # capability scoreboard: 107 real questions
 ```
 
 The UI alone runs fine with `npm run dev`. Anything that talks to `/api/*` needs the
@@ -145,7 +145,7 @@ question in a serverless container therefore inflates only what it needs instead
 cold question averages ~9 ms here, against ~85 ms to inflate the single blob, with a
 definition paying for one letter's worth of words.
 
-`npm run eval` prints the scoreboard — 94 real questions with the answer each must
+`npm run eval` prints the scoreboard — 107 real questions with the answer each must
 produce, the notes a two-sense word must supply, and the questions that must be left to
 the model — and `tests/eval.test.mjs` enforces it, so a capability cannot regress
 quietly.
