@@ -47,6 +47,21 @@ tries, in this order:
    notes, then short glosses of its own words, capped at 1,450 characters. A definition
    question gets the WordNet gloss as a note, not as an answer.
 
+## What answers what
+
+| if you ask | it is answered by |
+| --- | --- |
+| `17 times 23`, `half of 40`, `5 miles in km`, `15% of 240` | `server/quick/` — computed, no lookup |
+| `days until Christmas`, `what date is 30 days after …`, `is 2028 a leap year` | `server/dates/` — counted, no clock unless the question needs one |
+| `capital of Kenya`, `is Kenya in Africa`, `area of Brazil` | the reference readers over the pack |
+| `the country code for Kenya`, `the code for Swahili` | `server/answers/codes.js` — ISO 3166 and ISO 639 |
+| `the biggest city in Africa`, `how many countries are landlocked` | the precomputed ranking rows |
+| `the latitude of Nairobi`, `distance from Nairobi to Mombasa` | the packed place records |
+| a topic, an author, an opinion, code, a poem | the model — with whatever notes the pack could give it |
+| anything live (`news`, `price`, `who is the president`) | the model with Search on; without it, the answer says so |
+
+`npm run ask -- "…"` prints which of these answered, for any question you care to try.
+
 ## When nothing can answer
 
 A reader that stays silent is not a dead end: the question goes to the model with whatever
