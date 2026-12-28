@@ -1,5 +1,6 @@
 import type { Unit } from 'convert';
 import { Decimal } from 'decimal.js';
+import { answerHead, trimSignOff } from './answer-text';
 import { requestSky } from './api';
 import { dateMath } from './dates';
 import type { Turn, Profile, Mode, Source } from './types';
@@ -341,6 +342,7 @@ export async function answer(turns: Turn[], mode: Mode, profile: Profile, signal
   const context = sources?.length && !user.document ? [{ ...user, text: searchQuery(turns) }] : focusedTurns(turns);
   const excerpts = sources?.map((s, i) => `[${i + 1}] ${s.snippet.startsWith('Headline') ? s.snippet : s.title + ' — ' + s.snippet}`).join('\n');
   let output = '';
+  let raw = '';
   let complete = false;
   try {
     const response = await requestSky('response', 'POST', {
@@ -364,12 +366,17 @@ export async function answer(turns: Turn[], mode: Mode, profile: Profile, signal
           if (!line.trim()) continue;
           const packet = JSON.parse(line);
           if (packet.status) status(packet.status);
-          if (packet.piece) { output += packet.piece; if (!excerpts) update(output); }
+          if (packet.piece) {
+            raw += packet.piece;
+            output = answerHead(raw);
+            if (!excerpts) update(output);
+          }
           if (packet.done) complete = true;
           if (packet.done || packet.unavailable) done = true;
         }
       }
       reader.releaseLock();
+      output = trimSignOff(answerHead(raw, true));
     }
   } catch {
     if (signal.aborted) return output;

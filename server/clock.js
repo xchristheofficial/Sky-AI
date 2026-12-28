@@ -61,15 +61,39 @@ function describe(zone, now) {
  * @param {(name: string) => any} findPlace  returns the packed place record(s) for a name
  * @param {Date} now
  * @param {string} zone   the caller's IANA zone, used when no city is named
+ * @param {(name: string) => any} [capitalOf]  returns { country, capital } for a country name
  */
-export function clockFor(text, findPlace, now = new Date(), zone = '') {
+export function clockFor(text, findPlace, now = new Date(), zone = '', capitalOf) {
   const request = parseClock(text);
   if (!request) return;
   let place;
   let timeZone = '';
+  // A country has no single clock, but its capital's is the one people mean — and the
+  // answer names the city, so it stays exactly true for a country with several zones.
+  // A country named outright wins over a fuzzily similar city ("Kenya" → not Kenda).
+  let country = '';
   if (request.place) {
-    const found = findPlace(request.place);
-    place = Array.isArray(found) ? found[0] : found;
+    const capital = capitalOf?.(request.place, true);
+    if (capital) {
+      const found = findPlace(capital.capital);
+      place = Array.isArray(found) ? found[0] : found;
+      if (place?.tz) country = capital.country;
+    }
+    if (!place) {
+      const found = findPlace(request.place);
+      place = Array.isArray(found) ? found[0] : found;
+    }
+    if (!place && capitalOf) {
+      const near = capitalOf(request.place);
+      if (near) {
+        const found = findPlace(near.capital);
+        const city = Array.isArray(found) ? found[0] : found;
+        if (city?.tz) {
+          place = city;
+          country = near.country;
+        }
+      }
+    }
     timeZone = validZone(place?.tz);
     if (!timeZone) return;
   } else {
@@ -81,8 +105,10 @@ export function clockFor(text, findPlace, now = new Date(), zone = '') {
   // "America/New_York" reads badly; the last segment is the city for every zone
   // a person is likely to hit.
   const zoneName = timeZone.split('/').at(-1).replaceAll('_', ' ');
+  // "Nairobi, the capital of Kenya" says which clock this is without a stray trailing
+  // clause, and reads the same for the date and the weekday answers.
   const where = place
-    ? [place.name, place.region, place.country].filter(Boolean).join(', ')
+    ? country ? `${place.name}, the capital of ${country}` : [place.name, place.region, place.country].filter(Boolean).join(', ')
     : `your time zone (${zoneName})`;
   const suffix = place ? `${where} (${described.offset})` : `your time zone (${zoneName}, ${described.offset})`;
   const inWhere = place ? `in ${where}` : 'where you are';

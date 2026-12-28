@@ -123,6 +123,10 @@ Six kinds of row come out of it:
 | `elements` | symbol, atomic number, electron configuration, mass, melting and boiling points, density, group, discovery, electronegativity |
 | `places/` | where a city is, its coordinates, population and IANA time zone |
 
+A country name in a clock question ("what time is it in Kenya?") is answered with its
+capital's clock, and the answer says so — "It is **16:29** in Nairobi, the capital of
+Kenya (GMT+3)." — because a country can span several zones but a capital is one place.
+
 The pack is **sharded**, not one blob: the small kinds are one file each, and words,
 relations and places are split by the first letter of the term. The first factual
 question in a serverless container therefore inflates only what it needs instead of all

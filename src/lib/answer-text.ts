@@ -1,0 +1,46 @@
+/**
+ * Cleanup for streamed answers, kept pure so it can be tested without a model.
+ *
+ * A small model opens half its answers with "Certainly!" or "Sure, here's how…"
+ * even when the system prompt asks it not to, and closes them with "Let me know
+ * if you need anything else!". Both are noise in a chat transcript whose first
+ * line should be the answer, so they are removed here — before rendering for the
+ * opener, at the end for the sign-off.
+ */
+
+const OPENERS = [
+  'certainly', 'of course', 'absolutely', 'no problem', 'great question',
+  'good question', 'happy to help', 'sure thing', 'sure', 'okay', 'alright', 'got it',
+];
+
+const OPENER = new RegExp(
+  `^(?:${OPENERS.map(word => word.replaceAll(' ', '\\s+')).join('|')})\\s*[,!.:;—–-]+\\s*`,
+  'i',
+);
+
+const capitalise = (text: string) => text.replace(/^([a-z])/, letter => letter.toUpperCase());
+
+/**
+ * Text to render for the stream so far. While the leading word could still turn
+ * into an opener ("Sur" → "Sure,") nothing is returned, so a dropped opener never
+ * flashes on screen first.
+ */
+export function answerHead(raw: string, done = false): string {
+  const lead = raw.replace(/^\s+/, '');
+  const opener = lead.match(OPENER);
+  if (opener) return capitalise(lead.slice(opener[0].length).replace(/^\s+/, ''));
+  const lower = lead.toLowerCase();
+  if (!done && OPENERS.some(word => word.startsWith(lower) && lower.length < word.length)) return '';
+  return lead;
+}
+
+const SIGN_OFF = /\n{0,2}(?:i hope (?:this|that) helps|hope (?:this|that) helps|let me know if|feel free to (?:ask|reach out)|happy to help further|is there anything else|would you like me to|do you (?:want|need) me to)\b[^\n]*\s*$/i;
+
+/** Drop a closing offer of further help from the end of a finished answer. */
+export function trimSignOff(text: string): string {
+  const match = text.match(SIGN_OFF);
+  if (!match || match.index === undefined) return text.trimEnd();
+  // The phrase must follow something: "Let me know if is a phrase…" is the answer here.
+  const before = text.slice(0, match.index).trimEnd();
+  return before || text.trimEnd();
+}

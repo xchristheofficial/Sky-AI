@@ -87,6 +87,21 @@ function near(data, key, term, limit) {
   return best?.candidate;
 }
 
+// People abbreviate a handful of countries, and the pack stores full names only.
+const ALIAS = { uk: 'united kingdom', usa: 'united states', us: 'united states', uae: 'united arab emirates' };
+const findCountry = term => lookup('country', ALIAS[term] ?? term);
+
+/** The capital of a country, folded the way the place shard is keyed. */
+function capitalOf(term, exact = false) {
+  const record = lookup('country', ALIAS[term] ?? term, exact);
+  if (!record?.capital) return;
+  const name = record.name ?? term;
+  // The answer reads "the capital of the United States"; a comma list does not, which
+  // is why only this path adds the article.
+  const article = /^(?:United|Netherlands|Philippines|Bahamas|Gambia|Maldives|Comoros|Seychelles|Solomon Islands|Central African|Dominican|Democratic|Ivory Coast|Congo)/.test(name);
+  return { country: article ? `the ${name}` : name, capital: normalize(record.capital) };
+}
+
 function lookup(type, term, exact = false) {
   if (!term || term.length > 100) return undefined;
   const data = packed(type, term);
@@ -244,7 +259,7 @@ export async function knowledgeFor(db, turns, now = new Date(), zone = '') {
   // The clock is the one reference answer that depends on "now", so it runs before
   // the guard that hands live questions to search.
   if (text.length <= 160) {
-    const clock = clockFor(text, name => lookup('place', name), now, zone);
+    const clock = clockFor(text, name => lookup('place', name), now, zone, capitalOf);
     if (clock) return clock;
     // A clock question we cannot place (no city, no browser zone) should go to the
     // model unanswered rather than come back with a dictionary entry for "time".
@@ -273,14 +288,15 @@ export async function knowledgeFor(db, turns, now = new Date(), zone = '') {
   let fact = membership(q) ?? geography(q) ?? chemistry(q);
   // Country details, element properties and word relations come from the same pack,
   // one shard at a time.
-  if (!fact) fact = countryFacts(q, lookup) ?? elementFacts(q, lookup) ?? relationFacts(q, lookup);
+  const factLookup = (type, term, exact) => lookup(type, type === 'country' ? ALIAS[term] ?? term : term, exact);
+  if (!fact) fact = countryFacts(q, factLookup) ?? elementFacts(q, factLookup) ?? relationFacts(q, factLookup);
   // A misspelled intent word would otherwise fall through to glossary notes about the
   // words in the question ("capitl" → nothing, "capitol" → a building).
   if (!fact) {
     const fixed = repair();
     if (fixed) {
       const retried = membership(fixed) ?? geography(fixed) ?? chemistry(fixed)
-        ?? countryFacts(fixed, lookup) ?? elementFacts(fixed, lookup) ?? relationFacts(fixed, lookup);
+        ?? countryFacts(fixed, factLookup) ?? elementFacts(fixed, factLookup) ?? relationFacts(fixed, factLookup);
       if (retried) return { ...retried, context: `${retried.answer.replaceAll('**', '')} (the question was read as: ${fixed})` };
       q = fixed;
     }

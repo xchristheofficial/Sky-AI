@@ -61,6 +61,8 @@ export const cases = [
 
   // -- clock ----------------------------------------------------------------
   { q: 'What time is it in Tokyo?', matches: /^It is \*\*\d\d:\d\d\*\* in Tokyo, Japan \(GMT\+9\)\.$/ },
+  { q: 'What time is it in Kenya?', matches: /^It is \*\*\d\d:\d\d\*\* in Nairobi, the capital of Kenya \(GMT\+3\)\.$/ },
+  { q: 'What day is it in Japan?', matches: /^It is \*\*(?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day\*\* in Tokyo, the capital of Japan\.$/ },
   { q: 'What day is it in Nairobi?', matches: /^It is \*\*\w+day\*\* in Nairobi, Kenya\.$/ },
 
   // -- definitions and people ----------------------------------------------
