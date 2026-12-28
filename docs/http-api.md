@@ -40,6 +40,20 @@ Two things make the preview usable without a database or a model:
   the blank-bubble case is visible rather than silent. No tokens are generated: there is no
   model in a checkout.
 
+A workspace id that the dev store has never seen is **adopted** rather than refused: the store
+is throwaway (deleted with the checkout, or dropped by a sandbox that did not keep a
+gitignored file) while a browser keeps the id it was given. `api/` still answers 404 there, and
+the client heals from that by opening a fresh workspace.
+
+Every API request the dev server answers is logged in the Vite terminal, because a preview that
+fails in a browser and works in curl is a question about what the browser actually sent:
+
+```
+[api] POST /workspace → 201 (2 ms)
+[api] GET /workspace → 200 (1 ms)
+[api] POST /response → 200 (14 ms)
+```
+
 Every other route needs the deployment environment and says so in JSON instead of failing
 silently:
 

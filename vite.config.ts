@@ -82,8 +82,13 @@ function devApi(): Plugin {
     name: 'sky-dev-api',
     apply: 'serve',
     configureServer(server) {
+      const logger = server.config.logger
       server.middlewares.use('/api', (req, res) => {
         const reply = decorate(res)
+        // One line per request: a preview that fails in the browser and not in curl is a
+        // question about what the browser actually sent, and this is the answer.
+        const started = Date.now()
+        res.on('close', () => logger.info(`[api] ${req.method} ${req.url} → ${res.statusCode} (${Date.now() - started} ms)`))
         void (async () => {
           const url = new URL(req.url ?? '/', 'http://localhost')
           const name = url.pathname.replace(/^\/+/, '').replace(/\/$/, '')

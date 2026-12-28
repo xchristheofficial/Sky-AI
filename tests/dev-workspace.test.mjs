@@ -64,8 +64,18 @@ test('a chat round-trips, and is on disk afterwards', { skip }, async () => {
 
 test('it refuses what api/ refuses', { skip }, async () => {
   assert.equal((await exchange('workspace', 'GET', {})).status, 401);
-  assert.equal((await exchange('workspace', 'GET', { workspace: uuid() })).status, 404);
   assert.equal((await exchange('chats', 'POST', { workspace: uuid(), body: { id: 'nope', title: 'x', messages: [] } })).status, 400);
+  assert.equal((await exchange('chats', 'POST', { workspace: 'not-a-uuid', body: {} })).status, 401);
+});
+
+test('an id from a store that no longer exists is adopted, not refused', { skip }, async () => {
+  // The browser keeps its id; the dev store is throwaway. Refusing would leave the preview
+  // showing "Sky couldn't connect to your workspace" until localStorage was cleared by hand.
+  const kept = uuid();
+  const read = await exchange('workspace', 'GET', { workspace: kept });
+  assert.equal(read.status, 200);
+  assert.equal(read.body.id, kept);
+  assert.deepEqual((await exchange('chats', 'GET', { workspace: kept })).body, []);
 });
 
 test('the composer has modes and the library has prompts', { skip }, async () => {
