@@ -24,7 +24,7 @@ the weights:
 ## The corpus
 
 ```bash
-npm run corpus        # corpus/sky-corpus.jsonl — 393,910 pairs, 82 MB, ~2 s
+npm run corpus        # corpus/sky-corpus.jsonl — 393,930 pairs, 82 MB, ~2 s
 ```
 
 Every row of the pack becomes the question it answers, in the shape a ChatML fine-tune
@@ -45,11 +45,12 @@ expects:
 | element | 2,013 |
 | currency | 302 |
 | language | 40 |
-| ranking | 241 |
+| ranking | 240 |
+| quick | 21 |
 
 The generator (`scripts/corpus/records.mjs`) is one function per kind, and it is *not*
 free-form: `tests/corpus.test.mjs` regenerates the questions for Kenya, Japan and Iceland,
-and for eight ranking rows, from the real pack and asserts the app answers each one with
+eight ranking rows and the exact answers, from the real pack and asserts the app answers each one with
 exactly the string in the corpus. A pair that disagreed with the app would teach the model to
 contradict it.
 

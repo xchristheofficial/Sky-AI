@@ -172,5 +172,22 @@
     "138-how-many-countries-are-in-africa.mjs",
     "139-how-many-countries-are-in-narnia.mjs",
     "140-what-is-the-largest-city-in-japan.mjs"
+  ],
+  "exact answers": [
+    "141-what-is-15-of-240.mjs",
+    "142-what-is-17-times-23.mjs",
+    "143-what-is-2-3-4.mjs",
+    "144-what-is-the-square-root-of-144.mjs",
+    "145-what-is-1-2-3.mjs",
+    "146-what-is-20-off-80.mjs",
+    "147-what-percent-is-30-of-120.mjs",
+    "148-what-is-5-miles-in-km.mjs",
+    "149-what-is-100-c-to-f.mjs",
+    "150-convert-12-kg-to-lb.mjs",
+    "151-how-many-days-between-1-january-2026-and-31-december-2026.mjs",
+    "152-what-day-of-the-week-is-1-january-2027.mjs",
+    "153-what-date-is-30-days-after-1-january-2026.mjs",
+    "154-what-date-is-2-weeks-before-1-march-2026.mjs",
+    "155-how-many-days-until-31-december-2026.mjs"
   ]
 }

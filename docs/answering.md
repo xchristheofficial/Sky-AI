@@ -3,6 +3,9 @@
 `knowledgeFor(db, turns, now, zone)` in `server/knowledge.js` is the whole policy. It
 tries, in this order:
 
+0. **An exact answer.** Arithmetic, percentages, unit conversions and date arithmetic are
+   computed before anything is looked up — see [exact-answers.md](exact-answers.md). A
+   question with one right answer should not be answered by a model that guesses at sums.
 1. **A follow-up, rebuilt.** "And the currency?" after "capital of Kenya" becomes "what is
    the currency of kenya" before any reader sees it. A follow-up that names its own subject
    ("and the capital of Brazil?") keeps it; one that names a bare new subject ("what about

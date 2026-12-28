@@ -11,7 +11,7 @@ import { cases, families } from '../scripts/eval-cases.mjs';
 const here = dirname(fileURLToPath(import.meta.url));
 const hasPack = existsSync(join(here, '..', 'server', 'knowledge', 'countries.gz'));
 const chain = { select: () => chain, order: () => chain, limit: () => chain, abortSignal: async () => ({ data: [], error: null }) };
-const ask = (knowledgeFor, text) => knowledgeFor({ from: () => chain }, [{ role: 'user', text }]);
+const ask = (knowledgeFor, text) => knowledgeFor({ from: () => chain }, [{ role: 'user', text }], new Date('2026-06-15T12:00:00Z'), 'UTC');
 
 test('every scoreboard case still behaves', { skip: !hasPack && 'run npm run build:knowledge first' }, async () => {
   const { knowledgeFor } = await import('../server/knowledge.js');

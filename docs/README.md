@@ -7,6 +7,7 @@ tour; these are the reference.
 | --- | --- |
 | [architecture.md](architecture.md) | the four layers, and why the split is where it is |
 | [answering.md](answering.md) | the order the readers are tried in, and why that order |
+| [exact-answers.md](exact-answers.md) | arithmetic, percentages, units and dates, computed not guessed |
 | [swarm.md](swarm.md) | the fan-out over readers, the weights, and the arbitration |
 | [knowledge-pack.md](knowledge-pack.md) | the packed snapshot: sources, shards, layout, rebuild |
 | [data-sources.md](data-sources.md) | every upstream source, version and licence |

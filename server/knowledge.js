@@ -9,6 +9,7 @@
 // The readers live one to a file under answers/, the pack itself under pack/, and the
 // question folding under text/.
 import { clockFor, parseClock, parseZone, zoneFor } from './clock.js';
+import { quickAnswer } from './quick/index.js';
 import { geoFor, parseDistance, parsePopulation } from './geo.js';
 import { FACT_SHAPES, countryFacts, elementFacts, relationFacts } from './facts.js';
 import { capitalOf, lookup } from './pack/index.js';
@@ -64,6 +65,14 @@ export async function knowledgeFor(db, turns, now = new Date(), zone = '') {
     if (repaired === undefined) repaired = repairIntent(cleanQuestion(text)) ?? null;
     return repaired ?? undefined;
   };
+
+  // Arithmetic, percentages, units and dates have exact answers, so they are computed rather
+  // than looked up: a model that does sums in tokens is wrong more often than it is slow, and
+  // this costs microseconds.
+  if (text.length <= LONGEST_CLOCK) {
+    const exact = quickAnswer(text, { now, zone });
+    if (exact) return exact;
+  }
 
   // The clock is the one reference answer that depends on "now", so it runs before the
   // guard that hands live questions to search.
