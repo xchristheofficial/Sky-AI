@@ -13,12 +13,21 @@ export function countryFacts(q, lookup) {
     return { answer: `The calling code for ${found.name} is **+${found.phone}**.`, label: 'Countries List', link: 'https://github.com/annexare/Countries' };
   }
 
-  const languages = q.match(/^(?:what|which) languages? (?:is |are )?(?:spoken|used|official)?(?: officially)?(?: in| of)? (?:the )?(.+)$/)
-    ?? q.match(/^(?:what|which) language (?:do|does|is) (?:they|people|the people)? ?(?:speak|spoken|use|used)(?: in)? (?:the )?(.+)$/)
-    ?? q.match(/^(?:what|which) language is spoken in (?:the )?(.+)$/);
-  if (languages) {
+  // Every way a person asks what a country speaks. They are tried in turn rather than as one
+  // alternation, so a pattern that swallows the country phrase ("what languages do they speak
+  // in Switzerland") does not stop the next one from reading it.
+  const LANGUAGE_SHAPES = [
+    /^(?:what|which) (?:is |are )?(?:the )?(?:official )?languages? (?:of|in) (?:the )?(.+)$/,
+    /^(?:what|which) languages? (?:is |are )?(?:spoken|used|official)?(?: officially)?(?: in| of)? (?:the )?(.+)$/,
+    /^(?:what|which) languages? (?:do|does) (?:they|people|the people)? ?(?:speak|use)(?: in)? (?:the )?(.+)$/,
+    /^(?:what|which) languages? (?:is|are) (?:spoken|used|official)(?: in| of)? (?:the )?(.+)$/,
+    /^(?:the )?(?:official )?languages? (?:of|in) (?:the )?(.+)$/,
+  ];
+  for (const shape of LANGUAGE_SHAPES) {
+    const languages = q.match(shape);
+    if (!languages) continue;
     const found = country(languages[1], lookup);
-    if (!found?.languages?.length) return;
+    if (!found?.languages?.length) continue;
     return {
       answer: found.languages.length === 1
         ? `The official language of ${found.name} is **${found.languages[0]}**.`

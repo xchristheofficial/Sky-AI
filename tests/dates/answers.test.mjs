@@ -40,3 +40,24 @@ test('a question about nothing in particular is not a date question', () => {
   assert.equal(dateAnswer('what is the capital of kenya', context), undefined);
   assert.equal(dateAnswer('how many days until narnia', context), undefined);
 });
+
+// Month length and leap years need no "today", so they must answer even without a clock.
+test('the length of a month, with and without a year', async () => {
+  const { dateAnswer } = await import('../../server/dates/answers.js');
+  const now = new Date('2026-06-15T12:00:00Z');
+  assert.equal(dateAnswer('how many days in february 2028', { now, zone: 'UTC' }).answer, 'February has **29 days** in 2028.');
+  assert.equal(dateAnswer('how many days are there in february', { now, zone: 'UTC' }).answer, 'February has **28 days** this year (2026).');
+  assert.equal(dateAnswer('how many days in feb 2027', { now, zone: 'UTC' }).answer, 'February has **28 days** in 2027.');
+  assert.equal(dateAnswer('how many days in december 2028', { now, zone: 'UTC' }).answer, 'December has **31 days** in 2028.');
+});
+
+test('leap years, by the Gregorian rule', async () => {
+  const { dateAnswer } = await import('../../server/dates/answers.js');
+  const now = new Date('2026-06-15T12:00:00Z');
+  assert.match(dateAnswer('is 2028 a leap year', { now, zone: 'UTC' }).answer, /\*\*2028 is a leap year\.\*\*/);
+  assert.match(dateAnswer('is 2027 a leap year', { now, zone: 'UTC' }).answer, /\*\*2027 is not a leap year\.\*\*/);
+  assert.match(dateAnswer('how many days in 2028', { now, zone: 'UTC' }).answer, /366 days/);
+  // 1900 is not a leap year: divisible by 100 and not by 400.
+  assert.match(dateAnswer('is 1900 a leap year', { now, zone: 'UTC' }).answer, /not a leap year/);
+  assert.match(dateAnswer('is 2000 a leap year', { now, zone: 'UTC' }).answer, /\*\*2000 is a leap year\.\*\*/);
+});

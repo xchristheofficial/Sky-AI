@@ -80,7 +80,10 @@
     "060-what-is-the-population-of-nyc.mjs",
     "061-what-is-the-currency-code-of-kenya.mjs",
     "062-which-countries-use-the-euro.mjs",
-    "063-which-countries-speak-swahili.mjs"
+    "063-which-countries-speak-swahili.mjs",
+    "170-what-is-the-official-language-of-canada.mjs",
+    "171-what-languages-do-they-speak-in-switzerland.mjs",
+    "172-what-is-the-demonym-for-portugal.mjs"
   ],
   "element properties": [
     "064-what-is-the-atomic-mass-of-gold.mjs",
@@ -197,5 +200,15 @@
     "159-what-is-the-language-code-for-swahili.mjs",
     "160-what-is-the-iso-code-for-french.mjs",
     "161-what-is-the-internet-domain-for-kenya.mjs"
+  ],
+  "spoken maths and days": [
+    "162-what-is-half-of-40.mjs",
+    "163-what-is-twice-21.mjs",
+    "164-what-is-a-third-of-90.mjs",
+    "165-what-is-1-million-divided-by-7.mjs",
+    "166-how-many-days-in-february-2028.mjs",
+    "167-how-many-days-in-2028.mjs",
+    "168-is-1900-a-leap-year.mjs",
+    "169-how-many-days-until-christmas.mjs"
   ]
 }

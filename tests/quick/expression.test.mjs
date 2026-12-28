@@ -33,3 +33,22 @@ test('a question is answered with its reading shown', () => {
   assert.equal(arithmetic('what is 17 times 23'), '`17 * 23` = **391**');
   assert.equal(arithmetic('What is 2 + 3 * 4?'), '`2 + 3 * 4` = **14**');
 });
+
+// Numbers written as words are still sums: the scaling word sits between the digits and the
+// operator, so it is expanded before the expression is folded.
+test('a number written as a word is a number', async () => {
+  const { arithmetic } = await import('../../server/quick/expression.js');
+  assert.equal(arithmetic('what is 1 million divided by 7'), '`1000000 / 7` = **142857.1428571429**');
+  assert.equal(arithmetic('1.1 million plus 1'), '`1100000 + 1` = **1100001**');
+  assert.equal(arithmetic('2 billion divided by 4'), '`2000000000 / 4` = **500000000**');
+});
+
+test('fractions and multiples, said in words', async () => {
+  const { arithmetic } = await import('../../server/quick/expression.js');
+  assert.equal(arithmetic('half of 40'), '`40/2` = **20**');
+  assert.equal(arithmetic('a third of 90'), '`90/3` = **30**');
+  assert.equal(arithmetic('a quarter of 80'), '`80/4` = **20**');
+  assert.equal(arithmetic('double 12'), '`2*(12)` = **24**');
+  assert.equal(arithmetic('twice 21'), '`2*(21)` = **42**');
+  assert.equal(arithmetic('triple 7'), '`3*(7)` = **21**');
+});

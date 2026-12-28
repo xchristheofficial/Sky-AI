@@ -10,10 +10,21 @@ quickAnswer(text, { now, zone })   // → { answer, label } | undefined
 
 | file | answers |
 | --- | --- |
-| `server/quick/expression.js` | `2 + 3 * 4`, `17 times 23`, `√144`, `5!`, `(1+2)^3` |
+| `server/quick/expression.js` | `2 + 3 * 4`, `17 times 23`, `√144`, `5!`, `(1+2)^3`, `1 million divided by 7`, `half of 40`, `twice 21` |
 | `server/quick/percent.js` | `15% of 240`, `20% off 80`, `what percent is 30 of 120`, a change from one number to another |
 | `server/quick/units.js` | `5 miles in km`, `100 c to f`, `how many grams in a pound` |
-| `server/dates/answers.js` | `days until`, `days between`, `30 days after`, `what day of the week`, an age |
+| `server/dates/answers.js` | `days until`, `days between`, `30 days after`, `what day of the week`, an age, `how many days in February 2028`, `is 1900 a leap year`, `days until Christmas` |
+
+Numbers written as words are numbers: `1 million divided by 7`, `half of 40`, `a third of 90`,
+`double 12`, `twice 21` are expanded into the expression before it is folded, because the
+scaling word sits between the digits and the operator. The reading is still shown, so the
+working can be checked: `\`40/2\` = **20**`.
+
+Calendar questions that need no clock answer without one. A month's length comes from day 0 of
+the next month, so February 2028 is 29 days and February 2027 is 28; a leap year is Gregorian
+(divisible by 4, not by 100 unless by 400), so 1900 is not one and 2000 is. Days with a fixed
+date — Christmas, New Year, Halloween, Valentine's — resolve to the next one that has not
+passed, or to the year you name.
 
 ## Why these live on the server now
 

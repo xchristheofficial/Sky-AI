@@ -13,8 +13,11 @@ const OFFICIAL = [
 const DEMONYM = [
   /^what (?:is|are) (?:a |the )?(?:person|people|someone|somebody|citizen|national|resident)s? from (?:the )?(.+?) (?:called|known as)$/,
   /^what do you call (?:a person|someone|people) (?:from|in) (?:the )?(.+)$/,
+  /^(?:what|which) (?:is|are) (?:the )?demonyms? (?:of|for) (?:the )?(.+)$/,
   /^(?:the )?demonym (?:of|for) (?:the )?(.+)$/,
+  /^(?:what|which) (?:is|are) (?:the )?nationality (?:of|for) (?:the )?(.+)$/,
   /^what are (?:the )?people of (?:the )?(.+?) called$/,
+  /^what (?:is|are) (?:a |the )?(?:person|people|citizen|national)s? (?:of|from) (?:the )?(.+?) (?:called|known as)$/,
 ];
 
 const TRANSLATED = [

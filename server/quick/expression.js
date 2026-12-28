@@ -4,6 +4,25 @@
 // ("times", "plus", "squared") folded first.
 import { Num, show } from './number.js';
 
+// Numbers people write as words: "1 million divided by 7" is a sum, and "half of 40" is
+// multiplication. Expanded before the operators are folded, because the scaling word sits
+// between the digits and the operator.
+const SCALES = { thousand: 1000, million: 1e6, billion: 1e9, trillion: 1e12 };
+const FRACTIONS = { half: 2, third: 3, quarter: 4 };
+
+export function words(text) {
+  return text
+    // "half of 40" is 40 divided by two — the amount follows the word, so it moves forward.
+    .replace(/\b(?:(?:a|one|two|three) )?(half|third|quarter)s? of\s+(.+)$/i, (_, word, amount) => {
+      const rest = amount.trim();
+      return /^[\d.]+$/.test(rest) ? `${rest}/${FRACTIONS[word.toLowerCase()]}` : `(${rest})/${FRACTIONS[word.toLowerCase()]}`;
+    })
+    .replace(/\b(?:double|twice)\s+(.+)$/i, '2*($1)')
+    .replace(/\b(?:triple|thrice)\s+(.+)$/i, '3*($1)')
+    .replace(/\b(\d+(?:\.\d+)?)\s*(thousand|million|billion|trillion)\b/gi,
+      (_, amount, word) => new Num(amount).times(SCALES[word.toLowerCase()]).toString());
+}
+
 /** Fold the words and symbols people type into the six operators. */
 export function fold(text) {
   return text
@@ -81,8 +100,8 @@ export function evaluate(source) {
 const strip = text => text.replace(/^(?:(?:please|what(?:['’]s| is)|how much is|solve|compute|calculate|evaluate|the value of|the answer to)[:\s]+)+/i, '').replace(/[=?\s]+$/, '');
 
 export function arithmetic(text) {
-  const folded = fold(strip(text).replace(/^(?:(?:please|what(?:['’]s| is)|how much is|solve|compute|calculate|evaluate|the value of|the answer to)[:\s]+)+/i, '')
-    .replace(/−/g, '-'));
+  const folded = fold(words(strip(text).replace(/^(?:(?:please|what(?:['’]s| is)|how much is|solve|compute|calculate|evaluate|the value of|the answer to)[:\s]+)+/i, '')
+    .replace(/−/g, '-')));
   if (!folded || folded.length > 1000) return undefined;
   // "15% of 240" is arithmetic, but it is percent.js's question: the reading would be
   // "15/100*240" and the answer would be right while the sentence around it was wrong.

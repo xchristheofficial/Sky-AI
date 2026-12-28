@@ -55,6 +55,12 @@ export const weekday = date => WEEKDAYS[new Date(dayNumber(date) * 86400000).get
 
 export const daysBetween = (from, to) => dayNumber(to) - dayNumber(from);
 
+/** A year is a leap year by the Gregorian rule: divisible by 4, not by 100 unless by 400. */
+export const isLeapYear = year => (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0;
+
+/** Day 0 of the next month is the last day of this one. */
+export const daysInMonth = (year, month) => new Date(Date.UTC(year, month, 0)).getUTCDate();
+
 /** Whole years from one date to another, counting a birthday that has not happened yet. */
 export function yearsBetween(from, to) {
   let years = to.year - from.year;
