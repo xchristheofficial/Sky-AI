@@ -642,8 +642,8 @@ THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR I
 ----------------------------------------------------------------------
 
 ISO 4217 currency names · https://www.iso.org/iso-4217-currency-codes.html
-Via currency-codes 2.2.0. Currency names only, selected to label a country's money;
-settlement variants such as "(Next day)" codes are omitted.
+Via currency-codes 2.2.0. Only the first (official) currency listed for a country,
+so fund and complementary units such as USN, CHE/CHW or CLF are left out.
 
 ----------------------------------------------------------------------
 

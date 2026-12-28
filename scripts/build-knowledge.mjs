@@ -143,16 +143,15 @@ const { countries, continents } = await import('countries-list');
 const currency = require('currency-codes');
 const TAKES_THE = new Set(['United States', 'United Kingdom', 'Netherlands', 'Philippines', 'United Arab Emirates', 'Bahamas', 'Gambia', 'Democratic Republic of the Congo', 'Republic of the Congo', 'Dominican Republic', 'Maldives', 'Seychelles', 'Central African Republic', 'Vatican City']);
 
+// Countries list their official currency first. The codes after it are fund and
+// complementary units (USN, CHE/CHW, CLF, MXV…), which are not what a person means
+// by "what currency does Switzerland use".
 function money(codes) {
-  const names = [];
   for (const code of codes ?? []) {
     const found = currency.code(code);
-    // Skip settlement variants such as "US Dollar (Next day)".
     if (!found || /\((?:next|same) day\)/i.test(found.currency)) continue;
-    if (!names.includes(found.currency)) names.push(found.currency);
+    return found.currency;
   }
-  if (names.length <= 1) return names[0];
-  return names.slice(0, -1).join(', ') + ' and ' + names.at(-1);
 }
 
 for (const country of Object.values(countries)) {
