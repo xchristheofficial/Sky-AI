@@ -3,7 +3,7 @@
 // changes stay deliberate.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { promptFor } from '../server/prompt.js';
+import { promptFor, systemPrompt } from '../server/prompt.js';
 
 const when = new Date('2026-12-28T09:00:00Z');
 const turn = (role, text, extra = {}) => ({ role, text, ...extra });
@@ -133,4 +133,12 @@ test('a very long single turn is shortened from the middle, keeping both ends', 
   assert.ok(prompt.includes('END'));
   assert.ok(prompt.includes('[…]'));
   assert.ok(prompt.length < 8000);
+});
+
+test('tells the model not to open with a stock phrase or close with an offer', () => {
+  const prompt = systemPrompt({ instruction: 'Be helpful.' });
+  assert.match(prompt, /Do not open with "Sure", "Certainly" or "Of course"/);
+  assert.match(prompt, /do not close by offering more help/);
+  // The strip on the client is a second line of defence, not the first.
+  assert.match(prompt, /under about 150 words/);
 });

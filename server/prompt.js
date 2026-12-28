@@ -60,7 +60,10 @@ export function systemPrompt({ instruction, preference = '', coding, web, voice,
     instruction,
     spoken
       ? 'Reply in one or two short spoken sentences. No Markdown, lists, code blocks or headings.'
-      : 'Answer in short paragraphs and lead with the answer. Use Markdown only where it helps: lists for steps, fenced code for code.',
+      // Small models open with "Certainly!" and close with "Let me know if…" unless told
+      // twice; the client strips both, and this is the first telling. The word ceiling is
+      // what keeps a one-question chat from turning into five paragraphs of hedging.
+      : 'Answer in short paragraphs and lead with the answer. Do not open with "Sure", "Certainly" or "Of course", and do not close by offering more help. Keep it under about 150 words unless the question needs more. Use Markdown only where it helps: lists for steps, fenced code for code.',
     evidenceRules({ web, knowledge, context, today }),
     "Reply in the language of the user's last message.",
     web ? '' : 'There is no live web access: never invent a URL, citation, price, score or news item.',
