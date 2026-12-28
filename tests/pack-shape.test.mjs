@@ -5,10 +5,10 @@
 // the suite says so before the deployment does.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 
-const SHARD = /^const SHARD = \{([^}]*)\};/m;
-const SPLIT = /^const SPLIT = new Set\(\[([^\]]*)\]\);/m;
+const SHARD = /^(?:export )?const SHARD = \{([^}]*)\};/m;
+const SPLIT = /^(?:export )?const SPLIT = new Set\(\[([^\]]*)\]\);/m;
 
 /** Reads the `SHARD` and `SPLIT` constants out of a module that runs on import. */
 function tables(file) {
@@ -22,7 +22,7 @@ function tables(file) {
 }
 
 const builder = tables('../scripts/build-knowledge.mjs');
-const loader = tables('../server/knowledge.js');
+const loader = tables('../server/pack/reader.js');
 const fixture = tables('./fixture-pack.mjs');
 
 const same = (a, b) => JSON.stringify(Object.entries(a).sort()) === JSON.stringify(Object.entries(b).sort());
@@ -42,8 +42,11 @@ test('the letter-split kinds agree too', () => {
 });
 
 test('every kind the answerers look up is a shard the builder writes', () => {
-  const source = readFileSync(new URL('../server/knowledge.js', import.meta.url), 'utf8')
-    + readFileSync(new URL('../server/facts.js', import.meta.url), 'utf8');
+  // Every reader in the server tree, wherever it now lives.
+  const source = readdirSync(new URL('../server/', import.meta.url), { recursive: true })
+    .filter(file => String(file).endsWith('.js'))
+    .map(file => readFileSync(new URL(`../server/${file}`, import.meta.url), 'utf8'))
+    .join('\n');
   const kinds = new Set([...source.matchAll(/lookup\('(\w+)'/g)].map(([, kind]) => kind));
   assert.ok(kinds.size >= 5, 'the readers are found');
   for (const kind of kinds) assert.ok(builder.map[kind], `lookup('${kind}') has no shard in the builder`);
