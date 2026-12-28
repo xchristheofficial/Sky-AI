@@ -4,6 +4,7 @@ import { api } from '../lib/api';
 import { showDialog } from '../lib/dialog';
 import { SkyMark } from './Brand';
 import { CopyButton } from './CopyButton';
+import LazyBoundary from './LazyBoundary';
 import { FileChip, PreviewButton, SourceList } from './ChatTools';
 import type { Notify, Source, Turn } from '../lib/types';
 
@@ -105,9 +106,11 @@ export function Conversations({ turns, generating, status, error, onRetry, onEdi
           {turn.text}
         </div> : <>
           <div className="speaker"><SkyMark size={28} />Sky AI</div>
-          {turn.image ? <GeneratedImage key={turn.image.slice(-140)} image={turn.image} prompt={turn.text} /> : <Suspense fallback={<div className="markdown whitespace-pre-wrap">{plain(turn.text)}</div>}>
-            <AnswerBody text={turn.text} sources={turn.sources} notify={notify} pending={generating && last} />
-          </Suspense>}
+          {turn.image ? <GeneratedImage key={turn.image.slice(-140)} image={turn.image} prompt={turn.text} /> : <LazyBoundary fallback={<div className="markdown whitespace-pre-wrap">{plain(turn.text)}</div>}>
+            <Suspense fallback={<div className="markdown whitespace-pre-wrap">{plain(turn.text)}</div>}>
+              <AnswerBody text={turn.text} sources={turn.sources} notify={notify} pending={generating && last} />
+            </Suspense>
+          </LazyBoundary>}
           {!!turn.sources?.length && <SourceList sources={turn.sources} />}
         </>}
         {editing !== index && !(generating && last && !user) && <div className="turn-actions">

@@ -1,5 +1,5 @@
 // Public shell only. Never cache API calls, uploads, personal files or downloads.
-const CACHE = 'sky-shell-4';
+const CACHE = 'sky-shell-5';
 const SHELL = ['/', '/sky-192.png', '/sky-512.png', '/sky.webp', '/sky-mobile.webp', '/sky-night.webp', '/sky-cloud.webp', '/avatar.webp'];
 const entryFiles = html => Array.from(html.matchAll(/(?:href|src)="(\/assets\/[\w.-]+\.(?:css|js))"/g), m => m[1]);
 
@@ -36,10 +36,14 @@ self.addEventListener('install', event => {
         const saved = await cache.match(asset);
         if (!saved) continue;
         const source = await saved.text();
+        // CSS points at fonts; a script points at the chunks it imports on demand
+        // (the answer renderer, syntax highlighting, the sandboxed runner). Those are
+        // separate files in the build, so offline needs them cached too — one level,
+        // scripts only: the WebAssembly payloads stay network-only.
         const local = asset.endsWith('.css')
           ? Array.from(source.matchAll(/url\((\/assets\/[\w.-]+\.woff2)\)/g), m => m[1])
-          : Array.from(source.matchAll(/import\("\.\/(browser-[\w-]+\.js)"\)/g), m => '/assets/' + m[1]);
-        await Promise.all([...new Set(local)].map(path => keep(cache, path)));
+          : Array.from(source.matchAll(/import\("\.\/([\w-]+\.js)"\)/g), m => '/assets/' + m[1]);
+        await Promise.all([...new Set(local)].slice(0, 12).map(path => keep(cache, path)));
       }
     }
     await self.skipWaiting();
