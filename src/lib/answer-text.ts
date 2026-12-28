@@ -30,7 +30,9 @@ export function answerHead(raw: string, done = false): string {
   const opener = lead.match(OPENER);
   if (opener) return capitalise(lead.slice(opener[0].length).replace(/^\s+/, ''));
   const lower = lead.toLowerCase();
-  if (!done && OPENERS.some(word => word.startsWith(lower) && lower.length < word.length)) return '';
+  // "Certainly" alone is still holding: the punctuation that makes it an opener is one
+  // packet away, and painting it first is exactly the flash this avoids.
+  if (!done && OPENERS.some(word => word.startsWith(lower))) return '';
   return lead;
 }
 
@@ -52,9 +54,13 @@ export function trimSignOff(text: string): string {
  * line is shorter than the window and survives.
  */
 export function cutRepetition(text: string): string {
-  if (text.length < 240) return text;
-  const tail = text.slice(-80);
-  const first = text.indexOf(tail);
-  if (first < 0 || first > text.length - 161) return text;
-  return trimSignOff(text.slice(0, first + 80));
+  if (text.length < 160) return text;
+  // Cheap pre-check: the last 60 characters have to have occurred earlier for a loop to
+  // be in progress at all, which keeps the backreference search off the normal path.
+  const tail = text.slice(-60);
+  if (text.indexOf(tail) === text.length - 60) return text;
+  // Three copies of the same 40–200 characters: a chorus line is not repeated that far.
+  const repeat = text.match(/([\s\S]{40,200}?)\1{2}/);
+  if (!repeat || repeat.index === undefined) return text;
+  return trimSignOff(text.slice(0, repeat.index + repeat[1].length)).trimEnd();
 }

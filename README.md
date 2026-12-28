@@ -99,7 +99,8 @@ SKY_API_PROXY=https://your-deployment.vercel.app npm run dev
 The server streams tokens, so the client cleans as they arrive (`src/lib/answer-text.ts`):
 a stock opener ("Certainly!", "Sure,") is cut before it can appear, holding a partial
 word rather than flashing it; a model that loops on a sentence stops advancing at the
-second copy; and a closing "Let me know if…" is dropped from the finished answer. Pack
+third copy; a closing "Let me know if…" is dropped from the finished answer; and the
+transcript repaints at most every 80 ms rather than once per token. Pack
 answers never go through this — they are already the finished sentence.
 
 ## Teaching Sky facts

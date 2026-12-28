@@ -356,6 +356,9 @@ export async function answer(turns: Turn[], mode: Mode, profile: Profile, signal
       const decoder = new TextDecoder();
       let buffer = '';
       let done = false;
+      // A piece arrives every few tens of milliseconds; repainting Markdown of the whole
+      // answer that often burns a phone's battery for no visible gain.
+      let painted = 0;
       while (!done) {
         const chunk = await reader.read();
         if (chunk.done) break;
@@ -369,7 +372,11 @@ export async function answer(turns: Turn[], mode: Mode, profile: Profile, signal
           if (packet.piece) {
             raw += packet.piece;
             output = cutRepetition(answerHead(raw));
-            if (!excerpts) update(output);
+            const now = Date.now();
+            if (!excerpts && now - painted >= 80) {
+              painted = now;
+              update(output);
+            }
           }
           if (packet.done) complete = true;
           if (packet.done || packet.unavailable) done = true;
@@ -381,6 +388,8 @@ export async function answer(turns: Turn[], mode: Mode, profile: Profile, signal
   } catch {
     if (signal.aborted) return output;
   }
+  // The last piece of a throttled stream still has to reach the screen.
+  if (!excerpts && output) update(output);
   if (sources?.length) {
     if (signal.aborted) return '';
     // Don't flash an unverified streamed draft or attach arbitrary citation
