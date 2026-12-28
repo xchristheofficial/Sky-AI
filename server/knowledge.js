@@ -250,6 +250,36 @@ const splitCompound = q => {
   return [`what is the ${first} of ${subject}`, `what is the ${second} of ${subject}`];
 };
 
+// "and the currency?" after "what is the capital of Kenya" means the same subject with a
+// different field. The fields are swapped, not appended: appending produced "the capital
+// of the currency" and answered nothing.
+const FIELD = /^(?:what|which) (?:(?:is|are|was|were) )?(?:the )?(?<field>.+?) (?:of|for) (?:the )?(?<subject>.+)$/;
+const PLACE = /^where is (?:the )?(?:city of )?(?<subject>.+?)(?: located)?$/;
+
+// Only a field swaps in: "what about Brazil?" is a new subject, not the old one's field,
+// and must not become "the brazil of Kenya".
+const FIELD_WORD = /^(?:capital(?: city)?|currency(?: code)?|continent|population|time ?zone|tz|coordinates|location|languages?|calling code|phone code|dialling code|atomic (?:number|mass)|mass|symbol|chemical symbol|electron configuration|density|melting point|boiling point|group|block|electronegativity|discovery|synonyms?|antonyms?)$/;
+
+function followUp(prior, asked) {
+  const want = asked.replace(/^(?:the|a|an) /, '').trim();
+  if (!FIELD_WORD.test(want)) return;
+  const field = prior.match(FIELD);
+  if (field) return `what is the ${want} of ${field.groups.subject}`;
+  // "where is Nairobi" then "and the population?" — the subject is the city.
+  const place = prior.match(PLACE);
+  if (place) return `what is the ${want} of ${place.groups.subject}`;
+}
+
+/** A follow-up question, rebuilt as the previous one with another field. */
+function followQuestion(text, turns) {
+  const match = cleanQuestion(text).match(/^(?:and|what about|how about) (?:the |its |their )?(.+)$/);
+  if (!match || turns.at(-3)?.role !== 'user') return;
+  const rest = match[1];
+  return followUp(cleanQuestion(turns.at(-3).text), rest)
+    // "and the capital of Brazil?" names its own subject: only the conjunction goes.
+    ?? (/\bof\b/.test(rest) ? rest : undefined);
+}
+
 const subject = q => q.replace(/^(?:(?:what|who) (?:is|was|are|were)|tell me about|explain|describe|define|definition of|meaning of) (?:the |an? )?/, '')
   .replace(/^(?:the )?(?:meaning|definition) of (?:the word )?/, '').replace(/^what does (?:the word )?(.+) mean$/, '$1');
 
@@ -260,7 +290,10 @@ function wordEntry(term) {
 // High-confidence facts can be read directly. For open-ended questions, give
 // the language model just the relevant passages, not an entire search index.
 export async function knowledgeFor(db, turns, now = new Date(), zone = '') {
-  const text = turns.at(-1).text.trim();
+  const said = turns.at(-1).text.trim();
+  // "and the currency?" is the previous question with its field swapped, so every reader
+  // below sees a complete question instead of a fragment.
+  const text = followQuestion(said, turns) ?? said;
   // The repaired question is computed at most once, and only when a first attempt found
   // nothing: the answerers each take a plausible reading of the same sentence.
   let repaired;
@@ -312,12 +345,6 @@ export async function knowledgeFor(db, turns, now = new Date(), zone = '') {
   }
   if (text.length > 420 || turns.some(t => t.context != null) || /[\n`<>]|https?:|^\/|\b(?:today|current(?:ly)?|latest|recent|live|news|now|my|your|rewrite|translate|write|poem|story|roleplay)\b/i.test(text)) return;
   let q = cleanQuestion(text);
-  const follow = q.match(/^(?:and|what about|how about) (.+)$/);
-  if (follow && turns.at(-3)?.role === 'user') {
-    const prior = cleanQuestion(turns.at(-3).text);
-    const prefix = prior.match(/^(.*?\b(?:capital|currency|continent|atomic number|chemical symbol|symbol) (?:of|for) |where is |who wrote |define )/);
-    if (prefix) q = prefix[1] + follow[1];
-  }
   const question = /^(?:who|what|when|where|which|why|how|define|describe|compare|explain|tell me|meaning of|definition of|difference between|capital of|atomic number|chemical symbol|element|give me|is|does|can|are)\b/.test(q) || text.endsWith('?');
   if (!question && q.split(' ').length > 4) return;
   let fact = membership(q) ?? geography(q) ?? chemistry(q);

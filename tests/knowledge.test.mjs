@@ -90,6 +90,16 @@ test('two facts about one subject are answered together, or not at all', async (
   assert.equal(await ask('What is the capital and population of Kenya?'), undefined);
 });
 
+test('a follow-up swaps the field of the previous question', async () => {
+  const turns = asked => [{ role: 'user', text: 'What is the capital of Kenya?' }, { role: 'assistant', text: 'The capital of Kenya is **Nairobi**.' }, { role: 'user', text: asked }];
+  assert.equal((await knowledgeFor(offline, turns('And the currency?'))).answer, 'Kenya uses the **Kenyan Shilling**.');
+  assert.equal((await knowledgeFor(offline, turns('What about the continent?'))).answer, 'Kenya is in **Africa**.');
+  // A new subject is its own question, not the old subject's field.
+  assert.equal((await knowledgeFor(offline, turns('And the capital of the United States?'))).answer,
+    'The capital of the United States is **Washington D.C.**');
+  assert.equal(await knowledgeFor(offline, turns('What about Brazil?')), undefined);
+});
+
 test('locates a city, with coordinates when asked for them', async () => {
   assert.equal((await ask('Where is Mombasa?')).answer, 'Mombasa is in **Kenya**, in Africa.');
   assert.match((await ask('What are the coordinates of Mombasa?')).answer, /4\.05° S, 39\.66° E/);
