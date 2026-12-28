@@ -83,7 +83,7 @@ npm run test:server   # reference pack, prompt, request envelope
 npm run test:client   # title, image and search parsing, SkyAct file safety
 npm run build:knowledge   # regenerate server/knowledge/ (~5.8 MB in 64 shards)
 npm run bench:knowledge   # what the sharding buys: cold-question timings
-npm run eval              # capability scoreboard: 72 real questions
+npm run eval              # capability scoreboard: 94 real questions
 ```
 
 The UI alone runs fine with `npm run dev`. Anything that talks to `/api/*` needs the
@@ -98,11 +98,11 @@ SKY_API_PROXY=https://your-deployment.vercel.app npm run dev
 
 `server/knowledge.js` consults a packed reference snapshot before the language model
 sees a question, which is what lets Sky answer "what is the capital of Kenya",
-"define serendipity" or "what time is it in Tokyo" instantly and identically every
-time. The snapshot is generated, not hand-written:
+"define serendipity", "what is the atomic mass of gold" or "what time is it in Tokyo"
+instantly and identically every time. The snapshot is generated, not hand-written:
 
 ```bash
-npm run build:knowledge     # ~4s, writes server/knowledge/ (64 shards)
+npm run build:knowledge     # ~4s, writes server/knowledge/ (101 shards)
 ```
 
 `scripts/build-knowledge.mjs` reads pinned upstream works (WordNet 3.1 via
@@ -112,14 +112,25 @@ settlements via `all-the-cities`), folds every term the way the runtime folds a
 question, and writes `term<TAB>JSON` rows sorted by UTF-8 term bytes — the layout
 `server/knowledge.js` binary-searches without parsing.
 
-The pack is **sharded**, not one blob: countries and elements are one small file each,
-and words and places are split by the first letter of the term. The first factual
-question in a serverless container therefore inflates the few hundred kilobytes it
-needs instead of all 25 MB, and only those shards stay in memory. `npm run
-bench:knowledge` measures it: a cold question averages ~5 ms here, against ~65 ms to
-inflate the single blob, with definitions paying for one letter's worth of words.
+Six kinds of row come out of it:
 
-`npm run eval` prints the scoreboard — 72 real questions with the answer each must
+| shard | answers |
+| --- | --- |
+| `words/` | definitions, and the sense ranking behind "what is love" |
+| `relations/` | synonyms and antonyms of the leading sense |
+| `countries` | capital, currency and code, continent, calling code, official languages |
+| `currency` / `language` | reverse lookups: which countries use the euro, where French is spoken |
+| `elements` | symbol, atomic number, electron configuration, mass, melting and boiling points, density, group, discovery, electronegativity |
+| `places/` | where a city is, its coordinates, population and IANA time zone |
+
+The pack is **sharded**, not one blob: the small kinds are one file each, and words,
+relations and places are split by the first letter of the term. The first factual
+question in a serverless container therefore inflates only what it needs instead of all
+30 MB, and only those shards stay in memory. `npm run bench:knowledge` measures it: a
+cold question averages ~9 ms here, against ~85 ms to inflate the single blob, with a
+definition paying for one letter's worth of words.
+
+`npm run eval` prints the scoreboard — 94 real questions with the answer each must
 produce, the notes a two-sense word must supply, and the questions that must be left to
 the model — and `tests/eval.test.mjs` enforces it, so a capability cannot regress
 quietly.

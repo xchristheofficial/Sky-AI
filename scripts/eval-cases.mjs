@@ -74,6 +74,30 @@ export const cases = [
   // Two senses: the model writes the answer, the pack supplies the notes.
   { q: 'What is love?', context: /affection/ },
 
+  // -- country details ------------------------------------------------------
+  { q: 'What is the calling code for Kenya?', answer: 'The calling code for Kenya is **+254**.' },
+  { q: 'What languages are spoken in Kenya?', answer: 'Kenya has 2 official languages: **English and Swahili**.' },
+  { q: 'What language do they speak in Brazil?', answer: 'The official language of Brazil is **Portuguese**.' },
+  { q: 'What is the currency code of Kenya?', answer: 'The currency code for Kenya is **KES** (Kenyan Shilling).' },
+  { q: 'Which countries use the euro?', matches: /^\*\*EUR\*\* \(Euro\) is the currency of 3\d countries and territories: Aland, Andorra, Austria, Belgium/ },
+  { q: 'Which countries speak Swahili?', matches: /^\*\*Swahili\*\* is an official language in 4 countries and territories: Kenya, Tanzania, Uganda, and / },
+
+  // -- element properties ---------------------------------------------------
+  { q: 'What is the atomic mass of gold?', answer: 'The atomic mass of gold is **196.97 u**.' },
+  { q: 'What is the melting point of iron?', matches: /^Iron melts at \*\*1,5\d\d °C\*\* \(1,8\d\d(\.\d)? K\)\.$/ },
+  { q: 'What is the boiling point of mercury?', answer: 'Mercury boils at **357 °C** (629.9 K).' },
+  { q: 'What is the density of lead?', answer: 'The density of lead is **11.34 g/cm³**.' },
+  { q: 'What group is gold in?', answer: 'Gold is a **transition metal**, solid at room temperature.' },
+  { q: 'Is mercury a liquid?', answer: 'Yes — Mercury is a **transition metal**, liquid at room temperature.' },
+  { q: 'When was gold discovered?', answer: 'Gold has been known since **ancient times**.' },
+  { q: 'When was oxygen discovered?', answer: 'Oxygen was discovered in **1774**.' },
+  { q: 'What is the electronegativity of oxygen?', answer: 'The electronegativity of oxygen is **3.44** on the Pauling scale.' },
+
+  // -- word relations -------------------------------------------------------
+  { q: 'What are synonyms of big?', answer: 'Synonyms of **big**: large.' },
+  { q: 'What is the opposite of hot?', answer: 'The opposite of **hot** is **cold**.' },
+  { q: 'Antonym of happy', answer: 'The opposite of **happy** is **unhappy**.' },
+
   // -- more shapes people actually type -------------------------------------
   { q: 'what is the capital city of kenya', answer: 'The capital of Kenya is **Nairobi**.' },
   { q: 'Where is Nairobi?', answer: 'Nairobi is in **Kenya**, in Africa.' },
@@ -99,6 +123,10 @@ export const cases = [
   { q: 'What is the capital of the Moon?', silent: true },
   { q: 'How far is the Moon from the Earth?', silent: true },
   { q: 'a random sentence with no question in it', silent: true },
+  { q: 'What is the calling code for Narnia?', silent: true },
+  { q: 'What is the atomic mass of unobtainium?', silent: true },
+  { q: 'What is the density of happiness?', silent: true },
+  { q: 'Synonyms of a word with none recorded', silent: true },
   // A real word is never rewritten into an intent word to force an answer.
   { q: 'How many people live in a county?', silent: true },
 

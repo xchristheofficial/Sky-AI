@@ -4,8 +4,8 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { gzipSync } from 'node:zlib';
 
-const SHARD = { word: 'words', place: 'places', country: 'countries', element: 'elements' };
-const SPLIT = new Set(['word', 'place']);
+const SHARD = { word: 'words', relation: 'relations', place: 'places', country: 'countries', element: 'elements', currency: 'currency', language: 'language' };
+const SPLIT = new Set(['word', 'relation', 'place']);
 
 export function writePack(workspace, rows) {
   const shards = new Map();

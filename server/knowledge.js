@@ -3,14 +3,15 @@ import { join } from 'node:path';
 import { gunzipSync } from 'node:zlib';
 import { clockFor, parseClock } from './clock.js';
 import { geoFor, parseDistance, parsePopulation } from './geo.js';
+import { FACT_SHAPES, countryFacts, elementFacts, relationFacts } from './facts.js';
 import { allowance, distance } from './fuzzy.js';
 
 // Immutable reference snapshot, sharded by type and — for words and places — by the
 // first letter of the term. Only the shard a question needs is inflated, which is what
 // keeps a serverless cold start in the tens of milliseconds.
 // Sources, versions, transformations and licences: public/knowledge-credits.txt.
-const SHARD = { word: 'words', place: 'places', country: 'countries', element: 'elements' };
-const SPLIT = new Set(['word', 'place']);
+const SHARD = { word: 'words', relation: 'relations', place: 'places', country: 'countries', element: 'elements', currency: 'currency', language: 'language' };
+const SPLIT = new Set(['word', 'relation', 'place']);
 const shards = new Map();
 let warned = false;
 const bucket = term => (/^[a-z0-9]/.test(term) ? term[0] : '_');
@@ -270,12 +271,16 @@ export async function knowledgeFor(db, turns, now = new Date(), zone = '') {
   const question = /^(?:who|what|when|where|which|why|how|define|describe|compare|explain|tell me|meaning of|definition of|difference between|capital of|atomic number|chemical symbol|element|give me|is|does|can|are)\b/.test(q) || text.endsWith('?');
   if (!question && q.split(' ').length > 4) return;
   let fact = membership(q) ?? geography(q) ?? chemistry(q);
+  // Country details, element properties and word relations come from the same pack,
+  // one shard at a time.
+  if (!fact) fact = countryFacts(q, lookup) ?? elementFacts(q, lookup) ?? relationFacts(q, lookup);
   // A misspelled intent word would otherwise fall through to glossary notes about the
   // words in the question ("capitl" → nothing, "capitol" → a building).
   if (!fact) {
     const fixed = repair();
     if (fixed) {
-      const retried = membership(fixed) ?? geography(fixed) ?? chemistry(fixed);
+      const retried = membership(fixed) ?? geography(fixed) ?? chemistry(fixed)
+        ?? countryFacts(fixed, lookup) ?? elementFacts(fixed, lookup) ?? relationFacts(fixed, lookup);
       if (retried) return { ...retried, context: `${retried.answer.replaceAll('**', '')} (the question was read as: ${fixed})` };
       q = fixed;
     }
@@ -288,6 +293,9 @@ export async function knowledgeFor(db, turns, now = new Date(), zone = '') {
   // Authorship is not in the pack. "Who wrote Hamlet?" must not be answered with a
   // note defining a hamlet — the model knows who wrote it, the dictionary does not.
   if (/^who (?:wrote|painted|composed|invented|discovered|designed|founded|directed|authored|created)\b/.test(q)) return;
+  // A country or element field the pack does not hold is not a question about the words
+  // in it, for the same reason a missing capital is not.
+  if (FACT_SHAPES.some(pattern => pattern.test(q))) return;
 
   const topic = subject(q);
   const phrase = ` ${q} `;

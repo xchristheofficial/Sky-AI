@@ -679,6 +679,19 @@ split by the first letter of the term. Each row is `term<TAB>JSON`, sorted by te
 bytes. Rebuild with `npm run build:knowledge`; the output is byte-for-byte
 reproducible.
 
+Country details (calling code, official languages, currency code and the reverse
+lookups "which countries use the euro" / "where is French spoken") also come from
+countries-list, including its language names.
+
+Element properties beyond name, symbol and configuration (atomic mass, melting and
+boiling points in kelvin, density, group block, standard state, electronegativity,
+year of discovery) come from the PubChem periodic table export above. Temperatures are
+converted to °C at read time; nothing is looked up live.
+
+Synonyms are the other lemmas of a synset, and antonyms the lemmas of the synset an
+antonym pointer targets, both from WordNet 3.1 and both capped at three per word. They
+live in their own shard so a definition question does not read them.
+
 Chat prompts: server/prompt.js. The wording, the evidence rules and the context
 budget are covered by tests/prompt.test.mjs.
 

@@ -76,12 +76,15 @@ function synsets(file) {
     for (let i = 0; i < count; i++) words.push(meta[4 + i * 2]);
     const pointers = parseInt(meta[4 + count * 2], 10);
     const parents = [];
+    const opposites = [];
     let at = 5 + count * 2;
     for (let i = 0; i < pointers && Number.isFinite(pointers); i++, at += 4) {
       // '@' is a hypernym, '@i' an instance hypernym: both are "is a kind of".
       if (meta[at] === '@' || meta[at] === '@i') parents.push(meta[at + 1]);
+      // '!' is an antonym: the target synset holds the opposite words.
+      if (meta[at] === '!') opposites.push(meta[at + 1]);
     }
-    list.push({ offset: meta[0], words, parents, gloss: definition(line.slice(bar + 2)) });
+    list.push({ offset: meta[0], words, parents, opposites, gloss: definition(line.slice(bar + 2)) });
   }
   return list;
 }
@@ -113,7 +116,7 @@ function personFinder(list) {
 }
 
 const words = new Map();
-function addWord(lemma, gloss, kind, offset) {
+function addWord(lemma, gloss, kind, offset, relations = {}) {
   const display = lemma.replace(/_/g, ' ').trim();
   if (display.length < 2 || display.length > 40 || display.split(' ').length > 3 || !/[a-z]/i.test(display)) return;
   const key = normalize(display);
@@ -122,16 +125,34 @@ function addWord(lemma, gloss, kind, offset) {
   // Two senses are enough to disambiguate "bank" or "light" without bloating
   // the pack; the model writes its own answer from the note it is given.
   if (entries.some(entry => entry.definition === gloss)) return;
-  entries.push({ word: display, definition: gloss, kind, rank: RANK.get(`${lemma}@${offset}`) ?? 99 });
+  entries.push({ word: display, definition: gloss, kind, rank: RANK.get(`${lemma}@${offset}`) ?? 99, relations });
   words.set(key, entries);
 }
 
+// Synonyms are the other lemmas of the same synset; antonyms are the lemmas of the
+// synset a '!' pointer targets. Both are cheap to resolve once every synset in a file
+// is known, and both are capped so the pack stays small.
+const tidy = word => word.replace(/_/g, ' ').trim();
+
 for (const [file, kind] of FILES) {
   const list = synsets(file);
+  const byOffset = new Map(list.map(item => [item.offset, item]));
   const isPerson = kind === 'noun' ? personFinder(list) : () => false;
   for (const synset of list) {
     const type = isPerson(synset.offset) ? 'person' : kind;
-    for (const lemma of synset.words) addWord(lemma, synset.gloss, type, synset.offset);
+    const opposites = synset.opposites
+      .flatMap(offset => byOffset.get(offset)?.words ?? [])
+      .map(tidy)
+      .filter(word => !synset.words.includes(word.replace(/ /g, '_')));
+    for (const lemma of synset.words) {
+      const self = tidy(lemma);
+      const synonyms = synset.words.map(tidy).filter(word => word !== self && word.length <= 24);
+      const antonyms = opposites.filter(word => word !== self && word.length <= 24);
+      addWord(lemma, synset.gloss, type, synset.offset, {
+        synonyms: [...new Set(synonyms)].slice(0, 3),
+        antonyms: [...new Set(antonyms)].slice(0, 3),
+      });
+    }
   }
 }
 
@@ -139,12 +160,22 @@ for (const [term, unsorted] of words) {
   // Two senses are enough to disambiguate "bank" or "light" without bloating
   // the pack; the model writes its own answer from the note it is given.
   const entries = unsorted.sort((a, b) => a.rank - b.rank).slice(0, 2).map(({ word, definition, kind }) => ({ word, definition, kind }));
+  // Relations live in their own shard: a definition question should not pay for them,
+  // and "the opposite of hot" means the adjective, so only the leading sense is used.
+  const leading = unsorted.sort((a, b) => a.rank - b.rank)[0]?.relations;
+  if (!entries.length) continue;
+  if (leading?.synonyms?.length || leading?.antonyms?.length) {
+    rows.set(`relation:${term}`, {
+      ...(leading.synonyms?.length ? { synonyms: leading.synonyms } : {}),
+      ...(leading.antonyms?.length ? { antonyms: leading.antonyms } : {}),
+    });
+  }
   if (entries.length && entries.every(entry => entry.definition.length >= 6)) rows.set(`word:${term}`, entries);
 }
 
 /* -------------------------------------------------------------- Countries -- */
 
-const { countries, continents } = await import('countries-list');
+const { countries, continents, languages } = await import('countries-list');
 const currency = require('currency-codes');
 const TAKES_THE = new Set(['United States', 'United Kingdom', 'Netherlands', 'Philippines', 'United Arab Emirates', 'Bahamas', 'Gambia', 'Democratic Republic of the Congo', 'Republic of the Congo', 'Dominican Republic', 'Maldives', 'Seychelles', 'Central African Republic', 'Vatican City']);
 
@@ -159,11 +190,46 @@ function money(codes) {
   }
 }
 
-for (const country of Object.values(countries)) {
+const byCurrency = new Map();
+const byLanguage = new Map();
+for (const [code, country] of Object.entries(countries)) {
   if (!country.name || !country.capital) continue;
   const name = TAKES_THE.has(country.name) ? `the ${country.name}` : country.name;
-  const value = { name, capital: country.capital, currency: money(country.currency), continent: continents[country.continent] };
+  const spoken = (country.languages ?? []).map(tag => languages[tag]?.name ?? tag).filter(Boolean);
+  const value = {
+    name,
+    code,
+    capital: country.capital,
+    currency: money(country.currency),
+    currencyCode: country.currency?.find(code => currency.code(code)) ?? '',
+    continent: continents[country.continent],
+    native: country.native && country.native !== country.name ? country.native : '',
+    phone: (country.phone ?? [])[0] ? String(country.phone[0]) : '',
+    languages: spoken,
+  };
   for (const term of [country.name, ...(country.alias ?? [])]) put('country', term, value);
+
+  // Reverse indexes: "which countries use the euro", "which countries speak French".
+  if (value.currencyCode) {
+    const entry = byCurrency.get(value.currencyCode) ?? { code: value.currencyCode, currency: value.currency, countries: [] };
+    entry.countries.push(name);
+    byCurrency.set(value.currencyCode, entry);
+  }
+  for (const language of spoken) {
+    const list = byLanguage.get(normalize(language)) ?? { language, countries: [] };
+    list.countries.push(name);
+    byLanguage.set(normalize(language), list);
+  }
+}
+for (const [code, entry] of byCurrency) {
+  const record = { code: entry.code, currency: entry.currency, countries: entry.countries.sort() };
+  rows.set(`currency:${normalize(code)}`, record);
+  // People name a currency far more often than they quote its code.
+  if (entry.currency) rows.set(`currency:${normalize(entry.currency)}`, record);
+}
+for (const [term, entry] of byLanguage) {
+  if (entry.countries.length < 2) continue;
+  rows.set(`language:${term}`, { language: entry.language, countries: entry.countries.sort() });
 }
 
 /* ----------------------------------------------------------------- Places -- */
@@ -219,9 +285,20 @@ for (const [term, list] of places) {
 
 const elements = require('periodic-table-data/periodicTableData.json');
 for (const element of Array.isArray(elements) ? elements : Object.values(elements)) {
-  const { name, symbol, atomicNumber, electronConfiguration } = element;
-  if (!name || !symbol || !atomicNumber) continue;
-  const value = { name, symbol, number: atomicNumber, configuration: electronConfiguration };
+  if (!element?.name || !element.symbol || !element.atomicNumber) continue;
+  const { name, symbol, atomicNumber, electronConfiguration, atomicMass, meltingPoint, boilingPoint, density, groupBlock, standardState, electronegativity, oxidationStates, yearDiscovered } = element;
+  const value = {
+    name, symbol, number: atomicNumber, configuration: electronConfiguration,
+    mass: Number(atomicMass) || 0,
+    melting: Number(meltingPoint) || 0,
+    boiling: Number(boilingPoint) || 0,
+    density: Number(density) || 0,
+    block: groupBlock || '',
+    state: standardState || '',
+    electronegativity: Number(electronegativity) || 0,
+    oxidation: oxidationStates || '',
+    discovered: yearDiscovered ? String(yearDiscovered) : '',
+  };
   put('element', name, value);
   put('element', symbol, value);
   put('element', String(atomicNumber), value);
@@ -232,8 +309,8 @@ for (const element of Array.isArray(elements) ? elements : Object.values(element
 // One file per type; the two big types are split by the first byte of the term, which
 // is what makes a cold start cheap: "define serendipity" inflates the s bucket, not
 // every word in English.
-const SHARD = { word: 'words', place: 'places', country: 'countries', element: 'elements' };
-const SPLIT = new Set(['word', 'place']);
+const SHARD = { word: 'words', relation: 'relations', place: 'places', country: 'countries', element: 'elements', currency: 'currency', language: 'language' };
+const SPLIT = new Set(['word', 'relation', 'place']);
 const bucket = term => (/^[a-z0-9]/.test(term) ? term[0] : '_');
 
 const shards = new Map();
