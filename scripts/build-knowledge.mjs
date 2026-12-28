@@ -167,6 +167,17 @@ for (const country of Object.values(countries)) {
 // geoname id used for the source link. Cities under 15 000 people are left out,
 // which keeps the pack small and keeps "where is X" answers meaningful.
 const cities = require('all-the-cities');
+const tzlookup = require('tz-lookup');
+
+// IANA zone per city, so "what time is it in Tokyo" needs no network call and no
+// model. Boundary data is CC0; see public/knowledge-credits.txt.
+function zone(lat, lon) {
+  try {
+    return tzlookup(lat, lon);
+  } catch {
+    return '';
+  }
+}
 const REGIONS = {
   US: { AL: 'Alabama', AK: 'Alaska', AZ: 'Arizona', AR: 'Arkansas', CA: 'California', CO: 'Colorado', CT: 'Connecticut', DE: 'Delaware', DC: 'District of Columbia', FL: 'Florida', GA: 'Georgia', HI: 'Hawaii', ID: 'Idaho', IL: 'Illinois', IN: 'Indiana', IA: 'Iowa', KS: 'Kansas', KY: 'Kentucky', LA: 'Louisiana', ME: 'Maine', MD: 'Maryland', MA: 'Massachusetts', MI: 'Michigan', MN: 'Minnesota', MS: 'Mississippi', MO: 'Missouri', MT: 'Montana', NE: 'Nebraska', NV: 'Nevada', NH: 'New Hampshire', NJ: 'New Jersey', NM: 'New Mexico', NY: 'New York', NC: 'North Carolina', ND: 'North Dakota', OH: 'Ohio', OK: 'Oklahoma', OR: 'Oregon', PA: 'Pennsylvania', RI: 'Rhode Island', SC: 'South Carolina', SD: 'South Dakota', TN: 'Tennessee', TX: 'Texas', UT: 'Utah', VT: 'Vermont', VA: 'Virginia', WA: 'Washington', WV: 'West Virginia', WI: 'Wisconsin', WY: 'Wyoming', PR: 'Puerto Rico' },
   CA: { AB: 'Alberta', BC: 'British Columbia', MB: 'Manitoba', NB: 'New Brunswick', NL: 'Newfoundland and Labrador', NS: 'Nova Scotia', NT: 'Northwest Territories', NU: 'Nunavut', ON: 'Ontario', PE: 'Prince Edward Island', QC: 'Quebec', SK: 'Saskatchewan', YT: 'Yukon' },
@@ -188,6 +199,7 @@ for (const city of cities) {
     continent: continents[country.continent],
     lat: Math.round(lat * 100) / 100,
     lon: Math.round(lon * 100) / 100,
+    tz: zone(lat, lon),
     id: city.cityId,
     population: city.population,
   });

@@ -671,3 +671,9 @@ number. No conversation, upload or personal detail is part of this material.
 
 Chat prompts: server/prompt.js. The wording, the evidence rules and the context
 budget are covered by tests/prompt.test.mjs.
+
+----------------------------------------------------------------------
+
+IANA time zone boundaries · https://www.iana.org/time-zones
+Via tz-lookup 6.1.25 (CC0-1.0). Each packed city carries the zone its coordinates
+fall in, so local time and dates are answered without a network call or a model.

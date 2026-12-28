@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { gunzipSync } from 'node:zlib';
+import { clockFor, parseClock } from './clock.js';
 
 // Immutable reference snapshot. Rows are sorted by UTF-8 key (type:term<TAB>JSON).
 // Search the shared byte buffer in place; only parse the entries a question needs.
@@ -123,8 +124,17 @@ function wordEntry(term) {
 
 // High-confidence facts can be read directly. For open-ended questions, give
 // the language model just the relevant passages, not an entire search index.
-export async function knowledgeFor(db, turns) {
+export async function knowledgeFor(db, turns, now = new Date(), zone = '') {
   const text = turns.at(-1).text.trim();
+  // The clock is the one reference answer that depends on "now", so it runs before
+  // the guard that hands live questions to search.
+  if (text.length <= 160) {
+    const clock = clockFor(text, name => lookup('place', name), now, zone);
+    if (clock) return clock;
+    // A clock question we cannot place (no city, no browser zone) should go to the
+    // model unanswered rather than come back with a dictionary entry for "time".
+    if (parseClock(text)) return;
+  }
   if (text.length > 420 || turns.some(t => t.context != null) || /[\n`<>]|https?:|^\/|\b(?:today|current(?:ly)?|latest|recent|live|news|now|my|your|rewrite|translate|write|poem|story|roleplay)\b/i.test(text)) return;
   let q = cleanQuestion(text);
   const follow = q.match(/^(?:and|what about|how about) (.+)$/);

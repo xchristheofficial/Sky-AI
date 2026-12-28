@@ -344,6 +344,8 @@ export async function answer(turns: Turn[], mode: Mode, profile: Profile, signal
   try {
     const response = await requestSky('response', 'POST', {
       style: mode.key, preference: profile.instructions, web: !!excerpts, voice: !!user.voice,
+      // Lets the server answer "what time is it" without a city or a network call.
+      zone: Intl.DateTimeFormat().resolvedOptions().timeZone,
       turns: context.map((t, index) => ({ role: t.role, text: t.text.replace(/^\/code\s+/i, '').slice(0, 12000), context: index === context.length - 1 && excerpts ? [excerpts, t.document?.text].filter(Boolean).join('\n\n').slice(0, 10000) : t.document?.text })),
     }, signal);
     if (response.ok && response.body) {

@@ -2,6 +2,7 @@ import supabase from './db-client.js';
 import { clientRequest } from '../server/desktop-request.js';
 import { knowledgeFor } from '../server/knowledge.js';
 import { promptFor } from '../server/prompt.js';
+import { validZone } from '../server/clock.js';
 import { createHash } from 'node:crypto';
 import { closeSync, createWriteStream, readFileSync } from 'node:fs';
 import { rename, rm, stat, statfs, writeFile } from 'node:fs/promises';
@@ -117,7 +118,7 @@ export default async function handler(req, res) {
     }
     return res.status(204).end();
   }
-  const { turns, style, preference = '', web = false, voice = false } = input.body || {};
+  const { turns, style, preference = '', web = false, voice = false, zone = '' } = input.body || {};
   if (typeof style !== 'string' || style.length > 24 || typeof preference !== 'string' || !Array.isArray(turns) || !turns.length || turns.length > 12 || turns.at(-1)?.role !== 'user' || !turns.every(t => t && (t.role === 'assistant' || t.role === 'user') && typeof t.text === 'string' && t.text.length <= 12000 && (t.context == null || (typeof t.context === 'string' && t.context.length <= 10000)))) {
     return res.status(400).json({ error: 'Invalid message' });
   }
@@ -144,7 +145,7 @@ export default async function handler(req, res) {
       return res.end();
     }
     const reference = !web && (style === 'auto' || style === 'fast')
-      ? await knowledgeFor(supabase, turns).catch(() => undefined) : undefined;
+      ? await knowledgeFor(supabase, turns, new Date(), validZone(zone)).catch(() => undefined) : undefined;
     if (closed) return;
     if (reference?.answer && !preference.trim()) {
       const source = reference.link && !voice ? `\n\n[${reference.label}](${reference.link})` : '';
