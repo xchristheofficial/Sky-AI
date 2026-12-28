@@ -22,7 +22,7 @@ tries, in this order:
    treated as a misspelled city. See `server/geo/`.
 5. **The reference readers**: membership (is X in Y), geography (capital, currency,
    continent, where is), country profiles (area, neighbours, official name, demonym, the name
-   in another language, landlocked, domain, coordinates), rankings (largest, smallest, most
+   in another language, landlocked, domain, coordinates, latitude and longitude), rankings (largest, smallest, most
    populous, counts and comparisons), chemistry (symbol, number, configuration), then the
    fact readers (country details, element properties, word relations). Each is offered the
    cleaned question, then — only if nothing answered — the intent-repaired reading of it.

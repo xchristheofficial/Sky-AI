@@ -7,7 +7,7 @@ desktop build and for the CPU-only inference pipelines.
 The web app is a static bundle; every capability that needs a secret, a model or the
 database lives in the serverless functions under `api/`.
 
-What Sky answers without the model is a reference layer, not a prompt trick: 177 scored
+What Sky answers without the model is a reference layer, not a prompt trick: 180 scored
 questions (capitals, currencies, codes, areas, neighbours, translations, elements,
 distances, populations, clocks, sums, dates, definitions) answered in about **250 ms** from
 a packed snapshot, with
@@ -96,7 +96,7 @@ npm run test:server   # reference pack, prompt, request envelope
 npm run test:client   # title, image and search parsing, SkyAct file safety
 npm run build:knowledge   # regenerate server/knowledge/ (7.7 MB in 102 shards)
 npm run bench:knowledge   # what the sharding buys: cold-question timings
-npm run eval              # capability scoreboard: 177 real questions
+npm run eval              # capability scoreboard: 180 real questions
 npm run ask -- "…"        # ask anything and see which layer answered, and why
 ```
 
@@ -160,7 +160,7 @@ question in a serverless container therefore inflates only what it needs instead
 cold question averages ~9 ms here, against ~85 ms to inflate the single blob, with a
 definition paying for one letter's worth of words.
 
-`npm run eval` prints the scoreboard — 177 real questions with the answer each must
+`npm run eval` prints the scoreboard — 180 real questions with the answer each must
 produce, the notes a two-sense word must supply, and the questions that must be left to
 the model — and `tests/eval.test.mjs` enforces it, so a capability cannot regress
 quietly.

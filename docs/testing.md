@@ -20,7 +20,7 @@ npm run check         # lint, build, both suites, and the scoreboard
 | `pack/` | the byte format, the typo walk, the shard paths |
 | `text/` | the two folds every lookup depends on |
 | `answers/` | membership, chemistry, compound questions, follow-ups |
-| `answers/profile/` | area, borders, names, landlocked/domain/coordinates — one file per reader |
+| `answers/profile/` | area, borders, names, landlocked/domain/coordinates, latitude and longitude — one file per reader |
 | `quick/` | arithmetic, percentages and conversions, one file per kind |
 | `dates/` | date parsing, calendar arithmetic, and the date questions |
 | `answers/ranking/` | superlatives, comparisons, counts — the questions with no name to look up |

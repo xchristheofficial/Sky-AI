@@ -66,5 +66,5 @@ The output is gitignored. It is derived data, it is 82 MB, and it takes two seco
 4. Ship the adapter beside the pinned GGUF, with its own digest — the same way weights are
    pinned today.
 
-Until that exists, the pack plus the readers answer 177 scored questions in ~250 ms without a
+Until that exists, the pack plus the readers answer 180 scored questions in ~250 ms without a
 model at all, which is the cheaper way to be right.
