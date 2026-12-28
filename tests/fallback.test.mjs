@@ -27,13 +27,26 @@ test('each reason says what actually happened', () => {
 
 test('a live question points at the switch that would answer it', () => {
   assert.match(fallbackAnswer({ question: 'what is the latest news about Kenya' }).answer, /turn on \*\*Search\*\*/);
-  assert.match(fallbackAnswer({ question: 'write me a poem' }).answer, /Ask me again/);
+  // An open question names the shapes that do work, instead of "ask me again" — which the
+  // person has no way to interpret.
+  const open = fallbackAnswer({ question: 'write me a poem' }).answer;
+  assert.match(open, /Ask me a fact, a sum/);
+  assert.doesNotMatch(open, /Search/);
+});
+
+test('a build with no model does not promise a retry it cannot keep', () => {
+  const offline = fallbackAnswer({ reason: 'offline', question: 'write me a poem' }).answer;
+  assert.match(offline, /no language model attached/);
+  assert.match(offline, /connect a model/);
+  assert.doesNotMatch(offline, /Try again in a moment/);
+  // A reference answer still comes first: it is exact whatever the reason was.
+  assert.match(fallbackAnswer({ reason: 'offline', reference: { answer: 'Nairobi.', label: 'Countries List' } }).answer, /Nairobi\./);
 });
 
 test('it always ends with a next step', () => {
   for (const reason of ['capacity', 'storage', 'runtime', 'timeout', 'model']) {
     for (const question of ['', 'what is the capital of kenya', 'latest news']) {
-      assert.match(fallbackAnswer({ reason, question }).answer, /(?:Search|Ask me again).*Try again in a moment\.$/s);
+      assert.match(fallbackAnswer({ reason, question }).answer, /(?:Search|Ask me a fact).*Try again in a moment\.$/s);
     }
   }
 });
