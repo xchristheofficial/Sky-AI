@@ -41,8 +41,38 @@ test('a country with nothing in a field is not asked about it', () => {
   assert.deepEqual(sparse, []);
 });
 
-test('every kind reads a shard that exists', () => {
-  for (const name of Object.keys(GENERATORS)) assert.ok(SHARD[name], `${name} has a shard`);
+test('every kind reads a shard that exists, except the exact answers', () => {
+  // The quick pairs are computed, not read: they have no shard to read from, and an empty
+  // shard name is how the driver knows to call the generator directly.
+  for (const name of Object.keys(GENERATORS)) {
+    if (name === 'quick') assert.equal(SHARD[name], '');
+    else assert.ok(SHARD[name], `${name} has a shard`);
+  }
+});
+
+test('a ranking pair is answered by the ranking readers', { skip: !pack && 'no pack built' }, async () => {
+  const { knowledgeFor } = await import('../server/knowledge.js');
+  const { lookup } = await import('../server/pack/index.js');
+  for (const term of ['country count', 'country landlocked', 'country un member', 'country area', 'country area africa', 'city population', 'city kenya', 'country count africa']) {
+    const record = lookup('ranking', term);
+    if (!record) continue;
+    for (const { messages } of GENERATORS.ranking([term, record])) {
+      const answer = await knowledgeFor(null, [{ role: 'user', text: messages[0].content }], new Date('2026-01-01T00:00:00Z'), 'UTC');
+      assert.equal(answer?.answer, messages[1].content, messages[0].content);
+    }
+  }
+});
+
+test('every exact-answer pair is answered by the layer that generated it', { skip: !pack && 'no pack built' }, async () => {
+  const { knowledgeFor } = await import('../server/knowledge.js');
+  const { exact } = await import('../scripts/corpus/records.mjs');
+  let checked = 0;
+  for (const { messages } of exact()) {
+    const answer = await knowledgeFor(null, [{ role: 'user', text: messages[0].content }], new Date('2026-06-15T12:00:00Z'), 'UTC');
+    assert.equal(answer?.answer, messages[1].content, messages[0].content);
+    checked++;
+  }
+  assert.ok(checked >= 15, `${checked} exact pairs`);
 });
 
 test('the generators are deterministic', () => {

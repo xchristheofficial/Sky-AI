@@ -80,7 +80,10 @@
     "060-what-is-the-population-of-nyc.mjs",
     "061-what-is-the-currency-code-of-kenya.mjs",
     "062-which-countries-use-the-euro.mjs",
-    "063-which-countries-speak-swahili.mjs"
+    "063-which-countries-speak-swahili.mjs",
+    "170-what-is-the-official-language-of-canada.mjs",
+    "171-what-languages-do-they-speak-in-switzerland.mjs",
+    "172-what-is-the-demonym-for-portugal.mjs"
   ],
   "element properties": [
     "064-what-is-the-atomic-mass-of-gold.mjs",
@@ -128,7 +131,8 @@
     "100-what-is-the-atomic-mass-of-unobtainium.mjs",
     "101-what-is-the-density-of-happiness.mjs",
     "102-synonyms-of-a-word-with-none-recorded.mjs",
-    "103-how-many-people-live-in-a-county.mjs"
+    "103-how-many-people-live-in-a-county.mjs",
+    "177-what-is-the-biggest-city-in-narnia.mjs"
   ],
   "questions that belong to the model, not the pack": [
     "104-write-a-poem-about-the-sea.mjs",
@@ -157,6 +161,62 @@
     "125-what-is-a-person-from-nigeria-called.mjs",
     "126-does-japan-border-china.mjs",
     "127-what-countries-border-japan.mjs",
-    "128-how-many-countries-border-iceland.mjs"
+    "128-how-many-countries-border-iceland.mjs",
+    "178-what-is-the-latitude-of-kenya.mjs",
+    "179-what-is-the-latitude-and-longitude-of-japan.mjs",
+    "180-what-is-the-latitude-of-nairobi.mjs"
+  ],
+  "rankings and counts": [
+    "129-what-is-the-largest-country-in-the-world.mjs",
+    "130-what-is-the-largest-country-in-africa.mjs",
+    "131-what-is-the-smallest-country-in-the-world.mjs",
+    "132-what-is-the-biggest-city-in-kenya.mjs",
+    "133-what-is-the-most-populous-city-in-the-world.mjs",
+    "134-is-kenya-bigger-than-uganda.mjs",
+    "135-which-is-bigger-nairobi-or-mombasa.mjs",
+    "136-how-many-countries-are-there.mjs",
+    "137-how-many-countries-are-landlocked.mjs",
+    "138-how-many-countries-are-in-africa.mjs",
+    "139-how-many-countries-are-in-narnia.mjs",
+    "140-what-is-the-largest-city-in-japan.mjs",
+    "173-what-is-the-biggest-city-in-africa.mjs",
+    "174-what-is-the-largest-city-in-asia.mjs",
+    "175-what-is-the-most-populous-city-in-europe.mjs",
+    "176-what-is-the-biggest-city-in-north-america.mjs"
+  ],
+  "exact answers": [
+    "141-what-is-15-of-240.mjs",
+    "142-what-is-17-times-23.mjs",
+    "143-what-is-2-3-4.mjs",
+    "144-what-is-the-square-root-of-144.mjs",
+    "145-what-is-1-2-3.mjs",
+    "146-what-is-20-off-80.mjs",
+    "147-what-percent-is-30-of-120.mjs",
+    "148-what-is-5-miles-in-km.mjs",
+    "149-what-is-100-c-to-f.mjs",
+    "150-convert-12-kg-to-lb.mjs",
+    "151-how-many-days-between-1-january-2026-and-31-december-2026.mjs",
+    "152-what-day-of-the-week-is-1-january-2027.mjs",
+    "153-what-date-is-30-days-after-1-january-2026.mjs",
+    "154-what-date-is-2-weeks-before-1-march-2026.mjs",
+    "155-how-many-days-until-31-december-2026.mjs"
+  ],
+  "codes": [
+    "156-what-is-the-country-code-for-kenya.mjs",
+    "157-what-is-the-iso-code-for-japan.mjs",
+    "158-what-is-the-calling-code-for-kenya.mjs",
+    "159-what-is-the-language-code-for-swahili.mjs",
+    "160-what-is-the-iso-code-for-french.mjs",
+    "161-what-is-the-internet-domain-for-kenya.mjs"
+  ],
+  "spoken maths and days": [
+    "162-what-is-half-of-40.mjs",
+    "163-what-is-twice-21.mjs",
+    "164-what-is-a-third-of-90.mjs",
+    "165-what-is-1-million-divided-by-7.mjs",
+    "166-how-many-days-in-february-2028.mjs",
+    "167-how-many-days-in-2028.mjs",
+    "168-is-1900-a-leap-year.mjs",
+    "169-how-many-days-until-christmas.mjs"
   ]
 }

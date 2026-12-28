@@ -38,7 +38,8 @@ let passed = 0;
 const failures = [];
 const started = performance.now();
 for (const testCase of cases) {
-  const reply = await knowledgeFor({ from: () => chain }, [{ role: 'user', text: testCase.q }]);
+  // A fixed clock: "how many days until 31 December" must score the same tomorrow.
+  const reply = await knowledgeFor({ from: () => chain }, [{ role: 'user', text: testCase.q }], new Date('2026-06-15T12:00:00Z'), 'UTC');
   const problem = judge(reply, testCase);
   if (problem) failures.push({ ...testCase, problem });
   else passed++;

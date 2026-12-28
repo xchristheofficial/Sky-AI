@@ -52,6 +52,14 @@ test('a city page names the other places of the same name', { skip: !hasPages &&
   assert.match(paris, /Texas, United States/);
 });
 
+test('the ranking page has the tables that belong to no single entity', { skip: !hasPages && 'run npm run build:reference first' }, () => {
+  const page = read('rankings.md');
+  assert.match(page, /^# Rankings and counts$/m);
+  assert.match(page, /\*\*Countries:\*\* 247 across 7 continents/);
+  assert.match(page, /\| 1 \| Russia \| 17,098,242 \|/);
+  assert.match(read('README.md'), /\(rankings\.md\)/);
+});
+
 test('a missing field is stated, not invented', () => {
   // The generator writes "not in the pack" rather than leaving a blank that reads as zero.
   const source = readFileSync(join(root, 'scripts', 'build-reference.mjs'), 'utf8');

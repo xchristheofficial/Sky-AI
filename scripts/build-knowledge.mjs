@@ -28,9 +28,9 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const output = join(root, 'server', 'knowledge');
 const require = createRequire(import.meta.url);
 
-// The same folding server/knowledge.js applies to a question before it looks a
-// term up, so every key here matches what a user can actually type.
-const normalize = text => text.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+// Imported, not copied: the runtime folds a question with this exact function, so a key can
+// never disagree with what a user can type.
+const { normalize } = await import('../server/text/normalize.js');
 
 const rows = new Map();
 function put(type, term, value) {
@@ -231,6 +231,7 @@ function profile(entry) {
 
 const byCurrency = new Map();
 const byLanguage = new Map();
+const summary = new Map();
 for (const [code, country] of Object.entries(countries)) {
   if (!country.name || !country.capital) continue;
   const name = TAKES_THE.has(country.name) ? `the ${country.name}` : country.name;
@@ -249,6 +250,7 @@ for (const [code, country] of Object.entries(countries)) {
     ...profile(extra),
   };
   for (const term of [country.name, ...(country.alias ?? []), ...(extra.altSpellings ?? [])]) put('country', term, value);
+  summary.set(value.name, { name: value.name, area: value.area ?? 0, continent: value.continent ?? '', landlocked: value.landlocked, unMember: value.unMember });
 
   // Reverse indexes: "which countries use the euro", "which countries speak French".
   if (value.currencyCode) {
@@ -305,6 +307,7 @@ const REGIONS = {
 };
 
 const places = new Map();
+const citiesIn = new Map();
 for (const city of cities) {
   if (!(city.population >= 8000) || !Array.isArray(city.loc?.coordinates)) continue;
   const country = countries[city.country];
@@ -324,6 +327,9 @@ for (const city of cities) {
     population: city.population,
   });
   places.set(key, list);
+  const local = citiesIn.get(country.name) ?? [];
+  local.push({ name: city.name, population: city.population, region: REGIONS[city.country]?.[city.adminCode] ?? '' });
+  citiesIn.set(country.name, local);
 }
 for (const [term, list] of places) {
   // Biggest first, four at most: enough to offer "did you mean" without noise.
@@ -346,6 +352,56 @@ for (const [term, aliases] of Object.entries(PLACE_ALIAS)) {
     const key = normalize(alias);
     if (!rows.has(`place:${key}`)) rows.set(`place:${key}`, list);
   }
+}
+
+/* --------------------------------------------------------------- Rankings -- */
+
+// Superlatives and counts cannot be reached by a name lookup: "the largest country" has no
+// term to search for. So the pack carries the answers themselves, precomputed once at build
+// time — a handful of kilobytes that make the questions a binary search too.
+const ranked = [...summary.values()];
+const byArea = ranked.filter(entry => entry.area > 0).sort((a, b) => b.area - a.area);
+const landlocked = ranked.filter(entry => entry.landlocked === true);
+const unMembers = ranked.filter(entry => entry.unMember === true);
+const regions = [...new Set(ranked.map(entry => entry.continent).filter(Boolean))].sort();
+
+const top = (list, size = 5) => list.slice(0, size).map(({ name, area }) => (area ? { name, area } : { name }));
+const rank = (key, value) => rows.set(`ranking:${normalize(key)}`, value);
+
+rank('country area', { order: 'largest', kind: 'country', field: 'area', list: top(byArea, 10) });
+rank('country area smallest', { order: 'smallest', kind: 'country', field: 'area', list: top([...byArea].reverse(), 10) });
+rank('country count', { kind: 'country', count: ranked.length, continents: regions.length });
+rank('country landlocked', { count: landlocked.length, list: top(landlocked) });
+rank('country un member', { count: unMembers.length });
+for (const continent of regions) {
+  const inContinent = byArea.filter(entry => entry.continent === continent);
+  rank(`country area ${continent}`, { order: 'largest', kind: 'country', field: 'area', continent, list: top(inContinent) });
+  rank(`country count ${continent}`, { kind: 'country', count: ranked.filter(entry => entry.continent === continent).length });
+}
+const everyCity = [...citiesIn.entries()]
+  .flatMap(([, list]) => list)
+  .sort((a, b) => b.population - a.population);
+rank('city population', { order: 'largest', kind: 'place', field: 'population', list: everyCity.slice(0, 10) });
+for (const [country, list] of citiesIn) {
+  const best = list.sort((a, b) => b.population - a.population).slice(0, 3);
+  if (best.length) rows.set(`ranking:city ${normalize(country)}`, { order: 'largest', kind: 'place', country, list: best });
+}
+// "The biggest city in Africa" is neither a country nor a name to look up: the continent is
+// the subject, so it gets a row of its own, one per continent.
+// Country names come in two forms — the summary says "the United States", the place records
+// say "United States" — so both keys are registered. Without this, the biggest cities of the
+// United States and the United Kingdom were missing from their own continents.
+const continentOf = new Map();
+for (const entry of summary.values()) {
+  continentOf.set(normalize(entry.name), entry.continent);
+  continentOf.set(normalize(entry.name.replace(/^the /, '')), entry.continent);
+}
+for (const continent of regions) {
+  const inContinent = [...citiesIn.entries()]
+    .filter(([country]) => continentOf.get(normalize(country)) === continent)
+    .flatMap(([, list]) => list)
+    .sort((a, b) => b.population - a.population);
+  if (inContinent.length) rank(`city population ${continent}`, { order: 'largest', kind: 'place', field: 'population', continent, list: inContinent.slice(0, 5) });
 }
 
 /* --------------------------------------------------------------- Elements -- */
@@ -376,7 +432,7 @@ for (const element of Array.isArray(elements) ? elements : Object.values(element
 // One file per type; the two big types are split by the first byte of the term, which
 // is what makes a cold start cheap: "define serendipity" inflates the s bucket, not
 // every word in English.
-const SHARD = { word: 'words', relation: 'relations', place: 'places', country: 'countries', element: 'elements', currency: 'currency', language: 'language' };
+const SHARD = { word: 'words', relation: 'relations', place: 'places', country: 'countries', element: 'elements', currency: 'currency', language: 'language', ranking: 'rankings' };
 const SPLIT = new Set(['word', 'relation', 'place']);
 const bucket = term => (/^[a-z0-9]/.test(term) ? term[0] : '_');
 

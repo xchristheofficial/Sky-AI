@@ -58,7 +58,21 @@ export async function arithmetic(query: string) {
     if (!+total) return 'The percentage is undefined because the total is zero.';
     return `**${new Num(percent[1] ?? percent[4]).times(100).div(total).toSignificantDigits(12)}%**`;
   }
-  const clean = q.replace(/\bplus\b/gi, '+').replace(/\bminus\b/gi, '-').replace(/\*\*|\bto the power of\b/gi, '^')
+  // "half of 40" and "1 million divided by 7" are sums written in words: expanded first,
+  // because the scaling word sits between the digits and the operator.
+  const spoken = q
+    .replace(/\b(?:(?:a|one|two|three) )?(half|third|quarter)s? of\s+(.+)$/i, (_, word: string, amount: string) => {
+      const rest = amount.trim();
+      const divisor = word.toLowerCase() === 'half' ? 2 : word.toLowerCase() === 'third' ? 3 : 4;
+      return /^[\d.]+$/.test(rest) ? `${rest}/${divisor}` : `(${rest})/${divisor}`;
+    })
+    .replace(/\b(?:double|twice)\s+(.+)$/i, '2*($1)')
+    .replace(/\b(?:triple|thrice)\s+(.+)$/i, '3*($1)')
+    .replace(/\b(\d+(?:\.\d+)?)\s*(thousand|million|billion|trillion)\b/gi, (_, amount: string, word: string) => {
+      const scale = { thousand: 1000, million: 1e6, billion: 1e9, trillion: 1e12 }[word.toLowerCase() as 'million'];
+      return new Num(amount).times(scale).toString();
+    });
+  const clean = spoken.replace(/\bplus\b/gi, '+').replace(/\bminus\b/gi, '-').replace(/\*\*|\bto the power of\b/gi, '^')
     .replace(/multiplied by|times|×|(\d)\s*x(?=\s*\d)/gi, '$1*').replace(/divided by|÷/gi, '/')
     .replace(/(?:%|\bpercent)\s*of\b/gi, '/100*').replace(/\bsquared\b|²/gi, '^2').replace(/\bcubed\b|³/gi, '^3')
     .replace(/(?:the )?square root of|sqrt|√/gi, '√').replace(/^factorial of (\d+)$/i, '$1!').trim();

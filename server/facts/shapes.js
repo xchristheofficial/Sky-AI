@@ -3,7 +3,7 @@
 // code for Narnia") stays a question for the model instead of becoming a dictionary note
 // about the words in it.
 export const FACT_SHAPES = [
-  /^(?:what is |which is |what are |which are )?(?:the )?(?:calling|dial?ling|phone|telephone|country) code /,
+  /^(?:what is |which is |what are |which are )?(?:the )?(?:calling|dial?ling|phone|telephone) code /,
   /^(?:what|which) languages? /,
   /^(?:what|which) language (?:do|does|is) /,
   /^(?:what is |which is )?(?:the )?currency code /,

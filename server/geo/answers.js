@@ -1,6 +1,7 @@
 // The two place answers, built from the packed GeoNames records.
 import { MILES_PER_KM, haversine } from './distance.js';
 import { placeLabel, unambiguous } from './places.js';
+import { disambiguate } from '../swarm/places.js';
 import { parseDistance, parsePopulation } from './ask.js';
 
 const commas = n => String(n).replace(/\B(?=(?:\d{3})+(?!\d))/g, ',');
@@ -31,8 +32,17 @@ export function geoFor(text, find) {
   }
   const population = parsePopulation(text);
   if (!population) return undefined;
-  const place = unambiguous(find(population));
-  if (!place?.population) return undefined;
+  const found = find(population);
+  const place = unambiguous(found);
+  // Two Amesburys of 18,000 and 10,000 are not a typo: ask which one, with the numbers,
+  // the same way "where is" does. Silence here would look like the pack never heard of it.
+  if (!place) {
+    if (Array.isArray(found) && found.length > 1 && found.every(entry => entry?.population)) {
+      return { answer: disambiguate(found).answer, context: found.slice(0, 3).map(entry => `${placeLabel(entry)}: ${entry.population}`).join('; '), label: 'GeoNames' };
+    }
+    return undefined;
+  }
+  if (!place.population) return undefined;
   return {
     answer: `About **${commas(place.population)}** people live in ${placeLabel(place)} (city population, GeoNames).`,
     context: `${placeLabel(place)}: population ${place.population} in the GeoNames city record (city proper; metro areas are larger).`,

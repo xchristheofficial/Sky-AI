@@ -13,9 +13,11 @@ const MEMBER = [
   /^is (?:the )?(.+?) in the (?:un|united nations)$/,
 ];
 
+// "Country code" is deliberately absent: it means ISO 3166, not the top level domain, and
+// this shape used to answer it with ".ke". server/answers/codes.js owns that question now.
 const DOMAIN = [
-  /^(?:what|which) is the (?:internet )?(?:domain|tld|top level domain|country code) (?:of|for) (?:the )?(.+)$/,
-  /^(?:what|which) (?:domain|tld) does (?:the )?(.+?) (?:use|have)$/,
+  /^(?:what|which) is the (?:internet )?(?:domain|tld|top level domain|web address) (?:of|for) (?:the )?(.+)$/,
+  /^(?:what|which) (?:internet )?(?:domain|tld) does (?:the )?(.+?) (?:use|have)$/,
 ];
 
 const AT = [

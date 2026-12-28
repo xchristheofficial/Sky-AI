@@ -16,6 +16,7 @@ export const SHARD = {
   relation: 'relations',
   place: 'places',
   country: 'countries',
+  ranking: 'rankings',
   element: 'elements',
   currency: 'currency',
   language: 'language',

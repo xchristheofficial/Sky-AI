@@ -1,13 +1,14 @@
 // The two place questions: how far apart two places are, and how many people live in one.
 // The unit a question names is the unit answered first.
 
+import { normalize } from '../text/normalize.js';
+
 const UNIT = '(miles|mi|kilometers|kilometres|km)';
 const miles = pattern => /miles?|mi/.test(pattern ?? '');
 
-export const tidy = text => String(text ?? '').trim().toLowerCase()
-  .replace(/[?!.;,]+$/, '')
-  .replace(/\s+/g, ' ')
-  .replace(/[’']s\b/g, ' s');
+// The same folding the pack was built with: without it, "Ðà Lạt" stays accent-bearing and
+// the place cannot be found by the key its row is filed under.
+export const tidy = text => normalize(String(text ?? ''));
 
 export function parseDistance(text) {
   const t = tidy(text);

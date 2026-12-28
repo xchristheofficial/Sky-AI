@@ -22,6 +22,7 @@ server/knowledge/
   currency.gz             reverse index: which countries use a currency (code and name)
   language.gz             reverse index: where a language is official
   elements.gz             354 elements
+  rankings.gz             the superlatives and counts no single row can answer
 ```
 
 Each file is `term<TAB>json` lines sorted by the UTF-8 bytes of the term. A lookup binary-
@@ -65,6 +66,7 @@ compares the three tables, so the mistake fails the build instead.
 | `language` | `language`, the countries where it is official (two or more), its ISO 639-3 code and type |
 | `element` | `name`, `symbol`, `number`, `mass`, `melting`, `boiling` (kelvin), `density`, `block`, `state`, `electronegativity`, `discovered`, `configuration` |
 | `place` | `name`, `region`, `country`, `continent`, `lat`, `lon`, `tz`, `id`, `population` |
+| `ranking` | `country area` (top 10, and smallest), `country area <continent>` (top 5), `city <country>` (top 3), `city population` (top 10), and the counts: countries, continents, landlocked, UN members, per continent |
 
 Cities under 8,000 people are left out, which keeps the pack small and "where is X"
 meaningful: 34,199 place keys from 250 countries. Four thousand more rows come from alternate names people type (`new york` for

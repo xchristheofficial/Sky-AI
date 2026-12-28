@@ -20,6 +20,10 @@ describe('arithmetic', () => {
     expect(await arithmetic('what is 2 + 2 * 3')).toMatch(/8/);
     expect(await arithmetic('the square root of 144')).toMatch(/12/);
     expect(await arithmetic('what percent is 30 of 240')).toMatch(/12\.5%/);
+    // The same spoken forms the server answers, so the two agree before a request is made.
+    expect(await arithmetic('half of 40')).toBe('`half of 40` = **20**');
+    expect(await arithmetic('twice 21')).toBe('`twice 21` = **42**');
+    expect(await arithmetic('what is 1 million divided by 7')).toMatch(/142857/);
   });
 
   it('solves a one-variable equation and explains it', async () => {
