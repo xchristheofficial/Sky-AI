@@ -14,7 +14,7 @@ export function makeTitle(turn: Turn) {
     .replace(/^(?:(?:i(?: would|['’]d) like|i want|i need) to (?:know|learn|understand)(?: more)?(?: about)?|(?:can you )?tell me (?:some )?(?:interesting |fun )?facts about|(?:can you )?explain to me|(?:i['’]m|i am) trying to)\s+/i, '');
   let phrase = topic.replace(/\s+/g, ' ').replace(/^(?:(?:hi|hey|hello)(?: sky)?[,! ]+|(?:please|could you|can you|would you|will you|i need(?: help with)?|i want(?: you to)?|i'd like(?: to)?|help me(?: with)?|show me|tell me about|give me|find me|find|search(?: the web)?(?: for)?|what(?:['’]s| is| are| was)|how (?:can|do) i|explain|describe|summari[sz]e|generate|write|make|create|build|design|implement|develop|for me|\/(?:image|imagine|code)|me|an?|the)\s+)+/i, '')
     .replace(/^difference between (.+?) and (.+)/i, '$1 vs $2').replace(/^(.+?) (?:that|which) (?:can |will )?(.+?)$/i, '$1: $2')
-    .replace(/\s+(?:and (?:please |make sure |also )|so that |in (?:simple terms|detail|one sentence)|please\b).*$/i, '').replace(/[.?!,:;]+$/, '').trim();
+    .replace(/\s+(?:and (?:please |make sure |also )|so that |in (?:simple terms|detail|one sentence)|step by step\b|to (?:me|us)\b|for (?:me|us)\b|about (?:it|this|that)\b|as well\b|please\b).*$/i, '').replace(/[.?!,:;]+$/, '').trim();
   if (htmlSource(turn.text) || /^<(?:!doctype|html|head|body|div)\b/i.test(phrase)) phrase = turn.text.match(/<(?:title|h1)\b[^>]*>([^<]{1,60})<\//i)?.[1] || 'HTML preview';
   if (raw.length < 80 && /^solve\b[^=]*=.+/i.test(raw)) phrase = raw.replace(/^solve(?: for [a-z])?\s*:?\s*/i, '');
   if (!phrase && turn.text.startsWith('```')) {

@@ -40,7 +40,8 @@ server/               Modules used only by the functions
   clock.js            Local time and date from the packed IANA zones
 scripts/
   build-knowledge.mjs Builds the reference pack (npm run build:knowledge)
-tests/                node:test suites for server/ (npm test)
+tests/                server suites under node:test, client suites under vitest
+  client/             assistant + SkyAct behaviour in jsdom (npm run test:client)
 inference/            Server-side model code, never bundled into the client
   evidence.js  live.js  paint.js
   paint.cpp  build-paint.py  OpenBLAS.LICENSE  Sana.LICENSE
@@ -52,7 +53,7 @@ public/               Files served from / (Vite `publicDir`)
   favicon.svg  manifest.webmanifest  sky-worker.js  knowledge-credits.txt
   sky.webp  sky-mobile.webp  sky-night.webp  sky-cloud.webp  avatar.webp
   sky-192.png  sky-512.png   brand art, icons and the cloud mascot
-vite.config.ts  tsconfig*.json  eslint.config.js  vercel.json
+vite.config.ts  vitest.config.ts  tsconfig*.json  eslint.config.js  vercel.json
 ```
 
 Files that are generated or downloaded at build/deploy time are intentionally not in
@@ -69,7 +70,9 @@ npm run dev        # Vite dev server on http://localhost:5173
 npm run build      # tsc -b && vite build  -> dist/
 npm run preview    # serve the production build
 npm run lint       # eslint
-npm test           # node:test — reference pack, request envelope
+npm test           # server (node:test) then client (vitest)
+npm run test:server   # reference pack, prompt, request envelope
+npm run test:client   # title, image and search parsing, SkyAct file safety
 npm run build:knowledge   # regenerate server/knowledge.gz (~5 MB)
 ```
 

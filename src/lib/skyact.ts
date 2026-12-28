@@ -143,7 +143,7 @@ export function computerTask(q: string): DeviceTool | undefined {
   if (/^(?:volume down|quieter|turn (?:the )?volume down|(?:lower|decrease|turn down) (?:the )?volume)$/.test(app)) return 'quieter';
   if (/^(?:toggle mute|mute|unmute)(?: (?:my |the )?(?:sound|computer|volume|audio))?$/.test(app)) return 'mute';
   if (/^(?:pause|play|resume|play or pause)(?: (?:my |the )?(?:track|music|video|song|media))?$/.test(app)) return 'play';
-  if (/^(?:skip|next|previous)(?: (?:to )?(?:the )?(?:next )?(?:track|song))?$/.test(app)) return app.startsWith('previous') ? 'previous' : 'next';
+  if (/^(?:skip|next|previous)(?: (?:to )?(?:(?:the|this|my) )?(?:next )?(?:track|song|video|media))?$/.test(app)) return app.startsWith('previous') ? 'previous' : 'next';
 }
 export type Project = { kind: 'directory'; name: string; files: FileDraft[]; startIn?: LocationHint };
 export type Plan = { kind: 'device'; tool: DeviceTool } | Project | { kind: 'edit'; text: string } | { kind: 'file'; file: FileDraft } | { kind: 'ai'; name: string; task: string; startIn?: LocationHint } | { kind: 'capture' } | { kind: 'open' } | { kind: 'connect' } | { kind: 'entry'; name: string };
@@ -160,7 +160,9 @@ function namedFile(input: string): FileDraft | undefined {
 
 function project(input: string, startIn?: LocationHint): Project {
   const parts = input.match(/^(.+?)\s+(?:with|containing|and(?: then)?(?: (?:create|make|add))?)\s+((?:(?:a|new|the) )*(?:files?\b|[\w-]+\.\w+)[\s\S]*)$/i);
-  const name = unquote(parts?.[1] || input);
+  // The folder name goes to the filesystem API, so it gets the same guard as a file
+  // name: no path separators, no hidden prefix, no reserved device name.
+  const name = validateName(unquote(parts?.[1] || input), true);
   const files: FileDraft[] = [];
   if (parts) {
     const spec = parts[2].replace(/^(?:the )?files\s*:?\s+/i, '').replace(/\s+(?:in|inside) (?:it|the folder)$/i, '');
@@ -186,6 +188,7 @@ export function planTask(task: string, file?: ActFile): Plan {
   if (/^(?:open|connect|choose|select) (?:a )?(?:folder|directory)[.!]?$/i.test(q)) return { kind: 'connect' };
   const open = q.match(/^(?:open|edit) (?:the file )?(.+?\.[\w]+)[.!]?$/i);
   if (open && editable(open[1])) return { kind: 'entry', name: validateName(open[1]) };
+  if (open) throw new Error('SkyAct edits text and code files, for example .txt, .md, .html or .py.');
   // Known folders are only picker hints. The OS still asks the person to
   // choose a location; text is never interpreted as an absolute path.
   let startIn: LocationHint | undefined;
