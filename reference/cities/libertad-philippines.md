@@ -8,7 +8,7 @@ Facts
 - **Time zone:** Asia/Manila (GMT+8)
 - **Continent:** Asia
 
-Other places called Libertad: Uruguay.
+Other places called Libertad: Uruguay, Philippines, and Philippines.
 
 Questions this page answers
 

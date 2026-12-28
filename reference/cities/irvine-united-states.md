@@ -9,7 +9,7 @@ Facts
 - **Time zone:** America/Los_Angeles (GMT-8)
 - **Continent:** North America
 
-Other places called Irvine: United Kingdom.
+Other places called Irvine: United Kingdom and Kentucky, United States.
 
 Questions this page answers
 

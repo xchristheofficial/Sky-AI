@@ -8,6 +8,8 @@ Facts
 - **Time zone:** Africa/Bangui (GMT+1)
 - **Continent:** Africa
 
+Other places called Bangui: Philippines.
+
 Questions this page answers
 
 - `Where is Bangui?`

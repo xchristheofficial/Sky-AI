@@ -8,6 +8,8 @@ Facts
 - **Time zone:** Europe/Lisbon (GMT+0)
 - **Continent:** Europe
 
+Other places called Porto: Brazil and Italy.
+
 Questions this page answers
 
 - `Where is Porto?`

@@ -8,6 +8,8 @@ Facts
 - **Time zone:** Europe/Berlin (GMT+1)
 - **Continent:** Europe
 
+Other places called Dresden: Tennessee, United States and Ohio, United States.
+
 Questions this page answers
 
 - `Where is Dresden?`

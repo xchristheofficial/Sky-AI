@@ -8,6 +8,8 @@ Facts
 - **Time zone:** Africa/Porto-Novo (GMT+1)
 - **Continent:** Africa
 
+Other places called Porto-Novo: Cabo Verde.
+
 Questions this page answers
 
 - `Where is Porto-Novo?`

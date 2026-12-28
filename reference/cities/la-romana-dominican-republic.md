@@ -8,6 +8,8 @@ Facts
 - **Time zone:** America/Santo_Domingo (GMT-4)
 - **Continent:** North America
 
+Other places called La Romana: Spain.
+
 Questions this page answers
 
 - `Where is La Romana?`

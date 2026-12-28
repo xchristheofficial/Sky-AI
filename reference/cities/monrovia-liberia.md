@@ -8,7 +8,7 @@ Facts
 - **Time zone:** Africa/Monrovia (GMT+0)
 - **Continent:** Africa
 
-Other places called Monrovia: California, United States.
+Other places called Monrovia: California, United States and Indiana, United States.
 
 Questions this page answers
 

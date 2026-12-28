@@ -8,7 +8,7 @@ Facts
 - **Time zone:** Europe/London (GMT+0)
 - **Continent:** Europe
 
-Other places called Belfast: South Africa.
+Other places called Belfast: South Africa, Maine, United States, and Canada.
 
 Questions this page answers
 

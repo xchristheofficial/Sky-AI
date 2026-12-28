@@ -8,6 +8,8 @@ Facts
 - **Time zone:** Asia/Kolkata (GMT+5:30)
 - **Continent:** Asia
 
+Other places called Jalgaon: India.
+
 Questions this page answers
 
 - `Where is Jalgaon?`

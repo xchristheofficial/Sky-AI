@@ -8,7 +8,7 @@ Facts
 - **Time zone:** America/Bogota (GMT-5)
 - **Continent:** South America
 
-Other places called Soledad: California, United States.
+Other places called Soledad: California, United States and Philippines.
 
 Questions this page answers
 

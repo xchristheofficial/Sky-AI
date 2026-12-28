@@ -9,7 +9,7 @@ Facts
 - **Time zone:** America/Chicago (GMT-6)
 - **Continent:** North America
 
-Other places called Saint Paul: Reunion.
+Other places called Saint Paul: Reunion, Nebraska, United States, and Missouri, United States.
 
 Questions this page answers
 

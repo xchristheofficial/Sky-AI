@@ -8,7 +8,7 @@ Facts
 - **Time zone:** Asia/Manila (GMT+8)
 - **Continent:** Asia
 
-Other places called Lucena: Spain.
+Other places called Lucena: Spain and Philippines.
 
 Questions this page answers
 

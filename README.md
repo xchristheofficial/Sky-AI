@@ -94,9 +94,9 @@ npm run lint       # eslint
 npm test           # server (node:test) then client (vitest)
 npm run test:server   # reference pack, prompt, request envelope
 npm run test:client   # title, image and search parsing, SkyAct file safety
-npm run build:knowledge   # regenerate server/knowledge/ (7.7 MB in 102 shards)
+npm run build:knowledge   # regenerate server/knowledge/ (10.4 MB in 160 shards)
 npm run bench:knowledge   # what the sharding buys: cold-question timings
-npm run eval              # capability scoreboard: 180 real questions
+npm run eval              # capability scoreboard: 195 real questions
 npm run ask -- "…"        # ask anything and see which layer answered, and why
 ```
 
@@ -128,26 +128,33 @@ sees a question, which is what lets Sky answer "what is the capital of Kenya",
 instantly and identically every time. The snapshot is generated, not hand-written:
 
 ```bash
-npm run build:knowledge     # ~4s, writes server/knowledge/ (102 shards)
+npm run build:knowledge     # ~9s, writes server/knowledge/ (160 shards)
 ```
 
 `scripts/build-knowledge.mjs` reads pinned upstream works (WordNet 3.1 via
-`wordnet-db`, Countries via `countries-list`, ISO 4217 currency names via
-`currency-codes`, the PubChem periodic table via `periodic-table-data`, GeoNames
-settlements via `all-the-cities`), folds every term the way the runtime folds a
-question, and writes `term<TAB>JSON` rows sorted by UTF-8 term bytes — the layout
+`wordnet-db`, Countries via `countries-list` and `world-countries`, ISO 4217 currency
+names via `currency-codes` and symbols via `currency-symbol-map`, the PubChem periodic
+table via `periodic-table-data`, GeoNames settlements via `all-the-cities`, airports
+via `airport-data`, IANA zones via `countries-and-timezones`, the fifty states via
+`@stdlib/datasets-us-states-*`, and a spell-checking word list via
+`wordlist-english`), folds every term the way the runtime folds a question, and
+writes `term<TAB>JSON` rows sorted by UTF-8 term bytes — the layout
 `server/knowledge.js` binary-searches without parsing.
 
-Six kinds of row come out of it:
+Ten kinds of row come out of it:
 
 | shard | answers |
 | --- | --- |
 | `words/` | definitions, and the sense ranking behind "what is love" |
 | `relations/` | synonyms and antonyms of the leading sense |
 | `countries` | capital, currency and code, continent, calling code, official languages |
-| `currency` / `language` | reverse lookups: which countries use the euro, where French is spoken |
+| `currency` / `language` | reverse lookups: which countries use the euro, where French is spoken; currency symbols |
 | `elements` | symbol, atomic number, electron configuration, mass, melting and boiling points, density, group, discovery, electronegativity |
-| `places/` | where a city is, its coordinates, population and IANA time zone |
+| `places/` | where a city is, its coordinates, population and IANA time zone — every settlement of 1 000 people or more |
+| `airports/` | the IATA code for a city, which airport a code or a name is, how many airports a country has |
+| `states` | capital, abbreviation and the reverse questions for the fifty US states |
+| `timezones` | which zones a country keeps, and which countries keep a zone |
+| `spelling/` | the letters of a word the dictionary knows, including inflections WordNet does not gloss |
 
 A country name in a clock question ("what time is it in Kenya?") is answered with its
 capital's clock, and the answer says so — "It is **16:29** in Nairobi, the capital of
@@ -157,13 +164,13 @@ Kenya (GMT+3)." — because a country can span several zones but a capital is on
 never one half and a plausible guess.
 
 The pack is **sharded**, not one blob: the small kinds are one file each, and words,
-relations and places are split by the first letter of the term. The first factual
-question in a serverless container therefore inflates only what it needs instead of all
-30 MB, and only those shards stay in memory. `npm run bench:knowledge` measures it: a
+relations, places, airports and spelling are split by the first letter of the term. The
+first factual question in a serverless container therefore inflates only what it needs
+instead of all 50 MB of rows, and only those shards stay in memory. `npm run bench:knowledge` measures it: a
 cold question averages ~9 ms here, against ~85 ms to inflate the single blob, with a
 definition paying for one letter's worth of words.
 
-`npm run eval` prints the scoreboard — 180 real questions with the answer each must
+`npm run eval` prints the scoreboard — 195 real questions with the answer each must
 produce, the notes a two-sense word must supply, and the questions that must be left to
 the model — and `tests/eval.test.mjs` enforces it, so a capability cannot regress
 quietly.

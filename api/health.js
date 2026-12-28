@@ -13,6 +13,6 @@ export default function handler(req, res) {
   return res.status(200).json({
     ok: pack.built,
     pack: { built: pack.built, shards: pack.shards, megabytes: Math.round((pack.bytes / 1048576) * 100) / 100, kinds: pack.kinds },
-    readers: ['quick', 'clock', 'geography', 'profile', 'ranking', 'codes', 'chemistry', 'facts', 'notes'],
+    readers: ['quick', 'clock', 'geography', 'profile', 'ranking', 'codes', 'airports', 'states', 'zones', 'symbols', 'chemistry', 'facts', 'spelling', 'notes'],
   });
 }

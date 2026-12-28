@@ -8,7 +8,7 @@ Facts
 - **Time zone:** Europe/Madrid (GMT+1)
 - **Continent:** Europe
 
-Other places called Valladolid: Mexico.
+Other places called Valladolid: Mexico and Mexico.
 
 Questions this page answers
 

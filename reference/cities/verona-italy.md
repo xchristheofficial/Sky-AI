@@ -8,7 +8,7 @@ Facts
 - **Time zone:** Europe/Rome (GMT+1)
 - **Continent:** Europe
 
-Other places called Verona: New Jersey, United States and Wisconsin, United States.
+Other places called Verona: New Jersey, United States, Wisconsin, United States, and Virginia, United States.
 
 Questions this page answers
 

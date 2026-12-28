@@ -8,7 +8,7 @@ Facts
 - **Time zone:** Australia/Melbourne (GMT+11)
 - **Continent:** Oceania
 
-Other places called Melbourne: Florida, United States.
+Other places called Melbourne: Florida, United States, United Kingdom, and Arkansas, United States.
 
 Questions this page answers
 

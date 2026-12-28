@@ -8,6 +8,8 @@ Facts
 - **Time zone:** America/Montevideo (GMT-3)
 - **Continent:** South America
 
+Other places called Montevideo: Minnesota, United States.
+
 Questions this page answers
 
 - `Where is Montevideo?`

@@ -20,10 +20,14 @@ export const SHARD = {
   element: 'elements',
   currency: 'currency',
   language: 'language',
+  airport: 'airports',
+  state: 'states',
+  timezone: 'timezones',
+  spell: 'spelling',
 };
 
 /** Kinds big enough to be split into one file per leading character. */
-export const SPLIT = new Set(['word', 'relation', 'place']);
+export const SPLIT = new Set(['word', 'relation', 'place', 'airport', 'spell']);
 
 const shards = new Map();
 let warned = false;

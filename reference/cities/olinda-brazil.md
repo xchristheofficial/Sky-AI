@@ -8,6 +8,8 @@ Facts
 - **Time zone:** America/Recife (GMT-3)
 - **Continent:** South America
 
+Other places called Olinda: Australia.
+
 Questions this page answers
 
 - `Where is Olinda?`

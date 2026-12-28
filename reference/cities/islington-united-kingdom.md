@@ -8,6 +8,8 @@ Facts
 - **Time zone:** Europe/London (GMT+0)
 - **Continent:** Europe
 
+Other places called Islington: Jamaica and Australia.
+
 Questions this page answers
 
 - `Where is Islington?`

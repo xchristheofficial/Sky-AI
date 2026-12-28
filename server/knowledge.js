@@ -20,6 +20,9 @@ import { membership } from './answers/membership.js';
 import { PROFILE_SHAPES, profileAnswer } from './answers/profile/index.js';
 import { RANKING_SHAPES, rankingAnswer } from './answers/ranking/index.js';
 import { SHAPES as CODE_SHAPES, codes } from './answers/codes.js';
+import { SHAPES as AIRPORT_SHAPES, airports } from './answers/airports.js';
+import { SHAPES as STATE_SHAPES, states } from './answers/states.js';
+import { SHAPES as ZONE_SHAPES, symbols, zones } from './answers/zones.js';
 import { definitionAnswer, spellingAnswer } from './answers/words.js';
 import { followQuestion } from './answers/follow.js';
 import { repairIntent } from './answers/repair.js';
@@ -32,7 +35,7 @@ export { lookup };
 // Questions a single, checkable answer must satisfy. If the reference set does not hold
 // it, the question goes to the model unanswered: glossary notes about the words "capital"
 // or "atomic number" only mislead it.
-const CHECKABLE = /^(?:(?:what|where|which)(?: city)? is )?(?:the )?(?:capital(?: city)?|currency|continent) (?:of|for|in) |^(?:what|which) currency (?:do|does|is) |^how (?:many|much) (?:protons|electrons|neutrons) |^(?:what is (?:the )?)?(?:chemical symbol|symbol|atomic number|number of protons|electron(?:ic)? configuration) (?:of|for|in) /;
+const CHECKABLE = /^(?:(?:what|where|which)(?: city)? is )?(?:the )?(?:capital(?: city)?|currency|continent) (?:of|for|in) |^(?:what|which) currency (?:do|does|is) |^how (?:many|much) (?:protons|electrons|neutrons) |^(?:what|which) (?:is|are) (?:the )?(?:airport|iata) |^(?:what|which) airport |^how many airports? |^(?:what|which) (?:is|are) (?:the )?(?:state |us state )?(?:capital|abbreviation) (?:of|for) |^(?:what|which) (?:us )?state |^(?:what|which) time ?zone |^how many time ?zones |^(?:what is (?:the )?)?(?:chemical symbol|symbol|atomic number|number of protons|electron(?:ic)? configuration) (?:of|for|in) /;
 // Authorship is not in the pack. "Who wrote Hamlet?" must not be answered with a note
 // defining a hamlet.
 const AUTHORSHIP = /^who (?:wrote|painted|composed|invented|discovered|designed|founded|directed|authored|created)\b/;
@@ -44,12 +47,17 @@ const LIVE_WORD = /(?<![\p{L}\p{N}])(?:today|current(?:ly)?|latest|recent|live|n
 const live = text => LIVE.test(text) || LIVE_WORD.test(text);
 const QUESTION = /^(?:who|what|when|where|which|why|how|define|describe|compare|explain|tell me|meaning of|definition of|difference between|capital of|atomic number|chemical symbol|element|give me|is|does|can|are)\b/;
 
+// Noun phrases that are questions: "airports in the united states" has no question word and
+// five words, and the word-count gate below used to send it to the model.
+const EXTRA_SHAPES = [...AIRPORT_SHAPES, ...STATE_SHAPES, ...ZONE_SHAPES];
+
 const LONGEST_QUESTION = 420;
 const LONGEST_CLOCK = 160;
 const LONGEST_PLACE = 200;
 
 /** The readers that answer a single fact from the pack, in the order they are tried. */
-const readers = (q, repair) => membership(q) ?? geography(q) ?? profileAnswer(q, lookup) ?? rankingAnswer(q, lookup) ?? codes(q, lookup) ?? chemistry(q)
+const readers = (q, repair) => membership(q) ?? geography(q) ?? profileAnswer(q, lookup) ?? rankingAnswer(q, lookup) ?? codes(q, lookup)
+  ?? airports(q) ?? states(q, lookup) ?? zones(q, lookup) ?? symbols(q, lookup) ?? chemistry(q)
   ?? countryFacts(q, lookup) ?? elementFacts(q, lookup) ?? relationFacts(q, lookup);
 
 // High-confidence facts can be read directly. For open-ended questions, give
@@ -128,7 +136,8 @@ export async function knowledgeFor(db, turns, now = new Date(), zone = '') {
   let q = cleanQuestion(text);
   // "country code of brazil" asks a question without a question mark, and a code shape is
   // narrow enough to say so.
-  const question = QUESTION.test(q) || text.endsWith('?') || CODE_SHAPES.some(pattern => pattern.test(q));
+  const question = QUESTION.test(q) || text.endsWith('?') || CODE_SHAPES.some(pattern => pattern.test(q))
+    || EXTRA_SHAPES.some(pattern => pattern.test(q));
   if (!question && q.split(' ').length > 4) return undefined;
 
   let fact = readers(q);

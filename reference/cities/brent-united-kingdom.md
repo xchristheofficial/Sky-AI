@@ -8,7 +8,7 @@ Facts
 - **Time zone:** Europe/London (GMT+0)
 - **Continent:** Europe
 
-Other places called Brent: Florida, United States.
+Other places called Brent: Florida, United States and Alabama, United States.
 
 Questions this page answers
 

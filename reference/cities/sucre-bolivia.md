@@ -8,7 +8,7 @@ Facts
 - **Time zone:** America/La_Paz (GMT-4)
 - **Continent:** South America
 
-Other places called Sucre: Colombia and Ecuador.
+Other places called Sucre: Colombia, Ecuador, and Colombia.
 
 Questions this page answers
 

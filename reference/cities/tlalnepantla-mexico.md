@@ -8,6 +8,8 @@ Facts
 - **Time zone:** America/Mexico_City (GMT-6)
 - **Continent:** North America
 
+Other places called Tlalnepantla: Mexico and Mexico.
+
 Questions this page answers
 
 - `Where is Tlalnepantla?`

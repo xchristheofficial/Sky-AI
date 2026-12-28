@@ -8,6 +8,8 @@ Facts
 - **Time zone:** America/Bahia (GMT-3)
 - **Continent:** South America
 
+Other places called Salvador: Philippines.
+
 Questions this page answers
 
 - `Where is Salvador?`

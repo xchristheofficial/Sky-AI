@@ -8,7 +8,7 @@ Facts
 - **Time zone:** America/Argentina/Buenos_Aires (GMT-3)
 - **Continent:** South America
 
-Other places called Morón: Cuba and Venezuela.
+Other places called Morón: Cuba, Venezuela, and Haiti.
 
 Questions this page answers
 

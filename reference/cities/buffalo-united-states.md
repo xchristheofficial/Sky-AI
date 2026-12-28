@@ -9,7 +9,7 @@ Facts
 - **Time zone:** America/New_York (GMT-5)
 - **Continent:** North America
 
-Other places called Buffalo: Minnesota, United States.
+Other places called Buffalo: Minnesota, United States, Wyoming, United States, and Missouri, United States.
 
 Questions this page answers
 

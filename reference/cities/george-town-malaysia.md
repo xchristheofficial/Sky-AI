@@ -8,7 +8,7 @@ Facts
 - **Time zone:** Asia/Kuala_Lumpur (GMT+8)
 - **Continent:** Asia
 
-Other places called George Town: Cayman Islands.
+Other places called George Town: Cayman Islands, Bahamas, and Australia.
 
 Questions this page answers
 

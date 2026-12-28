@@ -8,7 +8,7 @@ Facts
 - **Time zone:** America/Belem (GMT-3)
 - **Continent:** South America
 
-Other places called Belém: Brazil.
+Other places called Belém: Brazil and Mexico.
 
 Questions this page answers
 

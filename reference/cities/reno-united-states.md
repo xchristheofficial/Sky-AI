@@ -9,6 +9,8 @@ Facts
 - **Time zone:** America/Los_Angeles (GMT-8)
 - **Continent:** North America
 
+Other places called Reno: Texas, United States, Texas, United States, and Ohio, United States.
+
 Questions this page answers
 
 - `Where is Reno?`

@@ -8,6 +8,8 @@ Facts
 - **Time zone:** Europe/Istanbul (GMT+3)
 - **Continent:** Asia
 
+Other places called Van: Texas, United States.
+
 Questions this page answers
 
 - `Where is Van?`

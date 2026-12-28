@@ -8,6 +8,8 @@ Facts
 - **Time zone:** America/Ojinaga (GMT-6)
 - **Continent:** North America
 
+Other places called Juárez: Mexico and Mexico.
+
 Questions this page answers
 
 - `Where is Juárez?`

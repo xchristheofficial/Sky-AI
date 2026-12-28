@@ -8,7 +8,7 @@ Facts
 - **Time zone:** Australia/Perth (GMT+8)
 - **Continent:** Oceania
 
-Other places called Perth: United Kingdom.
+Other places called Perth: United Kingdom, Canada, and New York, United States.
 
 Questions this page answers
 

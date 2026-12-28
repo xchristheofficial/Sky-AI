@@ -9,6 +9,8 @@ Facts
 - **Time zone:** America/Phoenix (GMT-7)
 - **Continent:** North America
 
+Other places called Gilbert: Minnesota, United States and Iowa, United States.
+
 Questions this page answers
 
 - `Where is Gilbert?`

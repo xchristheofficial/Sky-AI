@@ -8,7 +8,7 @@ Facts
 - **Time zone:** Europe/London (GMT+0)
 - **Continent:** Europe
 
-Other places called Liverpool: Australia.
+Other places called Liverpool: Australia and New York, United States.
 
 Questions this page answers
 

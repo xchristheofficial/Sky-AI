@@ -8,6 +8,8 @@ Facts
 - **Time zone:** America/Chihuahua (GMT-6)
 - **Continent:** North America
 
+Other places called Chihuahua: Mexico.
+
 Questions this page answers
 
 - `Where is Chihuahua?`

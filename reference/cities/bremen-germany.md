@@ -8,6 +8,8 @@ Facts
 - **Time zone:** Europe/Berlin (GMT+1)
 - **Continent:** Europe
 
+Other places called Bremen: Georgia, United States, Indiana, United States, and Ohio, United States.
+
 Questions this page answers
 
 - `Where is Bremen?`

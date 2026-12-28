@@ -8,6 +8,8 @@ Facts
 - **Time zone:** America/Fortaleza (GMT-3)
 - **Continent:** South America
 
+Other places called São Luís: Portugal.
+
 Questions this page answers
 
 - `Where is São Luís?`

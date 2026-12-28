@@ -8,6 +8,8 @@ Facts
 - **Time zone:** Europe/Volgograd (GMT+3)
 - **Continent:** Asia
 
+Other places called Volzhskiy: Russia.
+
 Questions this page answers
 
 - `Where is Volzhskiy?`

@@ -8,6 +8,8 @@ Facts
 - **Time zone:** Asia/Kuala_Lumpur (GMT+8)
 - **Continent:** Asia
 
+Other places called Taiping: China.
+
 Questions this page answers
 
 - `Where is Taiping?`

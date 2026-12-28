@@ -8,6 +8,8 @@ Facts
 - **Time zone:** Europe/Kiev (GMT+2)
 - **Continent:** Europe
 
+Other places called Chernivtsi: Ukraine.
+
 Questions this page answers
 
 - `Where is Chernivtsi?`

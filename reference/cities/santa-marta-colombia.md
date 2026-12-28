@@ -8,6 +8,8 @@ Facts
 - **Time zone:** America/Bogota (GMT-5)
 - **Continent:** South America
 
+Other places called Santa Marta: Spain and Panama.
+
 Questions this page answers
 
 - `Where is Santa Marta?`

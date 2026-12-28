@@ -4,7 +4,7 @@
 npm run eval
 ```
 
-prints 180 real questions and the answer Sky must produce from the pack alone, then a
+prints 195 real questions and the answer Sky must produce from the pack alone, then a
 timing per case and a total:
 
 ```

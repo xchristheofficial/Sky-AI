@@ -9,7 +9,7 @@ Facts
 - **Time zone:** America/Los_Angeles (GMT-8)
 - **Continent:** North America
 
-Other places called Sacramento: Brazil.
+Other places called Sacramento: Brazil and Mexico.
 
 Questions this page answers
 

@@ -9,6 +9,8 @@ Facts
 - **Time zone:** America/Phoenix (GMT-7)
 - **Continent:** North America
 
+Other places called Chandler: Canada, Indiana, United States, and Oklahoma, United States.
+
 Questions this page answers
 
 - `Where is Chandler?`

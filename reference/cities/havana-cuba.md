@@ -8,6 +8,8 @@ Facts
 - **Time zone:** America/Havana (GMT-5)
 - **Continent:** North America
 
+Other places called Havana: Illinois, United States and Florida, United States.
+
 Questions this page answers
 
 - `Where is Havana?`

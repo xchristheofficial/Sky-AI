@@ -8,6 +8,8 @@ Facts
 - **Time zone:** Asia/Shanghai (GMT+8)
 - **Continent:** Asia
 
+Other places called Changsha: China.
+
 Questions this page answers
 
 - `Where is Changsha?`

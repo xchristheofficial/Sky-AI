@@ -8,7 +8,7 @@ Facts
 - **Time zone:** America/Mexico_City (GMT-6)
 - **Continent:** North America
 
-Other places called Álvaro Obregón: Mexico.
+Other places called Álvaro Obregón: Mexico, Mexico, and Mexico.
 
 Questions this page answers
 

@@ -177,6 +177,8 @@ for (const [term, unsorted] of words) {
 
 const { countries, continents, languages } = await import('countries-list');
 const currency = require('currency-codes');
+// The sign people recognise before the name: ¥ before yen, KSh before shilling.
+const SYMBOLS = require('currency-symbol-map').currencySymbolMap;
 // Cross-checks and the fields countries-list does not carry: area, borders, region and
 // subregion, demonyms, the official name, and the country's name in other languages.
 const world = require('world-countries');
@@ -265,7 +267,7 @@ for (const [code, country] of Object.entries(countries)) {
   }
 }
 for (const [code, entry] of byCurrency) {
-  const record = { code: entry.code, currency: entry.currency, countries: entry.countries.sort() };
+  const record = { code: entry.code, currency: entry.currency, symbol: SYMBOLS[entry.code] ?? '', countries: entry.countries.sort() };
   rows.set(`currency:${normalize(code)}`, record);
   // People name a currency far more often than they quote its code.
   if (entry.currency) rows.set(`currency:${normalize(entry.currency)}`, record);
@@ -309,7 +311,10 @@ const REGIONS = {
 const places = new Map();
 const citiesIn = new Map();
 for (const city of cities) {
-  if (!(city.population >= 8000) || !Array.isArray(city.loc?.coordinates)) continue;
+  // A thousand people, not eight: the gazetteer is the pack's widest source of named places,
+  // and "where is Kisumu" should not depend on the city being large. It is split by first
+  // letter, so the extra breadth costs a shard nobody asks for, not a cold start.
+  if (!(city.population >= 1000) || !Array.isArray(city.loc?.coordinates)) continue;
   const country = countries[city.country];
   const key = normalize(city.name ?? '');
   if (!country || !key) continue;
@@ -334,6 +339,15 @@ for (const city of cities) {
 for (const [term, list] of places) {
   // Biggest first, four at most: enough to offer "did you mean" without noise.
   rows.set(`place:${term}`, list.sort((a, b) => b.population - a.population).slice(0, 4));
+}
+// A place whose own name opens with an article is still asked for without it: "where is The
+// Boldons" and "where is Boldons" are the same village, and the question parser drops the
+// article before the lookup.
+for (const [term, list] of places) {
+  if (!term.startsWith('the ')) continue;
+  const bare = term.slice(4);
+  if (bare.length < 3 || rows.has(`place:${bare}`)) continue;
+  rows.set(`place:${bare}`, list.sort((a, b) => b.population - a.population).slice(0, 4));
 }
 
 // The gazetteer names a few cities longer than people do, and one of them ("New York")
@@ -427,13 +441,156 @@ for (const element of Array.isArray(elements) ? elements : Object.values(element
   put('element', String(atomicNumber), value);
 }
 
+// Every name a country answers to, collected from the country rows themselves: countries-list
+// carries the short forms people type (usa, america, uk) and world-countries adds spellings.
+// The newer shards below say "United States of America" where a person says "America", so they
+// borrow this map rather than keeping their own list of aliases.
+const aliasesByCode = new Map();
+for (const [key, value] of rows) {
+  if (!key.startsWith('country:') || !value?.code) continue;
+  const list = aliasesByCode.get(value.code) ?? [];
+  list.push(key.slice('country:'.length));
+  aliasesByCode.set(value.code, list);
+}
+const aliasesFor = name => {
+  const code = rows.get(`country:${normalize(name)}`)?.code;
+  return code ? (aliasesByCode.get(code) ?? []).filter(alias => alias !== normalize(name)) : [];
+};
+
+/* --------------------------------------------------------------- Airports -- */
+
+// 7 184 civil airports with an IATA code: the three letters on a boarding pass, the city they
+// serve, and the zone they keep. A person asks for these by city, by airport name or by code,
+// so all three are keys.
+const airports = require('airport-data');
+const airportRows = new Map();
+const servedBy = new Map();
+for (const airport of airports) {
+  const iata = String(airport.iata ?? '').trim().toUpperCase();
+  const name = String(airport.name ?? '').trim();
+  const city = String(airport.city ?? '').trim();
+  if (!/^[A-Z]{3}$/.test(iata) || !name) continue;
+  const value = {
+    name,
+    city,
+    country: String(airport.country ?? '').trim(),
+    iata,
+    icao: String(airport.icao ?? '').trim(),
+    ...(Number.isFinite(airport.latitude) && Number.isFinite(airport.longitude)
+      ? { at: [Math.round(airport.latitude * 100) / 100, Math.round(airport.longitude * 100) / 100] }
+      : {}),
+    ...(airport.tz ? { tz: String(airport.tz) } : {}),
+  };
+  airportRows.set(iata, value);
+  put('airport', iata, value);
+  put('airport', name, value);
+  // The name without its type suffix: people say "Heathrow", not "London Heathrow Airport".
+  const bare = name.replace(/\s+(?:International |Regional |Municipal |Domestic )?Airport$/i, '').trim();
+  if (bare && bare !== name) put('airport', bare, value);
+  // And the part people actually say: "Heathrow", from "London Heathrow Airport".
+  const tail = city && bare.toLowerCase().startsWith(city.toLowerCase() + ' ') ? bare.slice(city.length + 1) : bare;
+  if (tail && !/^(?:international|regional|municipal|domestic)$/i.test(tail)) put('airport', tail, value);
+  // A city with several airports keeps them together: "airport code for London" is a list.
+  const key = normalize(city);
+  if (key) {
+    const list = servedBy.get(key) ?? [];
+    // The country travels with the airport: London, Kentucky is not London, England, and an
+    // answer that lists them together is misleading even though every field is correct.
+    list.push({ name, iata, country: String(airport.country ?? '').trim() });
+    servedBy.set(key, list);
+  }
+}
+// A city is keyed as a city, not as a bare word: "London" must answer with the six airports
+// around London and never with London Airport in Ontario, which owns the plain name key.
+for (const [city, list] of servedBy) {
+  const record = { city: list[0]?.name ? city.trim() : city, airports: list.sort((a, b) => a.iata.localeCompare(b.iata)) };
+  rows.set(`airport:city ${city}`, record);
+}
+// And per country, so "airports in Kenya" is a lookup rather than a scan. The count is of the
+// airports this dataset lists — those with an IATA code — and the answer says so.
+const airportsIn = new Map();
+for (const airport of airportRows.values()) {
+  if (!airport.country) continue;
+  const list = airportsIn.get(airport.country) ?? [];
+  list.push({ name: airport.name, iata: airport.iata, city: airport.city });
+  airportsIn.set(airport.country, list);
+}
+for (const [country, list] of airportsIn) {
+  const record = {
+    country,
+    count: list.length,
+    airports: list.sort((a, b) => a.city.localeCompare(b.city) || a.iata.localeCompare(b.iata)).slice(0, 12),
+  };
+  rows.set(`airport:country ${normalize(country)}`, record);
+  for (const alias of aliasesFor(country)) rows.set(`airport:country ${alias}`, record);
+}
+
+/* ----------------------------------------------------------- United States -- */
+
+// The fifty states, their capitals and their two-letter codes. A parallel array is the shape
+// the dataset ships in, all three alphabetical by state name, so the index is the join.
+const stdlib = name => {
+  const data = require(`@stdlib/datasets-${name}`);
+  return typeof data === 'function' ? data() : data;
+};
+const stateNames = stdlib('us-states-names');
+const stateCapitals = stdlib('us-states-capitals');
+const stateAbbr = stdlib('us-states-abbr');
+if (stateNames.length !== stateCapitals.length || stateNames.length !== stateAbbr.length)
+  throw new Error('The state datasets disagree on how many states there are.');
+stateNames.forEach((name, index) => {
+  const value = { name, capital: stateCapitals[index], abbr: stateAbbr[index], country: 'the United States' };
+  put('state', name, value);
+  put('state', stateAbbr[index], value);
+  // The capital is a key too, so "which state is Albany the capital of" is a lookup and not
+  // a scan: it answers with the state, which is the question that was asked.
+  rows.set(`state:capital ${normalize(stateCapitals[index])}`, value);
+});
+
+/* ------------------------------------------------------------- Time zones -- */
+
+// Country → zones, and zone → the countries that keep it. Offsets are static data: a zone's
+// standard offset is a fact, and the offset *right now* is computed from the clock, not read.
+const zones = require('countries-and-timezones');
+const everyCountry = zones.getAllCountries();
+const everyZone = zones.getAllTimezones();
+for (const country of Object.values(everyCountry)) {
+  if (!country.timezones?.length) continue;
+  const record = { country: country.name, code: country.id, zones: [...country.timezones].sort() };
+  put('timezone', country.name, record);
+  for (const alias of aliasesByCode.get(country.id) ?? []) rows.set(`timezone:${alias}`, record);
+}
+for (const zone of Object.values(everyZone)) {
+  if (!zone?.name) continue;
+  const offset = Number(zone.utcOffset);
+  rows.set(`timezone:${normalize(zone.name)}`, {
+    zone: zone.name,
+    ...(zone.countries?.length ? { countries: [...zone.countries].sort() } : {}),
+    ...(Number.isFinite(offset) ? { utc: offset } : {}),
+  });
+}
+
+/* --------------------------------------------------------------- Spelling -- */
+
+// Words a dictionary knows and WordNet does not gloss: plurals, inflections, the long tail.
+// They are not definitions and must never be shown as one — a spelling question is the only
+// thing they answer, and the letters are the word's own.
+const known = require('wordlist-english').english;
+const glossed = new Set([...rows.keys()].filter(key => key.startsWith('word:')).map(key => key.slice(5)));
+for (const word of known) {
+  if (!/^[a-z]{2,}$/.test(word)) continue;
+  const key = normalize(word);
+  if (!key || glossed.has(key) || rows.has(`spell:${key}`)) continue;
+  rows.set(`spell:${key}`, { word });
+}
+
 /* ------------------------------------------------------------------ Write -- */
 
 // One file per type; the two big types are split by the first byte of the term, which
 // is what makes a cold start cheap: "define serendipity" inflates the s bucket, not
 // every word in English.
-const SHARD = { word: 'words', relation: 'relations', place: 'places', country: 'countries', element: 'elements', currency: 'currency', language: 'language', ranking: 'rankings' };
-const SPLIT = new Set(['word', 'relation', 'place']);
+const SHARD = { word: 'words', relation: 'relations', place: 'places', country: 'countries', element: 'elements', currency: 'currency', language: 'language', ranking: 'rankings', airport: 'airports', state: 'states', timezone: 'timezones', spell: 'spelling' };
+const SPLIT = new Set(['word', 'relation', 'place', 'airport', 'spell']);
 const bucket = term => (/^[a-z0-9]/.test(term) ? term[0] : '_');
 
 const shards = new Map();
@@ -467,4 +624,5 @@ const files = (dir = output) => readdirSync(dir, { withFileTypes: true })
   .reduce((n, item) => n + (item.isDirectory() ? files(join(dir, item.name)) : 1), 0);
 console.log(`server/knowledge/  ${(packed / 1048576).toFixed(2)} MB in ${files()} shards from ${(inflated / 1048576).toFixed(2)} MB of rows`);
 console.log(`  words ${counts.words ?? 0}  countries ${counts.countries ?? 0}  places ${counts.places ?? 0}  elements ${counts.elements ?? 0}`);
+console.log(`  airports ${counts.airports ?? 0}  states ${counts.states ?? 0}  timezones ${counts.timezones ?? 0}  spelling ${counts.spelling ?? 0}`);
 console.log(`  largest shard ${(Math.max(...[...shards].map(([, list]) => list.length)) / 1000).toFixed(1)}k rows`);

@@ -8,6 +8,8 @@ Facts
 - **Time zone:** Europe/Samara (GMT+4)
 - **Continent:** Asia
 
+Other places called Samara: Costa Rica.
+
 Questions this page answers
 
 - `Where is Samara?`

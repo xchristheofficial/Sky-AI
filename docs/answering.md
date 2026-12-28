@@ -57,6 +57,11 @@ tries, in this order:
 | `the country code for Kenya`, `the code for Swahili` | `server/answers/codes.js` — ISO 3166 and ISO 639 |
 | `the biggest city in Africa`, `how many countries are landlocked` | the precomputed ranking rows |
 | `the latitude of Nairobi`, `distance from Nairobi to Mombasa` | the packed place records |
+| `the airport code for Mombasa`, `which airport is LHR`, `how many airports in Kenya` | `server/answers/airports.js` over the airport shards |
+| `the capital of Ohio`, `what does CA stand for`, `which state is Albany the capital of` | `server/answers/states.js` — the fifty states, not the countries |
+| `how many time zones does Russia have`, `what time zone is Kenya in` | `server/answers/zones.js` and the clock |
+| `the symbol for the euro`, `the currency symbol for the Kenyan shilling` | `server/answers/zones.js` over the currency shards |
+| `how do you spell necessary` | the spelling shard — the letters of a word the dictionary knows |
 | a topic, an author, an opinion, code, a poem | the model — with whatever notes the pack could give it |
 | anything live (`news`, `price`, `who is the president`) | the model with Search on; without it, the answer says so |
 

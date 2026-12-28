@@ -8,7 +8,7 @@ Facts
 - **Time zone:** Europe/London (GMT+0)
 - **Continent:** Europe
 
-Other places called Leeds: Alabama, United States.
+Other places called Leeds: Alabama, United States and Maine, United States.
 
 Questions this page answers
 

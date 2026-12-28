@@ -9,6 +9,8 @@ Facts
 - **Time zone:** America/Chicago (GMT-6)
 - **Continent:** North America
 
+Other places called Memphis: Florida, United States, Texas, United States, and Missouri, United States.
+
 Questions this page answers
 
 - `Where is Memphis?`

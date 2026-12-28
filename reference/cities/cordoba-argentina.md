@@ -8,7 +8,7 @@ Facts
 - **Time zone:** America/Argentina/Cordoba (GMT-3)
 - **Continent:** South America
 
-Other places called Córdoba: Spain and Mexico.
+Other places called Córdoba: Spain, Mexico, and Colombia.
 
 Questions this page answers
 

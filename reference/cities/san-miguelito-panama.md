@@ -8,6 +8,8 @@ Facts
 - **Time zone:** America/Panama (GMT-5)
 - **Continent:** North America
 
+Other places called San Miguelito: Nicaragua, Mexico, and Mexico.
+
 Questions this page answers
 
 - `Where is San Miguelito?`

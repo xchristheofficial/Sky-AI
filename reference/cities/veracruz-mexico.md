@@ -8,7 +8,7 @@ Facts
 - **Time zone:** America/Mexico_City (GMT-6)
 - **Continent:** North America
 
-Other places called Veracruz: Panama.
+Other places called Veracruz: Panama, Mexico, and Honduras.
 
 Questions this page answers
 

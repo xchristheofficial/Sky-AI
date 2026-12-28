@@ -8,7 +8,7 @@ Facts
 - **Time zone:** America/Argentina/Buenos_Aires (GMT-3)
 - **Continent:** South America
 
-Other places called Buenos Aires: Costa Rica and Mexico.
+Other places called Buenos Aires: Costa Rica, Mexico, and Peru.
 
 Questions this page answers
 

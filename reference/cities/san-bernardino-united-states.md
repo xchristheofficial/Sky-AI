@@ -9,6 +9,8 @@ Facts
 - **Time zone:** America/Los_Angeles (GMT-8)
 - **Continent:** North America
 
+Other places called San Bernardino: Mexico, Guatemala, and Paraguay.
+
 Questions this page answers
 
 - `Where is San Bernardino?`

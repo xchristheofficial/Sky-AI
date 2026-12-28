@@ -8,7 +8,7 @@ Facts
 - **Time zone:** Africa/Casablanca (GMT+1)
 - **Continent:** Africa
 
-Other places called Safi: Jordan.
+Other places called Safi: Jordan and Malta.
 
 Questions this page answers
 

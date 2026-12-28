@@ -8,6 +8,8 @@ Facts
 - **Time zone:** America/Mexico_City (GMT-6)
 - **Continent:** North America
 
+Other places called Xochimilco: Mexico and Mexico.
+
 Questions this page answers
 
 - `Where is Xochimilco?`

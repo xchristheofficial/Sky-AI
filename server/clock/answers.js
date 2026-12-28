@@ -59,8 +59,11 @@ export function zoneFor(text, findPlace, now = new Date(), capitalOf) {
   const described = describe(place.tz, now);
   if (!described) return undefined;
   const where = whereOf(place, country);
+  // "Nairobi, the capital of Kenya, is on …" — the appositive needs its second comma;
+  // "Tokyo, Japan is on …" does not.
+  const stopped = where.includes('the capital of') ? `${where},` : where;
   return {
-    answer: `${where} is on **${place.tz}** (${described.offset}).`,
+    answer: `${stopped} is on **${place.tz}** (${described.offset}).`,
     context: `${where}: time zone ${place.tz}, offset ${described.offset} on ${described.date}.`,
     label: 'IANA time zone data',
   };

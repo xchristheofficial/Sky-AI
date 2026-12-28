@@ -8,6 +8,8 @@ Facts
 - **Time zone:** Europe/Amsterdam (GMT+1)
 - **Continent:** Europe
 
+Other places called Utrecht: South Africa.
+
 Questions this page answers
 
 - `Where is Utrecht?`

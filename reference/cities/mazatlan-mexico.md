@@ -8,7 +8,7 @@ Facts
 - **Time zone:** America/Mazatlan (GMT-7)
 - **Continent:** North America
 
-Other places called Mazatlán: Mexico.
+Other places called Mazatlán: Mexico and Mexico.
 
 Questions this page answers
 

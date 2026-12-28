@@ -9,6 +9,8 @@ Facts
 - **Time zone:** America/Los_Angeles (GMT-8)
 - **Continent:** North America
 
+Other places called Stockton: Australia, Missouri, United States, and Illinois, United States.
+
 Questions this page answers
 
 - `Where is Stockton?`

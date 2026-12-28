@@ -9,7 +9,7 @@ Facts
 - **Time zone:** America/Los_Angeles (GMT-8)
 - **Continent:** North America
 
-Other places called Las Vegas: New Mexico, United States.
+Other places called Las Vegas: New Mexico, United States and Honduras.
 
 Questions this page answers
 

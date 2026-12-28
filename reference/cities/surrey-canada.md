@@ -8,6 +8,8 @@ Facts
 - **Time zone:** America/Vancouver (GMT-8)
 - **Continent:** North America
 
+Other places called Surrey: North Dakota, United States.
+
 Questions this page answers
 
 - `Where is Surrey?`

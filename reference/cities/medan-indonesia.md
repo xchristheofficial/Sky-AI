@@ -8,6 +8,8 @@ Facts
 - **Time zone:** Asia/Jakarta (GMT+7)
 - **Continent:** Asia
 
+Other places called Medan: France.
+
 Questions this page answers
 
 - `Where is Medan?`

@@ -8,6 +8,8 @@ Facts
 - **Time zone:** America/Toronto (GMT-5)
 - **Continent:** North America
 
+Other places called Toronto: Australia and Ohio, United States.
+
 Questions this page answers
 
 - `Where is Toronto?`

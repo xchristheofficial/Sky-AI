@@ -8,7 +8,7 @@ Facts
 - **Time zone:** Europe/London (GMT+0)
 - **Continent:** Europe
 
-Other places called Sheffield: Alabama, United States.
+Other places called Sheffield: Alabama, United States, Ohio, United States, and Massachusetts, United States.
 
 Questions this page answers
 

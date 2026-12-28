@@ -8,6 +8,8 @@ Facts
 - **Time zone:** Africa/Casablanca (GMT+1)
 - **Continent:** Africa
 
+Other places called Rabat: Malta.
+
 Questions this page answers
 
 - `Where is Rabat?`

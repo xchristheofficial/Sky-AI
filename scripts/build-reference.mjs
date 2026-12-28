@@ -191,6 +191,87 @@ for (const { place, others } of cities) {
 }
 counts.cities = cityFiles;
 
+// The fifty states get a page each, like a country: they answer the same shapes.
+mkdirSync(join(out, 'states'), { recursive: true });
+const seenStates = new Set();
+let stateFiles = 0;
+for (const [, record] of rows('states.gz')) {
+  if (!record?.abbr || seenStates.has(record.abbr)) continue;
+  seenStates.add(record.abbr);
+  writeFileSync(join(out, 'states', `${slug(record.name)}.md`), `# ${record.name}
+
+| field | value |
+| --- | --- |
+| State | ${record.name} |
+| Capital | ${record.capital ?? '_not in the pack_'} |
+| Two-letter code | ${record.abbr} |
+| Country | ${record.country ?? 'the United States'} |
+
+## Questions it answers
+
+- \`What is the capital of ${record.name}?\`
+- \`What is the abbreviation for ${record.name}?\`
+- \`What does ${record.abbr} stand for?\`
+- \`Which state is ${record.capital} the capital of?\`
+
+_Generated from the pack. Rebuild with \`npm run build:reference\`._
+`);
+  stateFiles++;
+}
+counts.states = stateFiles;
+
+// Airports are too many to give each one a page, and too useful to leave out: one table per
+// country, every airport with an IATA code in it, which is the same set the answers use.
+const airportsByCountry = new Map();
+for (const file of readdirSync(join(pack, 'airports'))) {
+  for (const [, record] of rows(join('airports', file))) {
+    if (!record?.iata || !record.name || !record.country) continue;
+    const list = airportsByCountry.get(record.country) ?? new Map();
+    list.set(record.iata, record);
+    airportsByCountry.set(record.country, list);
+  }
+}
+const airportCount = [...airportsByCountry.values()].reduce((sum, list) => sum + list.size, 0);
+writeFileSync(join(out, 'airports.md'), `# Airports
+
+Every airport in the pack that has an IATA code — ${commas(airportCount)} of them, in
+${commas(airportsByCountry.size)} countries — grouped by country. The app answers \`What is the
+airport code for Mombasa?\`, \`Which airport is LHR?\` and \`How many airports in Kenya?\` from
+this same set.
+
+${[...airportsByCountry].sort((a, b) => a[0].localeCompare(b[0])).map(([country, list]) => `## ${country}\n\n| code | airport | city |\n| --- | --- | --- |\n${[...list.values()].sort((a, b) => a.city.localeCompare(b.city) || a.iata.localeCompare(b.iata)).map(airport => `| **${airport.iata}** | ${airport.name} | ${airport.city || '—'} |`).join('\n')}\n`).join('\n')}
+
+_Generated from the pack. Rebuild with \`npm run build:reference\`._
+`);
+
+// Zones: which country keeps which, and which countries keep a zone, with the standard offset.
+const zoneRows = rows('timezones.gz');
+// One row per country, not per name it answers to: the shard keys a country by every alias.
+const byCountryCode = new Map();
+for (const [, record] of zoneRows) {
+  if (!record?.zones || byCountryCode.has(record.code)) continue;
+  byCountryCode.set(record.code, record);
+}
+const countryZones = [...byCountryCode.values()].sort((a, b) => a.country.localeCompare(b.country));
+const zoneOffsets = new Map(zoneRows.filter(([, record]) => record?.zone && Number.isFinite(record.utc)).map(([term, record]) => [record.zone, record]));
+const readOffset = minutes => {
+  const sign = minutes < 0 ? '−' : '+';
+  const size = Math.abs(minutes);
+  return `UTC${sign}${String(Math.floor(size / 60)).padStart(2, '0')}:${String(size % 60).padStart(2, '0')}`;
+};
+writeFileSync(join(out, 'timezones.md'), `# Time zones
+
+Which zones a country keeps, from the same rows \`What time zone is Kenya in?\` reads. An
+offset here is the **standard** offset the dataset carries; the current local time is computed
+from the clock, never stored.
+
+| country | zones |
+| --- | --- |
+${countryZones.map(record => `| ${record.country} | ${record.zones.map(zone => zone + (zoneOffsets.get(zone) ? ` (${readOffset(zoneOffsets.get(zone).utc)})` : '')).join(', ')} |`).join('\n')}
+
+_Generated from the pack. Rebuild with \`npm run build:reference\`._
+`);
+
 // A single page for the rankings: the tables no entity page can hold, because they are
 // about the whole set rather than about one name.
 const rankingRows = rows('rankings.gz');
@@ -227,9 +308,14 @@ app does not know it either, and the question goes to the language model instead
 [rankings.md](rankings.md) holds the tables that belong to no single entity: largest and
 smallest countries by area, the most populous cities, and the counts.
 
+[airports.md](airports.md) lists every airport with an IATA code, grouped by country.
+[timezones.md](timezones.md) lists the zones each country keeps, with its standard offset.
+
 | group | pages |
 | --- | --- |
 ${Object.entries(counts).map(([group, count]) => `| [${group}](${group}/) | ${count} |`).join('\n')}
+| [airports.md](airports.md) | 1 table, ${commas(airportCount)} airports |
+| [timezones.md](timezones.md) | 1 table, ${commas(byCountryCode.size)} countries |
 
 The source of every fact, with its licence, is in [data-sources](../docs/data-sources.md).
 `;

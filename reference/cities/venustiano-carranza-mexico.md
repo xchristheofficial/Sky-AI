@@ -8,7 +8,7 @@ Facts
 - **Time zone:** America/Mexico_City (GMT-6)
 - **Continent:** North America
 
-Other places called Venustiano Carranza: Mexico and Mexico.
+Other places called Venustiano Carranza: Mexico, Mexico, and Mexico.
 
 Questions this page answers
 

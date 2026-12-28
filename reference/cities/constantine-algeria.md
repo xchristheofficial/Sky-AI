@@ -8,6 +8,8 @@ Facts
 - **Time zone:** Africa/Algiers (GMT+1)
 - **Continent:** Africa
 
+Other places called Constantine: Michigan, United States.
+
 Questions this page answers
 
 - `Where is Constantine?`

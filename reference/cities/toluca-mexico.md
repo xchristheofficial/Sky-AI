@@ -8,6 +8,8 @@ Facts
 - **Time zone:** America/Mexico_City (GMT-6)
 - **Continent:** North America
 
+Other places called Toluca: Illinois, United States.
+
 Questions this page answers
 
 - `Where is Toluca?`

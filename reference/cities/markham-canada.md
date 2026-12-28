@@ -8,7 +8,7 @@ Facts
 - **Time zone:** America/Toronto (GMT-5)
 - **Continent:** North America
 
-Other places called Markham: Illinois, United States.
+Other places called Markham: Illinois, United States and Texas, United States.
 
 Questions this page answers
 

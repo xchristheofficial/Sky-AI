@@ -8,6 +8,8 @@ Facts
 - **Time zone:** America/Hermosillo (GMT-7)
 - **Continent:** North America
 
+Other places called Hermosillo: Mexico.
+
 Questions this page answers
 
 - `Where is Hermosillo?`

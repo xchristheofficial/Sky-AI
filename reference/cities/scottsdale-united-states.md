@@ -9,6 +9,8 @@ Facts
 - **Time zone:** America/Phoenix (GMT-7)
 - **Continent:** North America
 
+Other places called Scottsdale: Australia.
+
 Questions this page answers
 
 - `Where is Scottsdale?`

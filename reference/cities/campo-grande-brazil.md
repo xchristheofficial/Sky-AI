@@ -8,7 +8,7 @@ Facts
 - **Time zone:** America/Campo_Grande (GMT-4)
 - **Continent:** South America
 
-Other places called Campo Grande: Argentina.
+Other places called Campo Grande: Argentina, Brazil, and Mexico.
 
 Questions this page answers
 

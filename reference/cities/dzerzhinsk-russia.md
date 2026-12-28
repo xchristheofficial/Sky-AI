@@ -8,6 +8,8 @@ Facts
 - **Time zone:** Europe/Moscow (GMT+3)
 - **Continent:** Asia
 
+Other places called Dzerzhinsk: Russia.
+
 Questions this page answers
 
 - `Where is Dzerzhinsk?`

@@ -8,7 +8,7 @@ Facts
 - **Time zone:** Europe/Berlin (GMT+1)
 - **Continent:** Europe
 
-Other places called Altona: Australia.
+Other places called Altona: Australia and Canada.
 
 Questions this page answers
 

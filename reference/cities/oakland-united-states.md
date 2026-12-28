@@ -9,7 +9,7 @@ Facts
 - **Time zone:** America/Los_Angeles (GMT-8)
 - **Continent:** North America
 
-Other places called Oakland: New Jersey, United States.
+Other places called Oakland: New Jersey, United States, Tennessee, United States, and Florida, United States.
 
 Questions this page answers
 

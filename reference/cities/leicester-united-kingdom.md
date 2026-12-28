@@ -8,7 +8,7 @@ Facts
 - **Time zone:** Europe/London (GMT+0)
 - **Continent:** Europe
 
-Other places called Leicester: Massachusetts, United States.
+Other places called Leicester: Massachusetts, United States and Vermont, United States.
 
 Questions this page answers
 

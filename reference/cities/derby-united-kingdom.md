@@ -8,7 +8,7 @@ Facts
 - **Time zone:** Europe/London (GMT+0)
 - **Continent:** Europe
 
-Other places called Derby: Kansas, United States and Connecticut, United States.
+Other places called Derby: Kansas, United States, Connecticut, United States, and Colorado, United States.
 
 Questions this page answers
 

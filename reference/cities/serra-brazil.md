@@ -8,6 +8,8 @@ Facts
 - **Time zone:** America/Sao_Paulo (GMT-3)
 - **Continent:** South America
 
+Other places called Serra: Spain.
+
 Questions this page answers
 
 - `Where is Serra?`

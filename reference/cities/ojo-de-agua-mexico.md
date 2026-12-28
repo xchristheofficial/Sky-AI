@@ -8,6 +8,8 @@ Facts
 - **Time zone:** America/Mexico_City (GMT-6)
 - **Continent:** North America
 
+Other places called Ojo de Agua: Honduras, Mexico, and Mexico.
+
 Questions this page answers
 
 - `Where is Ojo de Agua?`

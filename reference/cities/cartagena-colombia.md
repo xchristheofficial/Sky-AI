@@ -8,7 +8,7 @@ Facts
 - **Time zone:** America/Bogota (GMT-5)
 - **Continent:** South America
 
-Other places called Cartagena: Spain and Chile.
+Other places called Cartagena: Spain, Chile, and Philippines.
 
 Questions this page answers
 
