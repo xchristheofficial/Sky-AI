@@ -1,73 +1,93 @@
-# React + TypeScript + Vite
+# Sky AI
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A React + TypeScript chat app (Vite) with a serverless API for conversations, image
+generation, live lookups, voice and file tools, plus optional native helpers for the
+desktop build and for the CPU-only inference pipelines.
 
-Currently, two official plugins are available:
+The web app is a static bundle; every capability that needs a secret, a model or the
+database lives in the serverless functions under `api/`.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+## Project layout
 
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```
+index.html            Vite entry document (loads /src/main.tsx)
+src/
+  main.tsx            React bootstrap; enables the native window / PWA hooks
+  App.tsx             App shell and chat orchestration
+  index.css           Tailwind entry + global styles (the design system)
+  components/         Presentational and feature components
+    Brand.tsx  ChatTools.tsx  Composer.tsx  Conversations.tsx
+    DesktopInstall.tsx  Dialogs.tsx  LiveVoice.tsx  Sidebar.tsx  SkyAct.tsx
+    skyact.css        Styles for the SkyAct workspace
+  lib/                Client-side logic, no JSX
+    api.ts            Fetch wrapper + workspace bootstrap
+    assistant.ts      Prompting, titles, image/search planning
+    attachments.ts    Uploads, PDFs, archives, previews
+    desktop.ts        Native-window bridge, install prompt, service worker
+    dialog.ts         Dialog plumbing
+    liveSpeech.ts     Microphone capture + speech playback
+    skyact.ts         Local file/project workspace logic
+    types.ts          Shared types
+api/                  Vercel serverless functions (one file per /api/<name> route)
+  workspace.js  chats.js  response.js  search.js  images.js
+  attachments.js  vision.js  voice.js  prompts.js  modes.js
+  db-client.js        Supabase client shared by the routes
+  db-wake.js          Restore trigger when the database is asleep
+server/               Modules used only by the functions
+  desktop-request.js  Normalises desktop (text/plain) and browser requests
+  knowledge.js        Packed reference library + retrieval
+inference/            Server-side model code, never bundled into the client
+  evidence.js  live.js  paint.js
+  paint.cpp  build-paint.py  OpenBLAS.LICENSE  Sana.LICENSE
+native/               Optional one-shot text generator for the response function
+  sky.cpp  compile.sh  llama.LICENSE
+desktop/              Optional native desktop wrapper (Go + Wails)
+  host.go  host_test.go  platform_*.go  setup.nsi  build.py
+public/               Files served from / (Vite `publicDir`)
+  favicon.svg  manifest.webmanifest  sky-worker.js  knowledge-credits.txt
+vite.config.ts  tsconfig*.json  eslint.config.js  vercel.json
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+Files that are generated or downloaded at build/deploy time are intentionally not in
+source control: `dist/`, `server/knowledge.gz`, `inference/sky-paint.gz`,
+`inference/layout.h`, `native/sky-linux.gz`, `public/sky-*.png` and the desktop
+installers written to `public/desktop/`.
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+## Commands
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```bash
+npm install        # install dependencies (use --ignore-scripts on Vercel)
+npm run dev        # Vite dev server on http://localhost:5173
+npm run build      # tsc -b && vite build  -> dist/
+npm run preview    # serve the production build
+npm run lint       # eslint
 ```
+
+The UI alone runs fine with `npm run dev`. Anything that talks to `/api/*` needs the
+functions running too, e.g. `vercel dev`, or a deployment.
+
+## Configuration
+
+The functions read these environment variables:
+
+| Variable | Used by | Purpose |
+| --- | --- | --- |
+| `NEXT_PUBLIC_SUPABASE_URL` | `api/db-client.js` | Supabase project URL |
+| `SUPABASE_SERVICE_ROLE_KEY` | `api/db-client.js` | Server-side Supabase key |
+| `FULLSTACK_PROJECT_REF` | `api/db-wake.js` | Project reference for restore calls |
+| `FULLSTACK_RESTORE_API_URL` | `api/db-wake.js` | Endpoint that wakes a paused database |
+
+Client builds also expose any `VITE_*` / `NEXT_PUBLIC_*` variables (see
+`vite.config.ts`). No secret is ever shipped to the browser.
+
+## Native helpers
+
+These are optional and only needed when rebuilding the artefacts they produce.
+
+- `python inference/build-paint.py /path/to/OpenBLAS` rebuilds the SANA renderer
+  (`inference/sky-paint.gz`) used by `api/images.js`.
+- `bash native/compile.sh <llama.cpp-src> <llama.cpp-build>` rebuilds the text
+  runner (`native/sky-linux.gz`) used by `api/response.js`.
+- `python desktop/build.py` packages the desktop app for Windows, macOS and Linux.
+  Run it between two `npm run build` calls; it reads `dist/` and `public/` and writes
+  installers to `public/desktop/`.
