@@ -97,6 +97,7 @@ export const cases = [
   { q: 'What is the atomic mass of gold?', answer: 'The atomic mass of gold is **196.97 u**.' },
   { q: 'What is the melting point of iron?', matches: /^Iron melts at \*\*1,5\d\d °C\*\* \(1,8\d\d(\.\d)? K\)\.$/ },
   { q: 'What is the boiling point of mercury?', answer: 'Mercury boils at **357 °C** (629.9 K).' },
+  { q: 'What is the melting point of iron in Fahrenheit?', answer: 'Iron melts at **2,800 °F** (1,538 °C).' },
   { q: 'What is the density of lead?', answer: 'The density of lead is **11.34 g/cm³**.' },
   { q: 'What group is gold in?', answer: 'Gold is a **transition metal**, solid at room temperature.' },
   { q: 'Is mercury a liquid?', answer: 'Yes — Mercury is a **transition metal**, liquid at room temperature.' },

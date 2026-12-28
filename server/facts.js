@@ -11,6 +11,7 @@ const round = (value, places) => {
 };
 // The periodic table ships SI temperatures; a reader thinks in °C.
 const celsius = kelvin => Math.round(kelvin - 273.15);
+const fahrenheit = kelvin => Math.round((kelvin - 273.15) * 9 / 5 + 32);
 // "Aland, Andorra, … and 25 more." reads better than two "and"s.
 const sample = (names, shown) => {
   const rest = names.length - shown;
@@ -112,14 +113,21 @@ export function elementFacts(q, lookup) {
     };
   }
 
-  const thermal = q.match(/^(?:what is |which is )?(?:the )?(melting point|melting temperature|boiling point|boiling temperature) (?:of|for) (?:the )?(?:element )?(.+)$/);
+  const thermal = q.match(/^(?:what is |which is )?(?:the )?(melting point|melting temperature|boiling point|boiling temperature) (?:of|for) (?:the )?(?:element )?(.+?)(?: in (fahrenheit|celsius|kelvin|°f|°c))?$/);
   if (thermal) {
     const found = element(thermal[2], lookup);
     const kelvin = thermal[1].startsWith('melting') ? found?.melting : found?.boiling;
     if (!kelvin) return;
     const verb = thermal[1].startsWith('melting') ? 'melts' : 'boils';
+    // Answer in the scale the question used, with a second scale for orientation.
+    const scale = thermal[3]?.startsWith('f') ? 'fahrenheit' : thermal[3] ?? '';
+    const answer = scale === 'fahrenheit'
+      ? `${found.name} ${verb} at **${commas(fahrenheit(kelvin))} °F** (${commas(celsius(kelvin))} °C).`
+      : scale === 'kelvin'
+        ? `${found.name} ${verb} at **${commas(round(kelvin, 1))} K** (${commas(celsius(kelvin))} °C).`
+        : `${found.name} ${verb} at **${commas(celsius(kelvin))} °C** (${commas(round(kelvin, 1))} K).`;
     return {
-      answer: `${found.name} ${verb} at **${commas(celsius(kelvin))} °C** (${commas(round(kelvin, 1))} K).`,
+      answer,
       label: `PubChem · ${found.name}`,
       link: `https://pubchem.ncbi.nlm.nih.gov/element/${found.name}`,
     };
@@ -235,7 +243,7 @@ export const FACT_SHAPES = [
   /^(?:what is |which is )?(?:the )?currency code /,
   /^(?:which|what) (?:countries|places|territories)(?: and territories)? (?:use|speak) /,
   /^(?:what is |which is )?(?:the )?(?:atomic mass|atomic weight) /,
-  /^(?:what is |which is )?(?:the )?(?:melting|boiling) (?:point|temperature) /,
+  /^(?:what is |which is )?(?:the )?(?:melting|boiling) (?:point|temperature) (?:of|for) .*(?: in (?:fahrenheit|celsius|kelvin|°f|°c))?$/,
   /^(?:what is |which is )?(?:the )?density /,
   /^(?:what|which) (?:group|block|type of element|kind of element|category) (?:is|does) /,
   /^when was .+ discovered$/,

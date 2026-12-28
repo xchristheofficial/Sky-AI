@@ -72,6 +72,9 @@ test('reverse lookups: which countries use a currency or speak a language', () =
 test('element props are converted and labelled', () => {
   assert.equal(elementFacts('what is the atomic mass of gold', lookup).answer, 'The atomic mass of gold is **196.97 u**.');
   assert.equal(elementFacts('what is the melting point of gold', lookup).answer, 'Gold melts at **1,064 °C** (1,337.3 K).');
+  // The scale the question used comes first, with another for orientation.
+  assert.equal(elementFacts('what is the melting point of gold in fahrenheit', lookup).answer, 'Gold melts at **1,948 °F** (1,064 °C).');
+  assert.equal(elementFacts('what is the boiling point of oxygen in kelvin', lookup).answer, 'Oxygen boils at **90.2 K** (-183 °C).');
   assert.equal(elementFacts('boiling point of oxygen', lookup).answer, 'Oxygen boils at **-183 °C** (90.2 K).');
   assert.equal(elementFacts('what is the density of gold', lookup).answer, 'The density of gold is **19.28 g/cm³**.');
   assert.equal(elementFacts('what group is gold in', lookup).answer, 'Gold is a **transition metal**, solid at room temperature.');
