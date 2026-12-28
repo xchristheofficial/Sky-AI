@@ -8,6 +8,8 @@ Facts
 - **Time zone:** America/Monterrey (GMT-6)
 - **Continent:** North America
 
+Other places called Santa Catarina: Mexico, Mexico, and Mexico.
+
 Questions this page answers
 
 - `Where is Santa Catarina?`

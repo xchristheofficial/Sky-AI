@@ -9,7 +9,7 @@ Facts
 - **Time zone:** America/Chicago (GMT-6)
 - **Continent:** North America
 
-Other places called Austin: Minnesota, United States.
+Other places called Austin: Minnesota, United States, Indiana, United States, and Arkansas, United States.
 
 Questions this page answers
 

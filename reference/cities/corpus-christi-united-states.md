@@ -9,6 +9,8 @@ Facts
 - **Time zone:** America/Chicago (GMT-6)
 - **Continent:** North America
 
+Other places called Corpus Christi: Paraguay.
+
 Questions this page answers
 
 - `Where is Corpus Christi?`

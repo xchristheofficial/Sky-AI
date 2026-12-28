@@ -8,6 +8,8 @@ Facts
 - **Time zone:** America/Monterrey (GMT-6)
 - **Continent:** North America
 
+Other places called Monterrey: Colombia, Honduras, and Mexico.
+
 Questions this page answers
 
 - `Where is Monterrey?`

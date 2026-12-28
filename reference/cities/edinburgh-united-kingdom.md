@@ -8,6 +8,8 @@ Facts
 - **Time zone:** Europe/London (GMT+0)
 - **Continent:** Europe
 
+Other places called Edinburgh: Indiana, United States.
+
 Questions this page answers
 
 - `Where is Edinburgh?`

@@ -8,7 +8,7 @@ Facts
 - **Time zone:** Europe/Rome (GMT+1)
 - **Continent:** Europe
 
-Other places called Naples: Florida, United States.
+Other places called Naples: Florida, United States, Utah, United States, and Texas, United States.
 
 Questions this page answers
 

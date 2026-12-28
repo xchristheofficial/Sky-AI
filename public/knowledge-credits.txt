@@ -593,7 +593,7 @@ SOFTWARE.
 Place records from GeoNames · https://www.geonames.org/
 Licensed under CC BY 4.0 · https://creativecommons.org/licenses/by/4.0/
 Via all-the-cities 3.1.0, which packages the GeoNames gazetteer. Settlements of
-15 000 people or more, biggest four per name, coordinates rounded to two decimals,
+1 000 people or more, biggest four per name, coordinates rounded to two decimals,
 state and province names resolved for the United States, Canada and Australia.
 No endorsement implied.
 
@@ -664,6 +664,88 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 
 ----------------------------------------------------------------------
 
+Airports · https://openflights.org/data.html
+Via airport-data 1.0.1, a JSON version of the OpenFlights Airports Database
+(Open Database License, ODbL 1.0 · https://opendatacommons.org/licenses/odbl/1-0/).
+Every civil airport with an IATA code: name, city, country, ICAO code, coordinates and
+IANA zone. Indexed by code, by name (with and without its "Airport" suffix, and without
+a leading city), by city, and by country. No endorsement implied.
+
+----------------------------------------------------------------------
+
+Countries and time zones · https://www.npmjs.com/package/countries-and-timezones
+Via countries-and-timezones 3.13.0 (MIT). Which IANA zones a country keeps, and which
+countries keep a zone. Zone offsets are the standard offsets the dataset carries; a
+current local time is computed from the clock, never stored.
+
+----------------------------------------------------------------------
+
+The MIT License (MIT)
+
+Copyright (c) 2020 Manuel de la Torre
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+----------------------------------------------------------------------
+
+Currency symbols · https://www.npmjs.com/package/currency-symbol-map
+Via currency-symbol-map 5.1.0 (BSD-2-Clause). The sign used for each ISO 4217 code.
+
+----------------------------------------------------------------------
+
+Copyright (c) 2015, B'; see the package for the full BSD-2-Clause text.
+
+Redistribution and use in source and binary forms, with or without modification, are
+permitted provided that the following conditions are met: redistributions of source
+code must retain the above copyright notice, this list of conditions and the following
+disclaimer; redistributions in binary form must reproduce the above copyright notice,
+this list of conditions and the following disclaimer in the documentation and/or other
+materials provided with the distribution. THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT
+HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES ARE DISCLAIMED.
+
+----------------------------------------------------------------------
+
+United States · https://github.com/stdlib-js/datasets
+Via @stdlib/datasets-us-states-names, -us-states-capitals and -us-states-abbr (0.2.3).
+The database is dedicated to the public domain under PDDL 1.0 and its contents are
+CC0 1.0; the software is Apache-2.0. Fifty states, their capitals and their two-letter
+codes, all three lists alphabetical by state name.
+
+----------------------------------------------------------------------
+
+English word list · http://wordlist.aspell.net/
+Via wordlist-english 1.2.1 (MIT). The collective work is Copyright 2000-2016 by Kevin
+Atkinson, with the additional copyrights recorded in the SCOWL distribution; Alan Beale
+is credited there for the 12Dicts and ENABLE lists. Used only to answer how a word is
+spelled: a word the pack does not gloss is stored as its own letters, and is never shown
+as a definition.
+
+Permission to use, copy, modify, distribute and sell these word lists, the associated
+scripts, the output created from the scripts, and its documentation for any purpose is
+hereby granted without fee, provided that the above copyright notice appears in all
+copies and that both that copyright notice and this permission notice appear in
+supporting documentation. Kevin Atkinson makes no representations about the suitability
+of this array for any purpose. It is provided "as is" without express or implied
+warranty.
+
+----------------------------------------------------------------------
+
 How this snapshot is assembled: scripts/build-knowledge.mjs, run by
 `npm run build:knowledge`. Each term is folded to lowercase without accents or
 punctuation, and rows are sorted by UTF-8 key so the server can binary-search the
@@ -674,8 +756,8 @@ number. No conversation, upload or personal detail is part of this material.
 
 ----------------------------------------------------------------------
 
-Pack format: one gzipped shard per type in server/knowledge/, with words and places
-split by the first letter of the term. Each row is `term<TAB>JSON`, sorted by term
+Pack format: one gzipped shard per type in server/knowledge/, with words, relations,
+places, airports and spellings split by the first letter of the term. Each row is `term<TAB>JSON`, sorted by term
 bytes. Rebuild with `npm run build:knowledge`; the output is byte-for-byte
 reproducible.
 

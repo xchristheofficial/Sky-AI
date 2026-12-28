@@ -9,7 +9,7 @@ Facts
 - **Time zone:** America/New_York (GMT-5)
 - **Continent:** North America
 
-Other places called Fayetteville: Arkansas, United States and Georgia, United States.
+Other places called Fayetteville: Arkansas, United States, Georgia, United States, and Tennessee, United States.
 
 Questions this page answers
 

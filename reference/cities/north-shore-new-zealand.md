@@ -8,6 +8,8 @@ Facts
 - **Time zone:** Pacific/Auckland (GMT+13)
 - **Continent:** Oceania
 
+Other places called North Shore: Virginia, United States.
+
 Questions this page answers
 
 - `Where is North Shore?`

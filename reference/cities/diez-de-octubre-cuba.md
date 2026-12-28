@@ -8,6 +8,8 @@ Facts
 - **Time zone:** America/Havana (GMT-5)
 - **Continent:** North America
 
+Other places called Diez de Octubre: Mexico.
+
 Questions this page answers
 
 - `Where is Diez de Octubre?`

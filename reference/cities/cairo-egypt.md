@@ -8,7 +8,7 @@ Facts
 - **Time zone:** Africa/Cairo (GMT+2)
 - **Continent:** Africa
 
-Other places called Cairo: Georgia, United States.
+Other places called Cairo: Georgia, United States, Illinois, United States, and New York, United States.
 
 Questions this page answers
 

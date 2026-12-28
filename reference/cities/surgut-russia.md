@@ -8,6 +8,8 @@ Facts
 - **Time zone:** Asia/Yekaterinburg (GMT+5)
 - **Continent:** Asia
 
+Other places called Surgut: Russia.
+
 Questions this page answers
 
 - `Where is Surgut?`

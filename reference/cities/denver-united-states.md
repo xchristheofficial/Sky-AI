@@ -9,6 +9,8 @@ Facts
 - **Time zone:** America/Denver (GMT-7)
 - **Continent:** North America
 
+Other places called Denver: Pennsylvania, United States, North Carolina, United States, and Iowa, United States.
+
 Questions this page answers
 
 - `Where is Denver?`

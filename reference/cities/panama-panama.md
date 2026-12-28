@@ -8,6 +8,8 @@ Facts
 - **Time zone:** America/Panama (GMT-5)
 - **Continent:** North America
 
+Other places called Panamá: Oklahoma, United States.
+
 Questions this page answers
 
 - `Where is Panamá?`

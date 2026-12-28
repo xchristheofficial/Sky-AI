@@ -8,6 +8,8 @@ Facts
 - **Time zone:** America/Toronto (GMT-5)
 - **Continent:** North America
 
+Other places called Brampton: United Kingdom and United Kingdom.
+
 Questions this page answers
 
 - `Where is Brampton?`

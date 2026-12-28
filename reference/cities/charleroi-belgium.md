@@ -8,6 +8,8 @@ Facts
 - **Time zone:** Europe/Brussels (GMT+1)
 - **Continent:** Europe
 
+Other places called Charleroi: Pennsylvania, United States.
+
 Questions this page answers
 
 - `Where is Charleroi?`

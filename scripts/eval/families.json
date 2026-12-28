@@ -218,5 +218,28 @@
     "167-how-many-days-in-2028.mjs",
     "168-is-1900-a-leap-year.mjs",
     "169-how-many-days-until-christmas.mjs"
+  ],
+  "airports": [
+    "181-what-is-the-airport-code-for-mombasa.mjs",
+    "182-which-airport-is-lhr.mjs",
+    "183-what-airport-is-heathrow.mjs",
+    "184-how-many-airports-in-kenya.mjs",
+    "185-airport-code-for-london.mjs"
+  ],
+  "states": [
+    "186-what-is-the-capital-of-ohio.mjs",
+    "187-what-is-the-abbreviation-for-texas.mjs",
+    "188-what-does-ca-stand-for.mjs",
+    "189-which-state-is-albany-the-capital-of.mjs"
+  ],
+  "time zones and symbols": [
+    "190-how-many-time-zones-does-russia-have.mjs",
+    "191-what-time-zones-does-the-united-states-have.mjs",
+    "192-what-is-the-symbol-for-the-euro.mjs",
+    "193-symbol-for-the-kenyan-shilling.mjs"
+  ],
+  "spelling": [
+    "194-how-do-you-spell-aardvarks.mjs",
+    "195-how-do-you-spell-necessary.mjs"
   ]
 }

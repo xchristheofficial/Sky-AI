@@ -4,7 +4,11 @@ import { readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
 const ROOT = () => join(process.cwd(), 'server', 'knowledge');
-const SHARDS = { words: 'word', relations: 'relation', places: 'place', countries: 'country', elements: 'element', currency: 'currency', language: 'language', rankings: 'ranking' };
+const SHARDS = {
+  words: 'word', relations: 'relation', places: 'place', countries: 'country', elements: 'element',
+  currency: 'currency', language: 'language', rankings: 'ranking',
+  airports: 'airport', states: 'state', timezones: 'timezone', spelling: 'spell',
+};
 
 let cached;
 let cachedAt = 0;

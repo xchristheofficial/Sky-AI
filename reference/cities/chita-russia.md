@@ -8,6 +8,8 @@ Facts
 - **Time zone:** Asia/Chita (GMT+9)
 - **Continent:** Asia
 
+Other places called Chita: Colombia.
+
 Questions this page answers
 
 - `Where is Chita?`

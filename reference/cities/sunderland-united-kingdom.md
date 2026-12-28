@@ -8,6 +8,8 @@ Facts
 - **Time zone:** Europe/London (GMT+0)
 - **Continent:** Europe
 
+Other places called Sunderland: Massachusetts, United States.
+
 Questions this page answers
 
 - `Where is Sunderland?`

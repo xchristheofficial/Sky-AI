@@ -8,7 +8,7 @@ Facts
 - **Time zone:** Europe/Rome (GMT+1)
 - **Continent:** Europe
 
-Other places called Rome: Georgia, United States and New York, United States.
+Other places called Rome: Georgia, United States, New York, United States, and Wisconsin, United States.
 
 Questions this page answers
 

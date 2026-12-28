@@ -9,7 +9,7 @@ Facts
 - **Time zone:** America/New_York (GMT-5)
 - **Continent:** North America
 
-Other places called Miami: Oklahoma, United States.
+Other places called Miami: Oklahoma, United States, Australia, and Arizona, United States.
 
 Questions this page answers
 

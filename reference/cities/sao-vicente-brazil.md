@@ -8,6 +8,8 @@ Facts
 - **Time zone:** America/Sao_Paulo (GMT-3)
 - **Continent:** South America
 
+Other places called São Vicente: Portugal and Portugal.
+
 Questions this page answers
 
 - `Where is São Vicente?`

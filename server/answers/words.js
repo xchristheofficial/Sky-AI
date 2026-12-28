@@ -31,7 +31,10 @@ export function spellingAnswer(q, lookup = packLookup) {
   if (!match) return undefined;
   const term = match[1].trim().replace(/[?.!]+$/, '');
   if (!/^[\p{L}][\p{L}'-]*$/u.test(term) || term.length > 40) return undefined;
-  const word = wordEntry(term, lookup)?.[0]?.word;
+  // The spelling shard holds the word exactly as it is written, inflections included, so it is
+  // asked first: "spell aardvarks" must not answer for "aardvark" by way of a plural guess.
+  const exact = lookup('spell', term, true)?.word ?? lookup('spell', term)?.word;
+  const word = typeof exact === 'string' && exact ? exact : wordEntry(term, lookup)?.[0]?.word;
   if (typeof word !== 'string' || !word.length || /\s/.test(word)) return undefined;
   return {
     answer: `**${word}** is spelled ${[...word].join('-')}.`,

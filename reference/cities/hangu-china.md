@@ -8,7 +8,7 @@ Facts
 - **Time zone:** Asia/Shanghai (GMT+8)
 - **Continent:** Asia
 
-Other places called Hangu: Pakistan.
+Other places called Hangu: Pakistan and Romania.
 
 Questions this page answers
 

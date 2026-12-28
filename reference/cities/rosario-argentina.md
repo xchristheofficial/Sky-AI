@@ -8,7 +8,7 @@ Facts
 - **Time zone:** America/Argentina/Cordoba (GMT-3)
 - **Continent:** South America
 
-Other places called Rosario: Uruguay.
+Other places called Rosario: Uruguay, Philippines, and Mexico.
 
 Questions this page answers
 

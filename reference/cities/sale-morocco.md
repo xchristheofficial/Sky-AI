@@ -8,7 +8,7 @@ Facts
 - **Time zone:** Africa/Casablanca (GMT+1)
 - **Continent:** Africa
 
-Other places called Sale: United Kingdom and Australia.
+Other places called Sale: United Kingdom, Australia, and Italy.
 
 Questions this page answers
 

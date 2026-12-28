@@ -8,7 +8,7 @@ Facts
 - **Time zone:** Europe/London (GMT+0)
 - **Continent:** Europe
 
-Other places called Preston: Australia.
+Other places called Preston: Australia, Idaho, United States, and Texas, United States.
 
 Questions this page answers
 

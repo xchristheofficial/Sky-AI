@@ -8,6 +8,8 @@ Facts
 - **Time zone:** Europe/Astrakhan (GMT+4)
 - **Continent:** Asia
 
+Other places called Astrakhan: Kazakhstan.
+
 Questions this page answers
 
 - `Where is Astrakhan?`

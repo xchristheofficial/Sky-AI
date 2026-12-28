@@ -8,6 +8,8 @@ Facts
 - **Time zone:** America/Puerto_Rico (GMT-4)
 - **Continent:** North America
 
+Other places called Bayamón: Puerto Rico.
+
 Questions this page answers
 
 - `Where is Bayamón?`

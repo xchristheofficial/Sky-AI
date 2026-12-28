@@ -8,7 +8,7 @@ Facts
 - **Time zone:** America/Mexico_City (GMT-6)
 - **Continent:** North America
 
-Other places called Buenavista: Philippines.
+Other places called Buenavista: Philippines, Philippines, and Colombia.
 
 Questions this page answers
 

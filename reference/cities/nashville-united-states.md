@@ -9,6 +9,8 @@ Facts
 - **Time zone:** America/Chicago (GMT-6)
 - **Continent:** North America
 
+Other places called Nashville: North Carolina, United States, Georgia, United States, and Arkansas, United States.
+
 Questions this page answers
 
 - `Where is Nashville?`

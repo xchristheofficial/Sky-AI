@@ -8,6 +8,8 @@ Facts
 - **Time zone:** Europe/Paris (GMT+1)
 - **Continent:** Europe
 
+Other places called Nice: California, United States.
+
 Questions this page answers
 
 - `Where is Nice?`

@@ -8,7 +8,7 @@ Facts
 - **Time zone:** America/Havana (GMT-5)
 - **Continent:** North America
 
-Other places called Santa Clara: California, United States and Portugal.
+Other places called Santa Clara: California, United States, Portugal, and Utah, United States.
 
 Questions this page answers
 

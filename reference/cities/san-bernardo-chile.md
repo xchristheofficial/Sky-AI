@@ -8,7 +8,7 @@ Facts
 - **Time zone:** America/Santiago (GMT-3)
 - **Continent:** South America
 
-Other places called San Bernardo: Argentina.
+Other places called San Bernardo: Argentina, Colombia, and Philippines.
 
 Questions this page answers
 

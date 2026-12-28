@@ -8,7 +8,7 @@ Facts
 - **Time zone:** America/Bogota (GMT-5)
 - **Continent:** South America
 
-Other places called Medellín: Philippines.
+Other places called Medellín: Philippines and Spain.
 
 Questions this page answers
 

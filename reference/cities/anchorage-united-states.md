@@ -9,6 +9,8 @@ Facts
 - **Time zone:** America/Anchorage (GMT-9)
 - **Continent:** North America
 
+Other places called Anchorage: Kentucky, United States.
+
 Questions this page answers
 
 - `Where is Anchorage?`

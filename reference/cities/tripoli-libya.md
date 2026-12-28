@@ -8,7 +8,7 @@ Facts
 - **Time zone:** Africa/Tripoli (GMT+2)
 - **Continent:** Africa
 
-Other places called Tripoli: Lebanon and Greece.
+Other places called Tripoli: Lebanon, Greece, and Iowa, United States.
 
 Questions this page answers
 

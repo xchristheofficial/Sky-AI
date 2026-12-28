@@ -8,7 +8,7 @@ Facts
 - **Time zone:** Europe/Madrid (GMT+1)
 - **Continent:** Europe
 
-Other places called Granada: Nicaragua and Colombia.
+Other places called Granada: Nicaragua, Colombia, and Colombia.
 
 Questions this page answers
 

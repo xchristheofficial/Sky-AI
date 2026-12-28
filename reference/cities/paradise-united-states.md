@@ -9,7 +9,7 @@ Facts
 - **Time zone:** America/Los_Angeles (GMT-8)
 - **Continent:** North America
 
-Other places called Paradise: California, United States and Trinidad and Tobago.
+Other places called Paradise: California, United States, Trinidad and Tobago, and Australia.
 
 Questions this page answers
 

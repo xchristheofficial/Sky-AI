@@ -72,7 +72,7 @@ test('names the zone behind "what time zone is X in"', () => {
   assert.equal(zoneFor('What time zone is Tokyo in?', find, now).answer,
     'Tokyo, Japan is on **Asia/Tokyo** (GMT+9).');
   assert.equal(zoneFor('What is the time zone of Kenya?', find, now, (name, exact = false) => (exact && name === 'kenya' ? { country: 'Kenya', capital: 'nairobi' } : undefined)).answer,
-    'Nairobi, the capital of Kenya is on **Africa/Nairobi** (GMT+3).');
+    'Nairobi, the capital of Kenya, is on **Africa/Nairobi** (GMT+3).');
   assert.equal(zoneFor('What time zone is Atlantis in?', find, now), undefined);
   assert.equal(parseZone('What is the time zone of Tokyo?'), 'tokyo');
   assert.equal(parseZone('What time is it?'), '');

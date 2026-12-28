@@ -9,7 +9,7 @@ Facts
 - **Time zone:** America/New_York (GMT-5)
 - **Continent:** North America
 
-Other places called Manhattan: Kansas, United States.
+Other places called Manhattan: Kansas, United States, Illinois, United States, and Montana, United States.
 
 Questions this page answers
 

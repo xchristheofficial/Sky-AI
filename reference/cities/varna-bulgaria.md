@@ -8,7 +8,7 @@ Facts
 - **Time zone:** Europe/Sofia (GMT+2)
 - **Continent:** Europe
 
-Other places called Varna: Russia.
+Other places called Varna: Russia, Italy, and Serbia.
 
 Questions this page answers
 

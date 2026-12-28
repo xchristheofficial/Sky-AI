@@ -8,7 +8,7 @@ Facts
 - **Time zone:** Europe/Kiev (GMT+2)
 - **Continent:** Europe
 
-Other places called Odessa: Texas, United States.
+Other places called Odessa: Texas, United States, Florida, United States, and Missouri, United States.
 
 Questions this page answers
 

@@ -8,6 +8,8 @@ Facts
 - **Time zone:** Europe/Madrid (GMT+1)
 - **Continent:** Europe
 
+Other places called Vigo: Philippines.
+
 Questions this page answers
 
 - `Where is Vigo?`

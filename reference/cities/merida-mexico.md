@@ -8,7 +8,7 @@ Facts
 - **Time zone:** America/Merida (GMT-6)
 - **Continent:** North America
 
-Other places called Mérida: Venezuela and Spain.
+Other places called Mérida: Venezuela, Spain, and Philippines.
 
 Questions this page answers
 

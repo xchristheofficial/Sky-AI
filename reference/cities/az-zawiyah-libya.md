@@ -8,6 +8,8 @@ Facts
 - **Time zone:** Africa/Tripoli (GMT+2)
 - **Continent:** Africa
 
+Other places called Az Zāwīyah: Palestine.
+
 Questions this page answers
 
 - `Where is Az Zāwīyah?`

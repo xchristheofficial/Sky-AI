@@ -9,7 +9,7 @@ Facts
 - **Time zone:** America/New_York (GMT-5)
 - **Continent:** North America
 
-Other places called Norfolk: Nebraska, United States and Massachusetts, United States.
+Other places called Norfolk: Nebraska, United States, Massachusetts, United States, and New York, United States.
 
 Questions this page answers
 

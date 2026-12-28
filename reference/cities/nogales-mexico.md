@@ -8,7 +8,7 @@ Facts
 - **Time zone:** America/Hermosillo (GMT-7)
 - **Continent:** North America
 
-Other places called Nogales: Mexico and Arizona, United States.
+Other places called Nogales: Mexico, Arizona, United States, and Mexico.
 
 Questions this page answers
 

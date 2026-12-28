@@ -8,7 +8,7 @@ Facts
 - **Time zone:** Europe/Madrid (GMT+1)
 - **Continent:** Europe
 
-Other places called Murcia: Philippines.
+Other places called Murcia: Philippines and Philippines.
 
 Questions this page answers
 

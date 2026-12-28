@@ -9,7 +9,7 @@ Facts
 - **Time zone:** America/Los_Angeles (GMT-8)
 - **Continent:** North America
 
-Other places called Long Beach: New York, United States and Mississippi, United States.
+Other places called Long Beach: New York, United States, Mississippi, United States, and North Carolina, United States.
 
 Questions this page answers
 

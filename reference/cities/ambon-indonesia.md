@@ -8,6 +8,8 @@ Facts
 - **Time zone:** Asia/Jayapura (GMT+9)
 - **Continent:** Asia
 
+Other places called Ambon: France.
+
 Questions this page answers
 
 - `Where is Ambon?`

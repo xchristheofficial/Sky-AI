@@ -8,7 +8,7 @@ Facts
 - **Time zone:** America/Santo_Domingo (GMT-4)
 - **Continent:** North America
 
-Other places called Santo Domingo: Cuba.
+Other places called Santo Domingo: Cuba, Nicaragua, and Costa Rica.
 
 Questions this page answers
 

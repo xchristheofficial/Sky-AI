@@ -8,7 +8,7 @@ Facts
 - **Time zone:** Europe/Berlin (GMT+1)
 - **Continent:** Europe
 
-Other places called Hamburg: New York, United States.
+Other places called Hamburg: New York, United States, Pennsylvania, United States, and New Jersey, United States.
 
 Questions this page answers
 

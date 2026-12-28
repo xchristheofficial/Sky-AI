@@ -8,7 +8,7 @@ Facts
 - **Time zone:** America/Argentina/Cordoba (GMT-3)
 - **Continent:** South America
 
-Other places called Santa Fe: New Mexico, United States and Texas, United States.
+Other places called Santa Fe: New Mexico, United States, Texas, United States, and Philippines.
 
 Questions this page answers
 

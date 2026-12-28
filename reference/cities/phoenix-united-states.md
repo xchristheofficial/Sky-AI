@@ -9,6 +9,8 @@ Facts
 - **Time zone:** America/Phoenix (GMT-7)
 - **Continent:** North America
 
+Other places called Phoenix: Oregon, United States, New York, United States, and Illinois, United States.
+
 Questions this page answers
 
 - `Where is Phoenix?`

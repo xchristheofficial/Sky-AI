@@ -8,6 +8,8 @@ Facts
 - **Time zone:** Europe/Rome (GMT+1)
 - **Continent:** Europe
 
+Other places called Milan: Tennessee, United States, Michigan, United States, and Illinois, United States.
+
 Questions this page answers
 
 - `Where is Milan?`

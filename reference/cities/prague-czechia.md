@@ -8,6 +8,8 @@ Facts
 - **Time zone:** Europe/Prague (GMT+1)
 - **Continent:** Europe
 
+Other places called Prague: Oklahoma, United States.
+
 Questions this page answers
 
 - `Where is Prague?`

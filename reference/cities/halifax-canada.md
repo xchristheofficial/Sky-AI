@@ -8,7 +8,7 @@ Facts
 - **Time zone:** America/Halifax (GMT-4)
 - **Continent:** North America
 
-Other places called Halifax: United Kingdom.
+Other places called Halifax: United Kingdom, Massachusetts, United States, and Virginia, United States.
 
 Questions this page answers
 

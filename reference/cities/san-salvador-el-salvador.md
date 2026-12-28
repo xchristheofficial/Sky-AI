@@ -8,7 +8,7 @@ Facts
 - **Time zone:** America/El_Salvador (GMT-6)
 - **Continent:** North America
 
-Other places called San Salvador: Argentina.
+Other places called San Salvador: Argentina, Philippines, and Mexico.
 
 Questions this page answers
 

@@ -8,6 +8,8 @@ Facts
 - **Time zone:** America/Sao_Paulo (GMT-3)
 - **Continent:** South America
 
+Other places called Rio Verde: Arizona, United States and Mexico.
+
 Questions this page answers
 
 - `Where is Rio Verde?`

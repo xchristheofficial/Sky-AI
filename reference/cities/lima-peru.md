@@ -8,7 +8,7 @@ Facts
 - **Time zone:** America/Lima (GMT-5)
 - **Continent:** South America
 
-Other places called Lima: Ohio, United States and Paraguay.
+Other places called Lima: Ohio, United States, Paraguay, and Pennsylvania, United States.
 
 Questions this page answers
 

@@ -8,6 +8,8 @@ Facts
 - **Time zone:** Europe/Berlin (GMT+1)
 - **Continent:** Europe
 
+Other places called Harburg: Germany.
+
 Questions this page answers
 
 - `Where is Harburg?`

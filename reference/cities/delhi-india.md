@@ -8,7 +8,7 @@ Facts
 - **Time zone:** Asia/Kolkata (GMT+5:30)
 - **Continent:** Asia
 
-Other places called Delhi: California, United States.
+Other places called Delhi: California, United States, New York, United States, and Louisiana, United States.
 
 Questions this page answers
 

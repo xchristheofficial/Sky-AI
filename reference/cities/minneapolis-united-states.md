@@ -9,6 +9,8 @@ Facts
 - **Time zone:** America/Chicago (GMT-6)
 - **Continent:** North America
 
+Other places called Minneapolis: Kansas, United States.
+
 Questions this page answers
 
 - `Where is Minneapolis?`

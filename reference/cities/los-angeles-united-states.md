@@ -9,7 +9,7 @@ Facts
 - **Time zone:** America/Los_Angeles (GMT-8)
 - **Continent:** North America
 
-Other places called Los Angeles: Chile.
+Other places called Los Angeles: Chile, Mexico, and Philippines.
 
 Questions this page answers
 

@@ -8,6 +8,8 @@ Facts
 - **Time zone:** America/Nassau (GMT-5)
 - **Continent:** North America
 
+Other places called Nassau: Germany and New York, United States.
+
 Questions this page answers
 
 - `Where is Nassau?`

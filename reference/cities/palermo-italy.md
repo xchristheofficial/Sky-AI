@@ -8,7 +8,7 @@ Facts
 - **Time zone:** Europe/Rome (GMT+1)
 - **Continent:** Europe
 
-Other places called Palermo: Colombia.
+Other places called Palermo: Colombia, California, United States, and Maine, United States.
 
 Questions this page answers
 

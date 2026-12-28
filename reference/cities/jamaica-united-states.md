@@ -9,7 +9,7 @@ Facts
 - **Time zone:** America/New_York (GMT-5)
 - **Continent:** North America
 
-Other places called Jamaica: Cuba.
+Other places called Jamaica: Cuba, Mexico, and Mexico.
 
 Questions this page answers
 

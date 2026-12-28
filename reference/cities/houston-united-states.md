@@ -9,6 +9,8 @@ Facts
 - **Time zone:** America/Chicago (GMT-6)
 - **Continent:** North America
 
+Other places called Houston: United Kingdom, Mississippi, United States, and Canada.
+
 Questions this page answers
 
 - `Where is Houston?`

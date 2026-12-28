@@ -9,6 +9,8 @@ Facts
 - **Time zone:** America/Denver (GMT-7)
 - **Continent:** North America
 
+Other places called El Paso: Spain, Colombia, and Illinois, United States.
+
 Questions this page answers
 
 - `Where is El Paso?`

@@ -8,7 +8,7 @@ Facts
 - **Time zone:** America/Guatemala (GMT-6)
 - **Continent:** North America
 
-Other places called Villa Nueva: Argentina.
+Other places called Villa Nueva: Argentina and Honduras.
 
 Questions this page answers
 

@@ -8,7 +8,7 @@ Facts
 - **Time zone:** Africa/Lagos (GMT+1)
 - **Continent:** Africa
 
-Other places called Lagos: Portugal.
+Other places called Lagos: Portugal and Greece.
 
 Questions this page answers
 

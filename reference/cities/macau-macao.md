@@ -8,7 +8,7 @@ Facts
 - **Time zone:** Asia/Macau (GMT+8)
 - **Continent:** Asia
 
-Other places called Macau: Brazil.
+Other places called Macau: Brazil and France.
 
 Questions this page answers
 

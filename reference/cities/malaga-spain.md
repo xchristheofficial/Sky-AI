@@ -8,7 +8,7 @@ Facts
 - **Time zone:** Europe/Madrid (GMT+1)
 - **Continent:** Europe
 
-Other places called Málaga: Colombia.
+Other places called Málaga: Colombia and Philippines.
 
 Questions this page answers
 

@@ -8,6 +8,8 @@ Facts
 - **Time zone:** Australia/Brisbane (GMT+10)
 - **Continent:** Oceania
 
+Other places called Brisbane: California, United States.
+
 Questions this page answers
 
 - `Where is Brisbane?`

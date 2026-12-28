@@ -8,7 +8,7 @@ Facts
 - **Time zone:** Europe/Kirov (GMT+3)
 - **Continent:** Asia
 
-Other places called Kirov: Russia.
+Other places called Kirov: Russia and Tajikistan.
 
 Questions this page answers
 

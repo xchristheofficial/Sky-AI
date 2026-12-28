@@ -8,7 +8,7 @@ Facts
 - **Time zone:** Europe/London (GMT+0)
 - **Continent:** Europe
 
-Other places called Bradford: Pennsylvania, United States.
+Other places called Bradford: Pennsylvania, United States, Ohio, United States, and Rhode Island, United States.
 
 Questions this page answers
 

@@ -8,6 +8,8 @@ Facts
 - **Time zone:** Africa/Brazzaville (GMT+1)
 - **Continent:** Africa
 
+Other places called Pointe-Noire: Guadeloupe.
+
 Questions this page answers
 
 - `Where is Pointe-Noire?`

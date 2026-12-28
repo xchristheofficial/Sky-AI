@@ -8,7 +8,7 @@ Facts
 - **Time zone:** Europe/Madrid (GMT+1)
 - **Continent:** Europe
 
-Other places called Oviedo: Florida, United States.
+Other places called Oviedo: Florida, United States, Dominican Republic, and Mexico.
 
 Questions this page answers
 

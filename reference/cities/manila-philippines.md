@@ -8,6 +8,8 @@ Facts
 - **Time zone:** Asia/Manila (GMT+8)
 - **Continent:** Asia
 
+Other places called Manila: Arkansas, United States.
+
 Questions this page answers
 
 - `Where is Manila?`

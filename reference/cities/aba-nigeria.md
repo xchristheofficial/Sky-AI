@@ -8,6 +8,8 @@ Facts
 - **Time zone:** Africa/Lagos (GMT+1)
 - **Continent:** Africa
 
+Other places called Aba: Hungary.
+
 Questions this page answers
 
 - `Where is Aba?`

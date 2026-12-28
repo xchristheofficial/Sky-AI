@@ -9,7 +9,7 @@ Facts
 - **Time zone:** America/Los_Angeles (GMT-8)
 - **Continent:** North America
 
-Other places called Fontana: Argentina.
+Other places called Fontana: Argentina, Wisconsin, United States, and Malta.
 
 Questions this page answers
 

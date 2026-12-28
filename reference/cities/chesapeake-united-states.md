@@ -9,6 +9,8 @@ Facts
 - **Time zone:** America/New_York (GMT-5)
 - **Continent:** North America
 
+Other places called Chesapeake: West Virginia, United States.
+
 Questions this page answers
 
 - `Where is Chesapeake?`

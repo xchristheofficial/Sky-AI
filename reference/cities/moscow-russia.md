@@ -8,7 +8,7 @@ Facts
 - **Time zone:** Europe/Moscow (GMT+3)
 - **Continent:** Asia
 
-Other places called Moscow: Idaho, United States.
+Other places called Moscow: Idaho, United States and Pennsylvania, United States.
 
 Questions this page answers
 

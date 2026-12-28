@@ -8,7 +8,7 @@ Facts
 - **Time zone:** Europe/Madrid (GMT+1)
 - **Continent:** Europe
 
-Other places called Madrid: Colombia.
+Other places called Madrid: Colombia, Mexico, and Philippines.
 
 Questions this page answers
 
