@@ -18,6 +18,8 @@ src/
   components/         Presentational and feature components
     Brand.tsx  ChatTools.tsx  Composer.tsx  Conversations.tsx
     DesktopInstall.tsx  Dialogs.tsx  LiveVoice.tsx  Sidebar.tsx  SkyAct.tsx
+    AnswerBody.tsx    Markdown + code renderer, a lazy chunk warmed on reply
+    CopyButton.tsx    Shared clipboard button
     skyact.css        Styles for the SkyAct workspace
   lib/                Client-side logic, no JSX
     api.ts            Fetch wrapper + workspace bootstrap
