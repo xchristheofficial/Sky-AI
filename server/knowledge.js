@@ -17,6 +17,7 @@ import { glossaryNotes } from './answers/glossary.js';
 import { geography } from './answers/geography.js';
 import { membership } from './answers/membership.js';
 import { PROFILE_SHAPES, profileAnswer } from './answers/profile/index.js';
+import { RANKING_SHAPES, rankingAnswer } from './answers/ranking/index.js';
 import { definitionAnswer } from './answers/words.js';
 import { followQuestion } from './answers/follow.js';
 import { repairIntent } from './answers/repair.js';
@@ -33,8 +34,12 @@ const CHECKABLE = /^(?:(?:what|where|which)(?: city)? is )?(?:the )?(?:capital(?
 // Authorship is not in the pack. "Who wrote Hamlet?" must not be answered with a note
 // defining a hamlet.
 const AUTHORSHIP = /^who (?:wrote|painted|composed|invented|discovered|designed|founded|directed|authored|created)\b/;
-// Questions that need the open web or the user's own context, not a snapshot.
-const LIVE = /[\n`<>]|https?:|^\/|\b(?:today|current(?:ly)?|latest|recent|live|news|now|my|your|rewrite|translate|write|poem|story|roleplay)\b/i;
+// Questions that need the open web or the user's own context, not a snapshot. The wording
+// half is Unicode-aware: ASCII \b treats "é" as a boundary, so "Rémy" used to look like the
+// word "my" and a French commune went to the model instead of the gazetteer.
+const LIVE = /[\n`<>]|https?:|^\//;
+const LIVE_WORD = /(?<![\p{L}\p{N}])(?:today|current(?:ly)?|latest|recent|live|news|now|my|your|rewrite|translate|write|poem|story|roleplay)(?![\p{L}\p{N}])/iu;
+const live = text => LIVE.test(text) || LIVE_WORD.test(text);
 const QUESTION = /^(?:who|what|when|where|which|why|how|define|describe|compare|explain|tell me|meaning of|definition of|difference between|capital of|atomic number|chemical symbol|element|give me|is|does|can|are)\b/;
 
 const LONGEST_QUESTION = 420;
@@ -42,7 +47,7 @@ const LONGEST_CLOCK = 160;
 const LONGEST_PLACE = 200;
 
 /** The readers that answer a single fact from the pack, in the order they are tried. */
-const readers = (q, repair) => membership(q) ?? geography(q) ?? profileAnswer(q, lookup) ?? chemistry(q)
+const readers = (q, repair) => membership(q) ?? geography(q) ?? profileAnswer(q, lookup) ?? rankingAnswer(q, lookup) ?? chemistry(q)
   ?? countryFacts(q, lookup) ?? elementFacts(q, lookup) ?? relationFacts(q, lookup);
 
 // High-confidence facts can be read directly. For open-ended questions, give
@@ -109,7 +114,7 @@ export async function knowledgeFor(db, turns, now = new Date(), zone = '') {
     if (parseDistance(text) || parsePopulation(text)) return undefined;
   }
 
-  if (text.length > LONGEST_QUESTION || turns.some(t => t.context != null) || LIVE.test(text)) return undefined;
+  if (text.length > LONGEST_QUESTION || turns.some(t => t.context != null) || live(text)) return undefined;
   let q = cleanQuestion(text);
   const question = QUESTION.test(q) || text.endsWith('?');
   if (!question && q.split(' ').length > 4) return undefined;
@@ -134,6 +139,9 @@ export async function knowledgeFor(db, turns, now = new Date(), zone = '') {
   // And a country profile field the pack does not hold (an area for a country world-countries
   // does not list) is the same kind of question: one checkable fact, not a topic.
   if (PROFILE_SHAPES.some(pattern => pattern.test(q))) return undefined;
+  // A superlative or a count the pack cannot make ("the largest country in Narnia") is a
+  // question about a fact, not about the words in it.
+  if (RANKING_SHAPES.some(pattern => pattern.test(q))) return undefined;
 
   const topic = subject(q);
   const phrase = ` ${q} `;

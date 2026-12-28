@@ -24,7 +24,7 @@ the weights:
 ## The corpus
 
 ```bash
-npm run corpus        # corpus/sky-corpus.jsonl — 394,000 pairs, 82 MB, ~2 s
+npm run corpus        # corpus/sky-corpus.jsonl — 393,910 pairs, 82 MB, ~2 s
 ```
 
 Every row of the pack becomes the question it answers, in the shape a ChatML fine-tune
@@ -40,16 +40,18 @@ expects:
 | --- | --- |
 | word | 145,187 |
 | relation | 109,210 |
-| place | 102,597 |
+| place | 102,594 |
 | country | 34,323 |
 | element | 2,013 |
 | currency | 302 |
 | language | 40 |
+| ranking | 241 |
 
 The generator (`scripts/corpus/records.mjs`) is one function per kind, and it is *not*
-free-form: `tests/corpus.test.mjs` regenerates the questions for Kenya, Japan and Iceland from
-the real pack and asserts the app answers each one with exactly the string in the corpus. A
-pair that disagreed with the app would teach the model to contradict it.
+free-form: `tests/corpus.test.mjs` regenerates the questions for Kenya, Japan and Iceland,
+and for eight ranking rows, from the real pack and asserts the app answers each one with
+exactly the string in the corpus. A pair that disagreed with the app would teach the model to
+contradict it.
 
 The output is gitignored. It is derived data, it is 82 MB, and it takes two seconds.
 

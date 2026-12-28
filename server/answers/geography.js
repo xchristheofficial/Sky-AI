@@ -34,7 +34,9 @@ export function geography(q, lookup = packLookup) {
   const [place, next] = places;
   // A town named Earth or Mars is not usually the subject of "Where is Earth?". A city of
   // millions that shares its name with a state is: "Where is New York?" means the city.
-  const meanings = lookup('word', name);
+  // Exact only: a fuzzy match used to let a typo of "Alger" veto the town of Algés, so a
+  // real city went unanswered because it looked like a misspelled word.
+  const meanings = lookup('word', name, true);
   const famous = (place.population ?? 0) >= 1000000;
   if (!famous && meanings && !q.includes('city of ') && !meanings.some(s => /\b(?:city|capital|town|village|port|municipality|seaport|resort|metropolis|borough|suburb)\b/i.test(s.definition))) return undefined;
   // Only ask which one was meant when the biggest match is not clearly the one people

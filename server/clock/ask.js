@@ -1,5 +1,7 @@
 // What a clock question is asking for, and about which place. These are the shapes
 // people actually type; nothing here reads the pack.
+import { normalize } from '../text/normalize.js';
+
 // "what time is it in Tokyo", "what's the local date in Osaka?",
 // "current time in Lima", "what day is it in Cairo", "time in Berlin".
 const WITH_PLACE = /^(?:what(?: s| is)? )?(?:(?:the|today s|today|current|local|exact|now) )*(time|date|day)(?: is it| is it now| is)?(?: now| right now| today)? (?:in|at|for) (?:the )?(?:city of )?(.+)$/;
@@ -11,10 +13,8 @@ const WITH_PLACE = /^(?:what(?: s| is)? )?(?:(?:the|today s|today|current|local|
 const WITHOUT_PLACE = /^(?:what(?: s| is)? )?(?:(?:the|today s|today|current|local|exact) )*(time|date|day)(?: is it now| is it| is now| right now| now| today)$/;
 
 export function parseClock(text) {
-  const clean = String(text ?? '').trim().toLowerCase()
-    .replace(/[?!.;,]+$/, '')
-    .replace(/\s+/g, ' ')
-    .replace(/[’']s\b/g, ' s');
+  // The pack's folding, so a place with a letter NFKD leaves alone (Ðà Lạt, Łódź) resolves.
+  const clean = normalize(String(text ?? ''));
   const withPlace = clean.match(WITH_PLACE);
   if (withPlace) {
     const place = withPlace[2].trim();
@@ -32,8 +32,7 @@ const ZONE = [
 ];
 
 export function parseZone(text) {
-  const clean = String(text ?? '').trim().toLowerCase().replace(/[?!.;]+$/, '').replace(/\s+/g, ' ')
-    .replace(/[’']s\b/g, ' s');
+  const clean = normalize(String(text ?? ''));
   for (const pattern of ZONE) {
     const match = clean.match(pattern);
     const place = match?.[1].trim();

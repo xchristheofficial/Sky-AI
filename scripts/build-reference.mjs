@@ -191,11 +191,41 @@ for (const { place, others } of cities) {
 }
 counts.cities = cityFiles;
 
+// A single page for the rankings: the tables no entity page can hold, because they are
+// about the whole set rather than about one name.
+const rankingRows = rows('rankings.gz');
+const pick = key => rankingRows.find(([term]) => term === key)?.[1];
+const area = pick('country area');
+const smallest = pick('country area smallest');
+const populous = pick('city population');
+const totals = pick('country count');
+const landlocked = pick('country landlocked');
+const table = (title, list, field, unit) => list?.length
+  ? `### ${title}\n\n| # | name | ${unit} |\n| --- | --- | --- |\n${list.map((entry, at) => `| ${at + 1} | ${entry.name.replace(/^the /, '')} | ${commas(entry[field])} |`).join('\n')}\n`
+  : '';
+
+if (totals) {
+  writeFileSync(join(out, 'rankings.md'), `# Rankings and counts
+
+The questions that have no name to look up: the pack carries the answers precomputed, so they
+are answered by the same binary search as a capital.
+
+${totals ? `- **Countries:** ${commas(totals.count)} across ${totals.continents} continents\n` : ''}${landlocked ? `- **Landlocked:** ${landlocked.count}\n` : ''}
+${table('Largest by area', area?.list, 'area', 'km²')}
+${table('Smallest by area', smallest?.list, 'area', 'km²')}
+${table('Most populous cities', populous?.list, 'population', 'people')}
+_Generated from the pack. Rebuild with \`npm run build:reference\`._
+`);
+}
+
 const index = `# Reference
 
 Every page here is generated from the same packed snapshot the app answers from, by
 \`npm run build:reference\` — never edited by hand. If a field is missing from a page, the
 app does not know it either, and the question goes to the language model instead.
+
+[rankings.md](rankings.md) holds the tables that belong to no single entity: largest and
+smallest countries by area, the most populous cities, and the counts.
 
 | group | pages |
 | --- | --- |

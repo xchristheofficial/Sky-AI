@@ -19,10 +19,16 @@ tries, in this order:
    treated as a misspelled city. See `server/geo/`.
 5. **The reference readers**: membership (is X in Y), geography (capital, currency,
    continent, where is), country profiles (area, neighbours, official name, demonym, the name
-   in another language, landlocked, domain, coordinates), chemistry (symbol, number,
-   configuration), then the fact readers (country details, element properties, word
-   relations). Each is offered the cleaned question, then — only if nothing answered — the
-   intent-repaired reading of it.
+   in another language, landlocked, domain, coordinates), rankings (largest, smallest, most
+   populous, counts and comparisons), chemistry (symbol, number, configuration), then the
+   fact readers (country details, element properties, word relations). Each is offered the
+   cleaned question, then — only if nothing answered — the intent-repaired reading of it.
+
+   Rankings are the one family that is not a name lookup: "the largest country" has no term
+   to search for, so the pack carries the precomputed answer instead — ten rows of ranked
+   countries by area, per-continent rankings, the top cities of every country, and the counts
+   (247 countries, 45 landlocked, 118 elements). It costs 240 rows and answers in the same
+   microsecond as a lookup.
 6. **Stand-aside rules.** A question with a checkable single answer that the pack does not
    hold (authorship, an element it does not have, a capital it cannot find) returns
    `undefined` rather than glossary notes about the words in it. `FACT_SHAPES` covers the

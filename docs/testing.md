@@ -21,6 +21,8 @@ npm run check         # lint, build, both suites, and the scoreboard
 | `text/` | the two folds every lookup depends on |
 | `answers/` | membership, chemistry, compound questions, follow-ups |
 | `answers/profile/` | area, borders, names, landlocked/domain/coordinates — one file per reader |
+| `answers/ranking/` | superlatives, comparisons, counts — the questions with no name to look up |
+| `pack-properties.test.mjs` | every packed fact still answers, in one sentence, reachable by typing |
 | `swarm/` | the fan-out, the vote, the arbitration, the trace, the place candidates |
 | `corpus.test.mjs` | every generated pair is answered by the app with the same words |
 | `facts.test.mjs`, `facts/` | country details, element properties, relations |

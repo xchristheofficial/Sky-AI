@@ -69,7 +69,9 @@ test('stays silent rather than guessing', () => {
   assert.equal(geoFor('How far is the Moon from the Earth?', find), undefined, 'unknown places');
   assert.equal(geoFor('How far is Nairobi from Nairobi?', find), undefined, 'same place twice');
   assert.equal(geoFor('How far is Springfield from Tokyo?', find), undefined, 'comparable names');
-  assert.equal(geoFor('What is the population of Springfield?', find), undefined, 'comparable names');
+  // Comparable names are not a guess and not silence: the count is only knowable once the
+  // place is chosen, so the answer is the choice, with the populations to choose with.
+  assert.match(geoFor('What is the population of Springfield?', find).answer, /^Several places are called Springfield\. Do you mean .*people/);
   assert.equal(geoFor('How far is it?', find), undefined, 'no places named');
   assert.equal(geoFor('What is the capital of Kenya?', find), undefined, 'not a distance question');
 });

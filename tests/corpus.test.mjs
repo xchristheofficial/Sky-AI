@@ -45,6 +45,19 @@ test('every kind reads a shard that exists', () => {
   for (const name of Object.keys(GENERATORS)) assert.ok(SHARD[name], `${name} has a shard`);
 });
 
+test('a ranking pair is answered by the ranking readers', { skip: !pack && 'no pack built' }, async () => {
+  const { knowledgeFor } = await import('../server/knowledge.js');
+  const { lookup } = await import('../server/pack/index.js');
+  for (const term of ['country count', 'country landlocked', 'country un member', 'country area', 'country area africa', 'city population', 'city kenya', 'country count africa']) {
+    const record = lookup('ranking', term);
+    if (!record) continue;
+    for (const { messages } of GENERATORS.ranking([term, record])) {
+      const answer = await knowledgeFor(null, [{ role: 'user', text: messages[0].content }], new Date('2026-01-01T00:00:00Z'), 'UTC');
+      assert.equal(answer?.answer, messages[1].content, messages[0].content);
+    }
+  }
+});
+
 test('the generators are deterministic', () => {
   assert.deepEqual([...GENERATORS.country(['kenya', kenya])], [...GENERATORS.country(['kenya', kenya])]);
 });
