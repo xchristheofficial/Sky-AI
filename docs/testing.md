@@ -4,7 +4,7 @@ Three suites, each for a different kind of failure.
 
 ```bash
 npm test              # both suites
-npm run test:server   # node --test, no network, no pack required
+npm run test:server   # node --test "tests/**/*.test.mjs", no network, no pack required
 npm run test:client   # vitest + jsdom
 npm run check         # lint, build, both suites, and the scoreboard
 ```
@@ -38,6 +38,11 @@ npm run check         # lint, build, both suites, and the scoreboard
 | `prompt.test.mjs`, `prompt/` | the ChatML skeleton, the budget, the recap |
 | `eval.test.mjs` | the scoreboard, case by case |
 | `desktop-request.test.mjs` | what a desktop action may not ask for |
+
+The glob is recursive on purpose: `tests/*/*.test.mjs` silently skipped every reader test
+one directory deeper (`tests/answers/profile/`, `tests/answers/ranking/`), which is 40 tests
+that existed and never ran. `npm test` runs 270 of them now, and a suite that does not run is
+worth less than no suite at all.
 
 Most readers accept an optional `lookup`, so they are tested against a handful of rows
 instead of the 7 MB pack. `tests/fixture-pack.mjs` writes a real sharded pack when a test
