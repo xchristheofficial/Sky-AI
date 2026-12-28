@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { cases } from '../scripts/eval-cases.mjs';
+import { cases, families } from '../scripts/eval-cases.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const hasPack = existsSync(join(here, '..', 'server', 'knowledge', 'countries.gz'));
@@ -35,4 +35,20 @@ test('every scoreboard case still behaves', { skip: !hasPack && 'run npm run bui
     }
   }
   assert.deepEqual(failures, [], `${failures.length} of ${cases.length} scoreboard cases regressed`);
+});
+
+test('every case file is indexed by one family, and no family lists a case twice', () => {
+  const files = cases.map(testCase => testCase.file);
+  const listed = Object.values(families).flat();
+  assert.deepEqual([...listed].sort(), [...files].sort(), 'families.json lists exactly the cases that exist');
+  assert.equal(new Set(listed).size, listed.length, 'a case belongs to one family');
+  for (const [name, group] of Object.entries(families)) assert.ok(group.length, `${name} has cases`);
+});
+
+test('a case is data: every file parses to a question and an expectation', () => {
+  for (const testCase of cases) {
+    assert.ok(testCase.q && typeof testCase.q === 'string', `${testCase.file} has a question`);
+    const expectations = [testCase.answer !== undefined, testCase.matches, testCase.context, testCase.silent].filter(Boolean);
+    assert.ok(expectations.length >= 1, `${testCase.file} expects something`);
+  }
 });

@@ -11,7 +11,7 @@
 import { dirname, join } from 'node:path';
 import { existsSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { cases } from './eval-cases.mjs';
+import { cases, families } from './eval-cases.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 if (!existsSync(join(root, 'server', 'knowledge'))) {
@@ -45,12 +45,21 @@ for (const testCase of cases) {
 }
 const duration = Math.round(performance.now() - started);
 
+// The cases are stored one per file, so the section each belongs to comes from
+// families.json — the report still reads as the list it used to be.
+const familyOf = new Map(Object.entries(families).flatMap(([name, files]) => files.map(file => [file, name])));
 const width = Math.max(...cases.map(testCase => testCase.q.length));
+let section = '';
 for (const testCase of cases) {
+  const family = familyOf.get(testCase.file);
+  if (family && family !== section) {
+    section = family;
+    console.log(`\n${section}`);
+  }
   const failure = failures.find(item => item.q === testCase.q);
   const mark = failure ? '✗' : '✓';
   const detail = failure ? `  ${failure.problem}` : '';
-  console.log(`${mark} ${testCase.q.padEnd(width)}${detail}`);
+  console.log(`  ${mark} ${testCase.q.padEnd(width)}${detail}`);
 }
 console.log(`\n${passed}/${cases.length} cases answered from the pack in ${duration} ms (${(duration / cases.length).toFixed(1)} ms each)`);
 if (failures.length) {
