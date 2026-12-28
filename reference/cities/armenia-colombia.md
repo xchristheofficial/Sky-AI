@@ -8,6 +8,8 @@ Facts
 - **Time zone:** America/Bogota (GMT-5)
 - **Continent:** South America
 
+Other places called Armenia: El Salvador.
+
 Questions this page answers
 
 - `Where is Armenia?`

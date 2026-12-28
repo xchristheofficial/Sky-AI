@@ -8,7 +8,7 @@ Facts
 - **Time zone:** America/Argentina/Buenos_Aires (GMT-3)
 - **Continent:** South America
 
-Other places called La Plata: Colombia.
+Other places called La Plata: Colombia and Maryland, United States.
 
 Questions this page answers
 

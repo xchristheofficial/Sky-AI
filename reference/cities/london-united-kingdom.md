@@ -8,7 +8,7 @@ Facts
 - **Time zone:** Europe/London (GMT+0)
 - **Continent:** Europe
 
-Other places called London: Canada.
+Other places called London: Canada, Ohio, United States, and Kentucky, United States.
 
 Questions this page answers
 

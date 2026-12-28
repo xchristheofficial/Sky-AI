@@ -8,6 +8,8 @@ Facts
 - **Time zone:** Asia/Makassar (GMT+8)
 - **Continent:** Asia
 
+Other places called Palu: Türkiye.
+
 Questions this page answers
 
 - `Where is Palu?`

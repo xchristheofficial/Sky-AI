@@ -8,6 +8,8 @@ Facts
 - **Time zone:** America/Argentina/Buenos_Aires (GMT-3)
 - **Continent:** South America
 
+Other places called Merlo: Argentina.
+
 Questions this page answers
 
 - `Where is Merlo?`

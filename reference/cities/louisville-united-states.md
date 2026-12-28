@@ -9,7 +9,7 @@ Facts
 - **Time zone:** America/Kentucky/Louisville (GMT-5)
 - **Continent:** North America
 
-Other places called Louisville: Colorado, United States.
+Other places called Louisville: Colorado, United States and Ohio, United States.
 
 Questions this page answers
 

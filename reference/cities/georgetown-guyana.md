@@ -8,7 +8,7 @@ Facts
 - **Time zone:** America/Guyana (GMT-4)
 - **Continent:** South America
 
-Other places called Georgetown: Texas, United States and Kentucky, United States.
+Other places called Georgetown: Texas, United States, Kentucky, United States, and Georgia, United States.
 
 Questions this page answers
 

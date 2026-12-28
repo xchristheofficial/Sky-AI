@@ -8,10 +8,20 @@ Facts
 - **Calling code:** +57
 - **Official languages:** Spanish
 - **ISO country code:** CO
+- **Official name:** Republic of Colombia
+- **Area:** 1,141,748 km²
+- **Land borders:** Brazil, Ecuador, Panama, Peru, and Venezuela
+- **Demonym:** Colombian
+- **Subregion:** South America
+- **Landlocked:** no
+- **Internet domain:** .co
 
 Questions this page answers
 
 - `What is the capital of Colombia?`
+- `What is the area of Colombia?`
+- `What countries border Colombia?`
+- `What is a person from Colombia called?`
 - `What is the currency of Colombia?`
 - `What is the calling code for Colombia?`
 - `What languages are spoken in Colombia?`

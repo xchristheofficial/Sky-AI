@@ -8,6 +8,8 @@ Facts
 - **Time zone:** Europe/Belgrade (GMT+1)
 - **Continent:** Europe
 
+Other places called Belgrade: Montana, United States.
+
 Questions this page answers
 
 - `Where is Belgrade?`

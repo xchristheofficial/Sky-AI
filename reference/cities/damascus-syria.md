@@ -8,7 +8,7 @@ Facts
 - **Time zone:** Asia/Damascus (GMT+3)
 - **Continent:** Asia
 
-Other places called Damascus: Maryland, United States.
+Other places called Damascus: Maryland, United States and Oregon, United States.
 
 Questions this page answers
 

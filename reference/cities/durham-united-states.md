@@ -9,7 +9,7 @@ Facts
 - **Time zone:** America/New_York (GMT-5)
 - **Continent:** North America
 
-Other places called Durham: United Kingdom.
+Other places called Durham: United Kingdom and New Hampshire, United States.
 
 Questions this page answers
 

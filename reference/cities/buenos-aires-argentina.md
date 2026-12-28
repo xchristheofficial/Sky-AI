@@ -8,6 +8,8 @@ Facts
 - **Time zone:** America/Argentina/Buenos_Aires (GMT-3)
 - **Continent:** South America
 
+Other places called Buenos Aires: Costa Rica and Mexico.
+
 Questions this page answers
 
 - `Where is Buenos Aires?`

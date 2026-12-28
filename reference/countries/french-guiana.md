@@ -8,10 +8,20 @@ Facts
 - **Calling code:** +594
 - **Official languages:** French
 - **ISO country code:** GF
+- **Official name:** Guiana
+- **Area:** 83,534 km²
+- **Land borders:** Brazil and Suriname
+- **Demonym:** Guianan
+- **Subregion:** South America
+- **Landlocked:** no
+- **Internet domain:** .gf
 
 Questions this page answers
 
 - `What is the capital of French Guiana?`
+- `What is the area of French Guiana?`
+- `What countries border French Guiana?`
+- `What is a person from French Guiana called?`
 - `What is the currency of French Guiana?`
 - `What is the calling code for French Guiana?`
 - `What languages are spoken in French Guiana?`

@@ -8,6 +8,8 @@ Facts
 - **Time zone:** America/Rio_Branco (GMT-5)
 - **Continent:** South America
 
+Other places called Rio Branco: Uruguay.
+
 Questions this page answers
 
 - `Where is Rio Branco?`

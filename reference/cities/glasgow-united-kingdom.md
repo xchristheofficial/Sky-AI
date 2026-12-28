@@ -8,6 +8,8 @@ Facts
 - **Time zone:** Europe/London (GMT+0)
 - **Continent:** Europe
 
+Other places called Glasgow: Kentucky, United States and Delaware, United States.
+
 Questions this page answers
 
 - `Where is Glasgow?`

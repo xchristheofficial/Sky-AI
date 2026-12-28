@@ -8,6 +8,8 @@ Facts
 - **Time zone:** Europe/Berlin (GMT+1)
 - **Continent:** Europe
 
+Other places called Berlin: El Salvador and New Hampshire, United States.
+
 Questions this page answers
 
 - `Where is Berlin?`

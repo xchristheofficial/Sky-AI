@@ -8,7 +8,7 @@ Facts
 - **Time zone:** Europe/Vienna (GMT+1)
 - **Continent:** Europe
 
-Other places called Vienna: Virginia, United States.
+Other places called Vienna: Virginia, United States and West Virginia, United States.
 
 Questions this page answers
 

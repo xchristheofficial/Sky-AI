@@ -8,6 +8,8 @@ Facts
 - **Time zone:** America/Edmonton (GMT-7)
 - **Continent:** North America
 
+Other places called Edmonton: Australia.
+
 Questions this page answers
 
 - `Where is Edmonton?`

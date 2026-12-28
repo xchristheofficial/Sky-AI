@@ -16,10 +16,11 @@ import { chemistry } from './answers/chemistry.js';
 import { glossaryNotes } from './answers/glossary.js';
 import { geography } from './answers/geography.js';
 import { membership } from './answers/membership.js';
+import { PROFILE_SHAPES, profileAnswer } from './answers/profile/index.js';
 import { definitionAnswer } from './answers/words.js';
 import { followQuestion } from './answers/follow.js';
 import { repairIntent } from './answers/repair.js';
-import { splitCompound } from './answers/compound.js';
+import { explode } from './swarm/parts.js';
 import { subjectNotes } from './topics.js';
 import { cleanQuestion, subject } from './text/question.js';
 
@@ -41,7 +42,7 @@ const LONGEST_CLOCK = 160;
 const LONGEST_PLACE = 200;
 
 /** The readers that answer a single fact from the pack, in the order they are tried. */
-const readers = (q, repair) => membership(q) ?? geography(q) ?? chemistry(q)
+const readers = (q, repair) => membership(q) ?? geography(q) ?? profileAnswer(q, lookup) ?? chemistry(q)
   ?? countryFacts(q, lookup) ?? elementFacts(q, lookup) ?? relationFacts(q, lookup);
 
 // High-confidence facts can be read directly. For open-ended questions, give
@@ -72,18 +73,15 @@ export async function knowledgeFor(db, turns, now = new Date(), zone = '') {
     if (parseClock(text) || parseZone(text)) return undefined;
   }
 
-  // Two facts about one subject are answered together, before the single-fact readers get
-  // a chance to answer only the second half.
+  // Facts about one subject are answered together, before the single-fact readers get a
+  // chance to answer only the last of them. Two parts is the common shape; the swarm's
+  // explosion handles three and four, and the parts are answered in parallel.
   if (text.length <= LONGEST_CLOCK) {
-    const compound = splitCompound(cleanQuestion(text));
+    const compound = explode(cleanQuestion(text));
     if (compound) {
-      const parts = [];
-      for (const part of compound) {
-        const answer = await knowledgeFor(db, [{ role: 'user', text: part }], now, zone);
-        if (!answer?.answer) break;
-        parts.push(answer);
-      }
-      if (parts.length === 2) {
+      const answers = await Promise.all(compound.map(part => knowledgeFor(db, [{ role: 'user', text: part }], now, zone)));
+      const parts = answers.every(answer => answer?.answer) ? answers : [];
+      if (parts.length === compound.length) {
         return {
           answer: parts.map(part => part.answer).join('\n\n'),
           context: parts.map(part => part.context).filter(Boolean).join('\n') || undefined,
@@ -101,6 +99,11 @@ export async function knowledgeFor(db, turns, now = new Date(), zone = '') {
     const find = name => lookup('place', name, !!lookup('country', name, true));
     const geo = geoFor(text, find) ?? (repair() ? geoFor(repair(), find) : undefined);
     if (geo) return geo;
+    // "How big is Kenya" reads as a population question and as an area question. The pack
+    // holds areas for countries and populations for cities, but never a country's
+    // population, so the area is the answer that exists.
+    const profile = profileAnswer(cleanQuestion(text), lookup);
+    if (profile) return { ...profile, context: profile.answer.replaceAll('**', '') };
     // Same reasoning as the clock: an unanswerable "how far" is not a question about the
     // words "far" or "population".
     if (parseDistance(text) || parsePopulation(text)) return undefined;
@@ -128,6 +131,9 @@ export async function knowledgeFor(db, turns, now = new Date(), zone = '') {
   // A country or element field the pack does not hold is not a question about the words in
   // it, for the same reason a missing capital is not.
   if (FACT_SHAPES.some(pattern => pattern.test(q))) return undefined;
+  // And a country profile field the pack does not hold (an area for a country world-countries
+  // does not list) is the same kind of question: one checkable fact, not a topic.
+  if (PROFILE_SHAPES.some(pattern => pattern.test(q))) return undefined;
 
   const topic = subject(q);
   const phrase = ` ${q} `;

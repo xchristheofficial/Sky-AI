@@ -9,7 +9,7 @@ Facts
 - **Time zone:** America/Los_Angeles (GMT-8)
 - **Continent:** North America
 
-Other places called Portland: Maine, United States and Texas, United States.
+Other places called Portland: Maine, United States, Texas, United States, and United Kingdom.
 
 Questions this page answers
 

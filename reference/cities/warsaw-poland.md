@@ -8,6 +8,8 @@ Facts
 - **Time zone:** Europe/Warsaw (GMT+1)
 - **Continent:** Europe
 
+Other places called Warsaw: Indiana, United States.
+
 Questions this page answers
 
 - `Where is Warsaw?`

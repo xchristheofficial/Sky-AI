@@ -8,7 +8,7 @@ Facts
 - **Time zone:** Europe/London (GMT+0)
 - **Continent:** Europe
 
-Other places called Swansea: Massachusetts, United States.
+Other places called Swansea: Massachusetts, United States and Illinois, United States.
 
 Questions this page answers
 

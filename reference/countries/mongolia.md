@@ -8,10 +8,19 @@ Facts
 - **Calling code:** +976
 - **Official languages:** Mongolian
 - **ISO country code:** MN
+- **Area:** 1,564,110 km²
+- **Land borders:** China and Russia
+- **Demonym:** Mongolian
+- **Subregion:** Eastern Asia
+- **Landlocked:** yes
+- **Internet domain:** .mn
 
 Questions this page answers
 
 - `What is the capital of Mongolia?`
+- `What is the area of Mongolia?`
+- `What countries border Mongolia?`
+- `What is a person from Mongolia called?`
 - `What is the currency of Mongolia?`
 - `What is the calling code for Mongolia?`
 - `What languages are spoken in Mongolia?`

@@ -8,6 +8,8 @@ Facts
 - **Time zone:** Africa/Dar_es_Salaam (GMT+3)
 - **Continent:** Africa
 
+Other places called Mwanza: Malawi.
+
 Questions this page answers
 
 - `Where is Mwanza?`

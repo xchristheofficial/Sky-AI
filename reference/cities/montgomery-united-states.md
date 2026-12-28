@@ -9,7 +9,7 @@ Facts
 - **Time zone:** America/Chicago (GMT-6)
 - **Continent:** North America
 
-Other places called Montgomery: Illinois, United States.
+Other places called Montgomery: Illinois, United States and Ohio, United States.
 
 Questions this page answers
 

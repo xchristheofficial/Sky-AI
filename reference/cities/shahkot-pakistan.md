@@ -8,6 +8,8 @@ Facts
 - **Time zone:** Asia/Karachi (GMT+5)
 - **Continent:** Asia
 
+Other places called Shahkot: India.
+
 Questions this page answers
 
 - `Where is Shahkot?`

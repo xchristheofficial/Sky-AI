@@ -8,7 +8,7 @@ Facts
 - **Time zone:** America/Caracas (GMT-4)
 - **Continent:** South America
 
-Other places called Valencia: Spain and California, United States.
+Other places called Valencia: Spain, California, United States, and Colombia.
 
 Questions this page answers
 

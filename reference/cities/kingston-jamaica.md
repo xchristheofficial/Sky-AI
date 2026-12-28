@@ -8,7 +8,7 @@ Facts
 - **Time zone:** America/Jamaica (GMT-5)
 - **Continent:** North America
 
-Other places called Kingston: Canada and New York, United States.
+Other places called Kingston: Canada, New York, United States, and Pennsylvania, United States.
 
 Questions this page answers
 

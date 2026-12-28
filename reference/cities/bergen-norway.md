@@ -8,6 +8,8 @@ Facts
 - **Time zone:** Europe/Oslo (GMT+1)
 - **Continent:** Europe
 
+Other places called Bergen: Germany.
+
 Questions this page answers
 
 - `Where is Bergen?`

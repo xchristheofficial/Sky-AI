@@ -46,7 +46,10 @@ test('a city page carries the coordinates and the clock', { skip: !hasPages && '
 
 test('a city page names the other places of the same name', { skip: !hasPages && 'run npm run build:reference first' }, () => {
   // The same 8x rule the answerer uses is visible on the page: who else is called Paris.
-  assert.match(read('cities/paris-france.md'), /Other places called Paris: Texas, United States\./);
+  // The list is every namesake in the pack, so the assertion is on the line and one member.
+  const paris = read('cities/paris-france.md');
+  assert.match(paris, /^Other places called Paris: .+/m);
+  assert.match(paris, /Texas, United States/);
 });
 
 test('a missing field is stated, not invented', () => {

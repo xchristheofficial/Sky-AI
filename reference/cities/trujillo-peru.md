@@ -8,7 +8,7 @@ Facts
 - **Time zone:** America/Lima (GMT-5)
 - **Continent:** South America
 
-Other places called Trujillo: Venezuela.
+Other places called Trujillo: Venezuela, Honduras, and Spain.
 
 Questions this page answers
 

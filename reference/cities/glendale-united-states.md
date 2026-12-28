@@ -9,7 +9,7 @@ Facts
 - **Time zone:** America/Phoenix (GMT-7)
 - **Continent:** North America
 
-Other places called Glendale: California, United States and New York, United States.
+Other places called Glendale: California, United States, New York, United States, and Wisconsin, United States.
 
 Questions this page answers
 

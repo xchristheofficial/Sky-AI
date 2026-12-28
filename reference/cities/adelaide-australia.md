@@ -8,6 +8,8 @@ Facts
 - **Time zone:** Australia/Adelaide (GMT+10:30)
 - **Continent:** Oceania
 
+Other places called Adelaide: South Africa.
+
 Questions this page answers
 
 - `Where is Adelaide?`

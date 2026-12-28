@@ -177,6 +177,17 @@ for (const [term, unsorted] of words) {
 
 const { countries, continents, languages } = await import('countries-list');
 const currency = require('currency-codes');
+// Cross-checks and the fields countries-list does not carry: area, borders, region and
+// subregion, demonyms, the official name, and the country's name in other languages.
+const world = require('world-countries');
+const codes = require('iso-639-3');
+// ISO 639-3 names carry a qualifier — "Swahili (macrolanguage)" — which is not what a
+// person types, so the map is keyed by the name without it.
+const plain = entry => (entry.name ?? '').replace(/\s*\([^)]*\)\s*$/, '').trim();
+const LANGUAGE_NAME = new Map(codes.iso6393.map(entry => [entry.iso6393, plain(entry)]));
+const WORLD = new Map(world.map(entry => [entry.cca2, entry]));
+// Borders are ISO 3166-1 alpha-3; the country records are alpha-2.
+const WORLD3 = new Map(world.map(entry => [entry.cca3, entry]));
 const TAKES_THE = new Set(['United States', 'United Kingdom', 'Netherlands', 'Philippines', 'United Arab Emirates', 'Bahamas', 'Gambia', 'Democratic Republic of the Congo', 'Republic of the Congo', 'Dominican Republic', 'Maldives', 'Seychelles', 'Central African Republic', 'Vatican City']);
 
 // Countries list their official currency first. The codes after it are fund and
@@ -190,12 +201,41 @@ function money(codes) {
   }
 }
 
+// What world-countries adds: the physical and political facts countries-list leaves out.
+// Population is deliberately absent — the source does not carry it and a guess would be
+// worse than silence, which is the rule the answerers follow too.
+function profile(entry) {
+  const out = {};
+  if (entry.name?.official && entry.name.official !== entry.name.common) out.official = entry.name.official;
+  if (entry.cca3) out.iso3 = entry.cca3;
+  if (entry.area) out.area = Math.round(entry.area * 10) / 10;
+  if (entry.subregion) out.subregion = entry.subregion;
+  // An empty list is a fact (an island), not a missing field, so it is kept.
+  if (Array.isArray(entry.borders)) out.borders = entry.borders.map(code => WORLD3.get(code)?.name?.common ?? code).sort();
+  if (typeof entry.landlocked === 'boolean') out.landlocked = entry.landlocked;
+  if (entry.demonyms?.eng?.m) out.demonym = entry.demonyms.eng.m;
+  if (entry.tld?.length) out.tld = entry.tld[0];
+  if (typeof entry.independent === 'boolean') out.independent = entry.independent;
+  if (typeof entry.unMember === 'boolean') out.unMember = entry.unMember;
+  if (entry.latlng?.length === 2) out.at = [Math.round(entry.latlng[0] * 100) / 100, Math.round(entry.latlng[1] * 100) / 100];
+  // The country's name in other languages, keyed by the language's English name so the
+  // question "what is Kenya called in French" can be answered without a second lookup.
+  const names = {};
+  for (const [tag, translation] of Object.entries(entry.translations ?? {})) {
+    const spoken = LANGUAGE_NAME.get(tag);
+    if (spoken && translation.common) names[spoken] = translation.common;
+  }
+  if (Object.keys(names).length) out.names = names;
+  return out;
+}
+
 const byCurrency = new Map();
 const byLanguage = new Map();
 for (const [code, country] of Object.entries(countries)) {
   if (!country.name || !country.capital) continue;
   const name = TAKES_THE.has(country.name) ? `the ${country.name}` : country.name;
   const spoken = (country.languages ?? []).map(tag => languages[tag]?.name ?? tag).filter(Boolean);
+  const extra = WORLD.get(code) ?? {};
   const value = {
     name,
     code,
@@ -206,8 +246,9 @@ for (const [code, country] of Object.entries(countries)) {
     native: country.native && country.native !== country.name ? country.native : '',
     phone: (country.phone ?? [])[0] ? String(country.phone[0]) : '',
     languages: spoken,
+    ...profile(extra),
   };
-  for (const term of [country.name, ...(country.alias ?? [])]) put('country', term, value);
+  for (const term of [country.name, ...(country.alias ?? []), ...(extra.altSpellings ?? [])]) put('country', term, value);
 
   // Reverse indexes: "which countries use the euro", "which countries speak French".
   if (value.currencyCode) {
@@ -227,9 +268,17 @@ for (const [code, entry] of byCurrency) {
   // People name a currency far more often than they quote its code.
   if (entry.currency) rows.set(`currency:${normalize(entry.currency)}`, record);
 }
+const LANGUAGE_CODE = new Map(codes.iso6393.map(entry => [normalize(plain(entry)), entry]));
 for (const [term, entry] of byLanguage) {
   if (entry.countries.length < 2) continue;
-  rows.set(`language:${term}`, { language: entry.language, countries: entry.countries.sort() });
+  const code = LANGUAGE_CODE.get(term);
+  rows.set(`language:${term}`, {
+    language: entry.language,
+    countries: entry.countries.sort(),
+    ...(code?.iso6393 ? { code: code.iso6393 } : {}),
+    ...(code?.iso6391 ? { iso1: code.iso6391 } : {}),
+    ...(code?.type ? { type: code.type } : {}),
+  });
 }
 
 /* ----------------------------------------------------------------- Places -- */
@@ -257,7 +306,7 @@ const REGIONS = {
 
 const places = new Map();
 for (const city of cities) {
-  if (!(city.population >= 15000) || !Array.isArray(city.loc?.coordinates)) continue;
+  if (!(city.population >= 8000) || !Array.isArray(city.loc?.coordinates)) continue;
   const country = countries[city.country];
   const key = normalize(city.name ?? '');
   if (!country || !key) continue;

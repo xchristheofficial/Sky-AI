@@ -8,7 +8,7 @@ Facts
 - **Time zone:** America/Sao_Paulo (GMT-3)
 - **Continent:** South America
 
-Other places called Santa Luzia: Brazil.
+Other places called Santa Luzia: Brazil and Brazil.
 
 Questions this page answers
 

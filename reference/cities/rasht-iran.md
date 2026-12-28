@@ -8,6 +8,8 @@ Facts
 - **Time zone:** Asia/Tehran (GMT+3:30)
 - **Continent:** Asia
 
+Other places called Rasht: Tajikistan.
+
 Questions this page answers
 
 - `Where is Rasht?`

@@ -9,7 +9,7 @@ Facts
 - **Time zone:** America/New_York (GMT-5)
 - **Continent:** North America
 
-Other places called Boston: United Kingdom.
+Other places called Boston: United Kingdom and New York, United States.
 
 Questions this page answers
 

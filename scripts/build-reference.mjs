@@ -46,9 +46,19 @@ function countryPage(record) {
     `- **Calling code:** ${record.phone ? `+${record.phone}` : '_not in the pack_'}`,
     `- **Official languages:** ${record.languages?.length ? list(record.languages) : '_not in the pack_'}`,
     `- **ISO country code:** ${record.code ?? '_not in the pack_'}`,
-  ].join('\n');
+    record.official && record.official !== record.name.replace(/^the /, '') ? `- **Official name:** ${record.official}` : '',
+    record.area ? `- **Area:** ${commas(record.area)} km²` : '',
+    record.borders ? `- **Land borders:** ${record.borders.length ? list(record.borders) : '_none — an island_'}` : '',
+    record.demonym ? `- **Demonym:** ${record.demonym}` : '',
+    record.subregion ? `- **Subregion:** ${record.subregion}` : '',
+    typeof record.landlocked === 'boolean' ? `- **Landlocked:** ${record.landlocked ? 'yes' : 'no'}` : '',
+    record.tld ? `- **Internet domain:** ${record.tld}` : '',
+  ].filter(Boolean).join('\n');
   const ask = [
     record.capital ? `- \`What is the capital of ${record.name}?\`` : '',
+    record.area ? `- \`What is the area of ${record.name}?\`` : '',
+    record.borders ? `- \`What countries border ${record.name}?\`` : '',
+    record.demonym ? `- \`What is a person from ${record.name} called?\`` : '',
     record.currency ? `- \`What is the currency of ${record.name}?\`` : '',
     record.phone ? `- \`What is the calling code for ${record.name}?\`` : '',
     record.languages?.length ? `- \`What languages are spoken in ${record.name}?\`` : '',

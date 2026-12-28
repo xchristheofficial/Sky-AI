@@ -8,6 +8,8 @@ Facts
 - **Time zone:** Asia/Kabul (GMT+4:30)
 - **Continent:** Asia
 
+Other places called Kabul: Israel.
+
 Questions this page answers
 
 - `Where is Kabul?`

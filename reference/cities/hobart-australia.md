@@ -8,7 +8,7 @@ Facts
 - **Time zone:** Australia/Hobart (GMT+11)
 - **Continent:** Oceania
 
-Other places called Hobart: Indiana, United States.
+Other places called Hobart: Indiana, United States and Wisconsin, United States.
 
 Questions this page answers
 

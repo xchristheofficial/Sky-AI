@@ -8,7 +8,7 @@ Facts
 - **Time zone:** Asia/Kolkata (GMT+5:30)
 - **Continent:** Asia
 
-Other places called Bilāspur: India.
+Other places called Bilāspur: India, India, and India.
 
 Questions this page answers
 

@@ -20,6 +20,9 @@ npm run check         # lint, build, both suites, and the scoreboard
 | `pack/` | the byte format, the typo walk, the shard paths |
 | `text/` | the two folds every lookup depends on |
 | `answers/` | membership, chemistry, compound questions, follow-ups |
+| `answers/profile/` | area, borders, names, landlocked/domain/coordinates — one file per reader |
+| `swarm/` | the fan-out, the vote, the arbitration, the trace, the place candidates |
+| `corpus.test.mjs` | every generated pair is answered by the app with the same words |
 | `facts.test.mjs`, `facts/` | country details, element properties, relations |
 | `clock.test.mjs`, `clock/` | times, zones, and the refusals |
 | `geo.test.mjs`, `geo/` | distances, populations, the 8× rule |

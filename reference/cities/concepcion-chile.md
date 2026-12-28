@@ -8,7 +8,7 @@ Facts
 - **Time zone:** America/Santiago (GMT-3)
 - **Continent:** South America
 
-Other places called Concepción: Philippines and Paraguay.
+Other places called Concepción: Philippines, Paraguay, and Costa Rica.
 
 Questions this page answers
 

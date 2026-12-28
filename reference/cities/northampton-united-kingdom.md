@@ -8,7 +8,7 @@ Facts
 - **Time zone:** Europe/London (GMT+0)
 - **Continent:** Europe
 
-Other places called Northampton: Massachusetts, United States.
+Other places called Northampton: Massachusetts, United States and Pennsylvania, United States.
 
 Questions this page answers
 

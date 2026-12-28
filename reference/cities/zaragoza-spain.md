@@ -8,7 +8,7 @@ Facts
 - **Time zone:** Europe/Madrid (GMT+1)
 - **Continent:** Europe
 
-Other places called Zaragoza: Colombia.
+Other places called Zaragoza: Colombia, El Salvador, and Mexico.
 
 Questions this page answers
 

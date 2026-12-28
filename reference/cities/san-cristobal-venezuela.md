@@ -8,7 +8,7 @@ Facts
 - **Time zone:** America/Caracas (GMT-4)
 - **Continent:** South America
 
-Other places called San Cristóbal: Dominican Republic and Cuba.
+Other places called San Cristóbal: Dominican Republic, Cuba, and Argentina.
 
 Questions this page answers
 

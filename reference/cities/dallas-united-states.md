@@ -9,7 +9,7 @@ Facts
 - **Time zone:** America/Chicago (GMT-6)
 - **Continent:** North America
 
-Other places called Dallas: Oregon, United States.
+Other places called Dallas: Oregon, United States and Georgia, United States.
 
 Questions this page answers
 

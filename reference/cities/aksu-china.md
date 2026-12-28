@@ -8,7 +8,7 @@ Facts
 - **Time zone:** Asia/Urumqi (GMT+6)
 - **Continent:** Asia
 
-Other places called Aksu: Kazakhstan.
+Other places called Aksu: Kazakhstan, Türkiye, and Kazakhstan.
 
 Questions this page answers
 

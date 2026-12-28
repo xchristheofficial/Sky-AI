@@ -8,6 +8,8 @@ Facts
 - **Time zone:** America/El_Salvador (GMT-6)
 - **Continent:** North America
 
+Other places called San Salvador: Argentina.
+
 Questions this page answers
 
 - `Where is San Salvador?`

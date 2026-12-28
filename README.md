@@ -7,6 +7,12 @@ desktop build and for the CPU-only inference pipelines.
 The web app is a static bundle; every capability that needs a secret, a model or the
 database lives in the serverless functions under `api/`.
 
+What Sky answers without the model is a reference layer, not a prompt trick: 128 scored
+questions (capitals, currencies, areas, neighbours, translations, elements, distances,
+populations, clocks, definitions) answered in about **180 ms** from a packed snapshot, with
+the reader that answered named and the source linked. `npm run eval` prints the whole
+scoreboard; `npm run swarm -- "what countries border kenya"` shows the readers disagreeing.
+
 `reference/` holds a generated page per country, element, currency and language — the same
 snapshot the app answers from, made browsable (`npm run build:reference`).
 

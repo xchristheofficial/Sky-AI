@@ -8,6 +8,8 @@ Facts
 - **Time zone:** Africa/Freetown (GMT+0)
 - **Continent:** Africa
 
+Other places called Freetown: Sierra Leone and Massachusetts, United States.
+
 Questions this page answers
 
 - `Where is Freetown?`

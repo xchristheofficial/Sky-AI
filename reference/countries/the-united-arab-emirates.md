@@ -8,10 +8,19 @@ Facts
 - **Calling code:** +971
 - **Official languages:** Arabic
 - **ISO country code:** AE
+- **Area:** 83,600 km²
+- **Land borders:** Oman and Saudi Arabia
+- **Demonym:** Emirati
+- **Subregion:** Western Asia
+- **Landlocked:** no
+- **Internet domain:** .ae
 
 Questions this page answers
 
 - `What is the capital of the United Arab Emirates?`
+- `What is the area of the United Arab Emirates?`
+- `What countries border the United Arab Emirates?`
+- `What is a person from the United Arab Emirates called?`
 - `What is the currency of the United Arab Emirates?`
 - `What is the calling code for the United Arab Emirates?`
 - `What languages are spoken in the United Arab Emirates?`

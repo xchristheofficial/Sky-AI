@@ -9,7 +9,7 @@ Facts
 - **Time zone:** America/Los_Angeles (GMT-8)
 - **Continent:** North America
 
-Other places called Riverside: Ohio, United States.
+Other places called Riverside: Ohio, United States, Illinois, United States, and Connecticut, United States.
 
 Questions this page answers
 

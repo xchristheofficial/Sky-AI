@@ -60,12 +60,12 @@ compares the three tables, so the mistake fails the build instead.
 | --- | --- |
 | `word` | `word`, `definition`, `kind` (noun/verb/adjective), up to two senses per term |
 | `relation` | `synonyms[]`, `antonyms[]` — leading sense only, three of each at most |
-| `country` | `name`, `capital`, `currency`, `currencyCode`, `phone`, `continent`, `languages[]`, `native` |
+| `country` | `name`, `capital`, `currency`, `currencyCode`, `phone`, `continent`, `languages[]`, `native`, `official`, `iso3`, `area`, `subregion`, `borders[]`, `landlocked`, `demonym`, `tld`, `independent`, `unMember`, `at`, `names{}` |
 | `currency` | `code`, `currency`, the countries that use it |
-| `language` | `language`, the countries where it is official (two or more) |
+| `language` | `language`, the countries where it is official (two or more), its ISO 639-3 code and type |
 | `element` | `name`, `symbol`, `number`, `mass`, `melting`, `boiling` (kelvin), `density`, `block`, `state`, `electronegativity`, `discovered`, `configuration` |
 | `place` | `name`, `region`, `country`, `continent`, `lat`, `lon`, `tz`, `id`, `population` |
 
-Cities under 15,000 people are left out, which keeps the pack small and "where is X"
-meaningful. Four thousand more rows come from alternate names people type (`new york` for
+Cities under 8,000 people are left out, which keeps the pack small and "where is X"
+meaningful: 34,199 place keys from 250 countries. Four thousand more rows come from alternate names people type (`new york` for
 New York City), added only when no city already owns the short form.

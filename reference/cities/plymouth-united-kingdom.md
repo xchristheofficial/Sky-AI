@@ -8,7 +8,7 @@ Facts
 - **Time zone:** Europe/London (GMT+0)
 - **Continent:** Europe
 
-Other places called Plymouth: Minnesota, United States.
+Other places called Plymouth: Minnesota, United States, Connecticut, United States, and Indiana, United States.
 
 Questions this page answers
 

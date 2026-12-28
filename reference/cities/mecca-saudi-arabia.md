@@ -8,6 +8,8 @@ Facts
 - **Time zone:** Asia/Riyadh (GMT+3)
 - **Continent:** Asia
 
+Other places called Mecca: California, United States.
+
 Questions this page answers
 
 - `Where is Mecca?`

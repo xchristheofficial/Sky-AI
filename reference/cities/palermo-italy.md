@@ -8,6 +8,8 @@ Facts
 - **Time zone:** Europe/Rome (GMT+1)
 - **Continent:** Europe
 
+Other places called Palermo: Colombia.
+
 Questions this page answers
 
 - `Where is Palermo?`

@@ -8,6 +8,8 @@ Facts
 - **Time zone:** Africa/Luanda (GMT+1)
 - **Continent:** Africa
 
+Other places called Luanda: Kenya.
+
 Questions this page answers
 
 - `Where is Luanda?`

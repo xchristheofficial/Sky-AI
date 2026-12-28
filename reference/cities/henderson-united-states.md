@@ -9,7 +9,7 @@ Facts
 - **Time zone:** America/Los_Angeles (GMT-8)
 - **Continent:** North America
 
-Other places called Henderson: Kentucky, United States and North Carolina, United States.
+Other places called Henderson: Kentucky, United States, North Carolina, United States, and Texas, United States.
 
 Questions this page answers
 

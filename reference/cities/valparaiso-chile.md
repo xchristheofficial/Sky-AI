@@ -8,7 +8,7 @@ Facts
 - **Time zone:** America/Santiago (GMT-3)
 - **Continent:** South America
 
-Other places called Valparaíso: Indiana, United States and Brazil.
+Other places called Valparaíso: Indiana, United States, Brazil, and Mexico.
 
 Questions this page answers
 

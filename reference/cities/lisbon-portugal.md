@@ -8,6 +8,8 @@ Facts
 - **Time zone:** Europe/Lisbon (GMT+0)
 - **Continent:** Europe
 
+Other places called Lisbon: Maine, United States.
+
 Questions this page answers
 
 - `Where is Lisbon?`

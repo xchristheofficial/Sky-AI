@@ -8,7 +8,7 @@ Facts
 - **Time zone:** Europe/Berlin (GMT+1)
 - **Continent:** Europe
 
-Other places called Essen: Belgium.
+Other places called Essen: Belgium and Germany.
 
 Questions this page answers
 

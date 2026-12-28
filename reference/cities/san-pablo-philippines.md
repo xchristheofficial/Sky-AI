@@ -8,7 +8,7 @@ Facts
 - **Time zone:** Asia/Manila (GMT+8)
 - **Continent:** Asia
 
-Other places called San Pablo: California, United States and Costa Rica.
+Other places called San Pablo: California, United States, Costa Rica, and Colombia.
 
 Questions this page answers
 

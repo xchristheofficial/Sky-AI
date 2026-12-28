@@ -1,5 +1,6 @@
 // Capital, currency and continent for a country; location for a city.
 import { lookup as packLookup } from '../pack/index.js';
+import { disambiguate } from '../swarm/places.js';
 
 /** How much bigger the best-known place must be than its namesake to answer directly. */
 const DOMINANCE = 8;
@@ -40,8 +41,9 @@ export function geography(q, lookup = packLookup) {
   // mean: Austin, Texas outranks Austin, Minnesota by a wide margin.
   const comparable = next && !(place.population && next.population && place.population >= next.population * DOMINANCE);
   if (comparable) {
-    const options = new Intl.ListFormat('en', { type: 'disjunction' }).format([...places.slice(0, 3).map(where), 'another location']);
-    return { answer: `Several places are called ${place.name}. Do you mean ${options}?` };
+    // Which one was meant is a question the reader can answer in one word, so the candidates
+    // carry the facts that tell them apart rather than a bare region name.
+    return { answer: disambiguate(places).answer, label: 'GeoNames', link: 'https://www.geonames.org/' };
   }
   const coords = /coordinates/.test(q) ? ` Its coordinates are about ${Math.abs(place.lat)}° ${place.lat < 0 ? 'S' : 'N'}, ${Math.abs(place.lon)}° ${place.lon < 0 ? 'W' : 'E'}.` : '';
   return {

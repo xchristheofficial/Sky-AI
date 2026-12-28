@@ -8,7 +8,7 @@ Facts
 - **Time zone:** Africa/Johannesburg (GMT+2)
 - **Continent:** Africa
 
-Other places called Newcastle: Australia.
+Other places called Newcastle: Australia, Washington, United States, and Oklahoma, United States.
 
 Questions this page answers
 

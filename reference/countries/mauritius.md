@@ -8,10 +8,20 @@ Facts
 - **Calling code:** +230
 - **Official languages:** English
 - **ISO country code:** MU
+- **Official name:** Republic of Mauritius
+- **Area:** 2,040 km²
+- **Land borders:** _none — an island_
+- **Demonym:** Mauritian
+- **Subregion:** Eastern Africa
+- **Landlocked:** no
+- **Internet domain:** .mu
 
 Questions this page answers
 
 - `What is the capital of Mauritius?`
+- `What is the area of Mauritius?`
+- `What countries border Mauritius?`
+- `What is a person from Mauritius called?`
 - `What is the currency of Mauritius?`
 - `What is the calling code for Mauritius?`
 - `What languages are spoken in Mauritius?`

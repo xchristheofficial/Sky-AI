@@ -8,6 +8,8 @@ Facts
 - **Time zone:** America/Bogota (GMT-5)
 - **Continent:** South America
 
+Other places called Bogotá: New Jersey, United States.
+
 Questions this page answers
 
 - `Where is Bogotá?`

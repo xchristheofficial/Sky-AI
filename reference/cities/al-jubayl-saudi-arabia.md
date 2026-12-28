@@ -8,6 +8,8 @@ Facts
 - **Time zone:** Asia/Riyadh (GMT+3)
 - **Continent:** Asia
 
+Other places called Al Jubayl: Saudi Arabia.
+
 Questions this page answers
 
 - `Where is Al Jubayl?`

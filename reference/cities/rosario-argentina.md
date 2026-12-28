@@ -8,6 +8,8 @@ Facts
 - **Time zone:** America/Argentina/Cordoba (GMT-3)
 - **Continent:** South America
 
+Other places called Rosario: Uruguay.
+
 Questions this page answers
 
 - `Where is Rosario?`

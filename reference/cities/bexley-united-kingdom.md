@@ -8,7 +8,7 @@ Facts
 - **Time zone:** Europe/London (GMT+0)
 - **Continent:** Europe
 
-Other places called Bexley: Australia.
+Other places called Bexley: Australia and Ohio, United States.
 
 Questions this page answers
 

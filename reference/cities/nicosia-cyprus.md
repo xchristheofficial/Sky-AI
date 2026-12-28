@@ -8,6 +8,8 @@ Facts
 - **Time zone:** Asia/Famagusta (GMT+2)
 - **Continent:** Europe
 
+Other places called Nicosia: Italy.
+
 Questions this page answers
 
 - `Where is Nicosia?`

@@ -7,6 +7,8 @@ Every fact Sky answers without the model traces to one of these. Versions are pi
 | --- | --- | --- | --- |
 | WordNet 3.1 | `wordnet-db` | Princeton WordNet licence | definitions, synonyms, antonyms |
 | Countries | `countries-list` | MIT (data: public domain) | capitals, currencies, calling codes, official languages, continents, alternate names |
+| World Countries | `world-countries` | ODbL 1.0 | area, borders, subregion, landlocked, demonyms, internet domain, UN membership, official name, translated names |
+| ISO 639-3 | `iso-639-3` | MIT | language codes, and whether a language is living |
 | ISO 4217 | `currency-codes` | MIT | currency codes and names |
 | PubChem periodic table | `periodic-table-data` | public domain | every element property in the pack |
 | GeoNames | `all-the-cities` | CC BY 4.0 (data: CC BY) | city names, coordinates, populations |
@@ -22,7 +24,9 @@ instructions (`searchQuery` in `src/lib/assistant.ts`).
 
 ## What is deliberately absent
 
-- No population or area for a **country**: the sources in the pack hold neither, and a
-  number derived from a city would be wrong. "population of Kenya" is silent.
+- No population for a **country**: none of the sources hold it, and a number derived from a
+  city would be wrong. "population of Kenya" is silent; its area, borders and demonym are
+  answered, because those are in the pack.
+- No translation outside the 17 languages world-countries publishes.
 - No authorship, no dates of historical events, no prices, no sports results. Those are the
   model's job, with the web when it is on.

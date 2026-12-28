@@ -9,7 +9,7 @@ Facts
 - **Time zone:** America/Los_Angeles (GMT-8)
 - **Continent:** North America
 
-Other places called San Diego: Costa Rica.
+Other places called San Diego: Costa Rica and Colombia.
 
 Questions this page answers
 

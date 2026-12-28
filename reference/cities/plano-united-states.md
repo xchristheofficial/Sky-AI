@@ -9,6 +9,8 @@ Facts
 - **Time zone:** America/Chicago (GMT-6)
 - **Continent:** North America
 
+Other places called Plano: Illinois, United States.
+
 Questions this page answers
 
 - `Where is Plano?`

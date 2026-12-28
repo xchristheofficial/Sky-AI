@@ -8,7 +8,7 @@ Facts
 - **Time zone:** Europe/London (GMT+0)
 - **Continent:** Europe
 
-Other places called Reading: Pennsylvania, United States and Massachusetts, United States.
+Other places called Reading: Pennsylvania, United States, Massachusetts, United States, and Ohio, United States.
 
 Questions this page answers
 

@@ -8,6 +8,8 @@ Facts
 - **Time zone:** Europe/London (GMT+0)
 - **Continent:** Europe
 
+Other places called Belfast: South Africa.
+
 Questions this page answers
 
 - `Where is Belfast?`

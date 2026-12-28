@@ -8,7 +8,7 @@ Facts
 - **Time zone:** America/Bogota (GMT-5)
 - **Continent:** South America
 
-Other places called Palmira: Cuba.
+Other places called Palmira: Cuba and Mexico.
 
 Questions this page answers
 

@@ -8,7 +8,7 @@ Facts
 - **Time zone:** Asia/Riyadh (GMT+3)
 - **Continent:** Asia
 
-Other places called Medina: Ohio, United States and Mexico.
+Other places called Medina: Ohio, United States, Mexico, and Brazil.
 
 Questions this page answers
 

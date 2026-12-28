@@ -8,10 +8,20 @@ Facts
 - **Calling code:** +960
 - **Official languages:** Divehi
 - **ISO country code:** MV
+- **Official name:** Republic of the Maldives
+- **Area:** 300 km²
+- **Land borders:** _none — an island_
+- **Demonym:** Maldivan
+- **Subregion:** Southern Asia
+- **Landlocked:** no
+- **Internet domain:** .mv
 
 Questions this page answers
 
 - `What is the capital of the Maldives?`
+- `What is the area of the Maldives?`
+- `What countries border the Maldives?`
+- `What is a person from the Maldives called?`
 - `What is the currency of the Maldives?`
 - `What is the calling code for the Maldives?`
 - `What languages are spoken in the Maldives?`

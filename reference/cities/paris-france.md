@@ -8,7 +8,7 @@ Facts
 - **Time zone:** Europe/Paris (GMT+1)
 - **Continent:** Europe
 
-Other places called Paris: Texas, United States.
+Other places called Paris: Texas, United States, Canada, and Tennessee, United States.
 
 Questions this page answers
 

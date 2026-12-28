@@ -9,7 +9,7 @@ Facts
 - **Time zone:** America/Chicago (GMT-6)
 - **Continent:** North America
 
-Other places called Laredo: Peru.
+Other places called Laredo: Peru and Spain.
 
 Questions this page answers
 
