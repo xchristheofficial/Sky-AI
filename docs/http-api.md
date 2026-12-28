@@ -16,6 +16,7 @@ errors.
 | `voice` | POST | speech for a spoken reply |
 | `attachments` | POST | extract text from a document or archive |
 | `workspace` | GET | the anonymous workspace id the app stores in the session |
+| `health` | GET | whether the reference pack shipped: shard count, size, rows per kind |
 | `db-*` | — | helpers, not routes: `db-client.js`, `db-wake.js` |
 
 ## `POST /api/response`
@@ -37,6 +38,19 @@ tokens, no latency.
 Other fields the client may see: `{"status":"Using the compact model","reason":"capacity"}`,
 `{"unavailable":true}` when inference cannot start, and `{"error":"…"}` for a rejected
 request.
+
+## `GET /api/health`
+
+```json
+{ "ok": true,
+  "pack": { "built": true, "shards": 102, "megabytes": 7.7,
+            "kinds": { "word": 35, "place": 27, "country": 1, "element": 1, "ranking": 1 } },
+  "readers": ["quick", "clock", "geography", "profile", "ranking", "chemistry", "facts", "notes"] }
+```
+
+The pack is declared to Vercel with `includeFiles`, which file tracing cannot check — so a
+deployment that shipped no pack would look healthy and answer nothing. This route is how you
+tell the difference. Counts only: no row, no question and no conversation is reported.
 
 ## Model lifecycle
 

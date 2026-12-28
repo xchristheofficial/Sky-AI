@@ -36,7 +36,10 @@ locally on the first request that needs it.
 ## Checking a deployment
 
 1. `npm run check` locally — lint, build, both suites, the scoreboard.
-2. Ask a pack question ("what is the capital of Kenya") and look for the source link: that
+2. `GET /api/health` — `ok: true` and a shard count near 102 means the pack shipped. This is
+   the check that catches the failure nothing else does: the pack is named in `includeFiles`,
+   which file tracing cannot verify, so a build without it looks perfectly healthy.
+3. Ask a pack question ("what is the capital of Kenya") and look for the source link: that
    proves the pack shipped.
-3. Ask an open question and watch tokens arrive: that proves inference started.
-4. Reload twice and check the service worker did not pin a stale bundle.
+4. Ask an open question and watch tokens arrive: that proves inference started.
+5. Reload twice and check the service worker did not pin a stale bundle.
