@@ -61,7 +61,7 @@ vite.config.ts  vitest.config.ts  tsconfig*.json  eslint.config.js  vercel.json
 ```
 
 Files that are generated or downloaded at build/deploy time are intentionally not in
-source control: `dist/`, `server/knowledge.gz`, `inference/sky-paint.gz`,
+source control: `dist/`, `server/knowledge/` (the sharded pack), `inference/sky-paint.gz`,
 `inference/layout.h`, `native/sky-linux.gz` and the desktop installers written to
 `public/desktop/`. The `public/` icons are committed so the manifest, service worker
 and download dialog work without running the desktop build first.
@@ -77,7 +77,8 @@ npm run lint       # eslint
 npm test           # server (node:test) then client (vitest)
 npm run test:server   # reference pack, prompt, request envelope
 npm run test:client   # title, image and search parsing, SkyAct file safety
-npm run build:knowledge   # regenerate server/knowledge.gz (~5 MB)
+npm run build:knowledge   # regenerate server/knowledge/ (~5.8 MB in 64 shards)
+npm run bench:knowledge   # what the sharding buys: cold-question timings
 ```
 
 The UI alone runs fine with `npm run dev`. Anything that talks to `/api/*` needs the
@@ -96,15 +97,29 @@ sees a question, which is what lets Sky answer "what is the capital of Kenya",
 time. The snapshot is generated, not hand-written:
 
 ```bash
-npm run build:knowledge     # ~4s, writes server/knowledge.gz
+npm run build:knowledge     # ~4s, writes server/knowledge/ (64 shards)
 ```
 
 `scripts/build-knowledge.mjs` reads pinned upstream works (WordNet 3.1 via
 `wordnet-db`, Countries via `countries-list`, ISO 4217 currency names via
 `currency-codes`, the PubChem periodic table via `periodic-table-data`, GeoNames
 settlements via `all-the-cities`), folds every term the way the runtime folds a
-question, and writes `type:term<TAB>JSON` rows sorted by UTF-8 key — the layout
-`server/knowledge.js` binary-searches without parsing. City lookups carry population, coordinates and an
+question, and writes `term<TAB>JSON` rows sorted by UTF-8 term bytes — the layout
+`server/knowledge.js` binary-searches without parsing.
+
+The pack is **sharded**, not one blob: countries and elements are one small file each,
+and words and places are split by the first letter of the term. The first factual
+question in a serverless container therefore inflates the few hundred kilobytes it
+needs instead of all 25 MB, and only those shards stay in memory. `npm run
+bench:knowledge` measures it: a cold question averages ~5 ms here, against ~65 ms to
+inflate the single blob, with definitions paying for one letter's worth of words.
+
+A missed term is retried against its sorted neighbourhood (`server/fuzzy.js`), so
+"capital of kenyaa" and "where is mombassa" still answer, while short words are left
+alone — "teh" is not quietly turned into a different word. `vercel.json` names the pack
+in `includeFiles`, because a dynamic `readFileSync` is invisible to Vercel's tracing.
+
+City lookups carry population, coordinates and an
 IANA time zone, so "where is Austin" answers Texas directly while "where is
 Springfield" asks which one, `server/clock.js` answers local time and dates from the
 zone alone, and `server/geo.js` answers "how far is Nairobi from Mombasa" with the

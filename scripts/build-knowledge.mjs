@@ -1,12 +1,17 @@
 #!/usr/bin/env node
 /**
- * Builds server/knowledge.gz — the reference snapshot api/response.js consults
- * before the language model is asked anything.
+ * Builds the reference snapshot api/response.js consults before the language model is
+ * asked anything.
  *
  *   npm run build:knowledge
  *
- * Rows are `type:term<TAB>JSON` sorted by UTF-8 key, which is what lets
- * server/knowledge.js binary-search the packed buffer without parsing it.
+ * The pack is sharded rather than a single blob: countries and elements are one small
+ * file each, and words and places are split by first letter. A serverless cold start
+ * therefore inflates the couple of hundred kilobytes a question needs instead of all
+ * 26 MB — see scripts/bench-knowledge.mjs.
+ *
+ * Rows are `term<TAB>JSON` sorted by UTF-8 term bytes, which is what lets
+ * server/knowledge.js binary-search a shard without parsing it.
  * Sources and licences: public/knowledge-credits.txt.
  *
  * The output is deliberately reproducible: same inputs, same bytes (keys
@@ -14,13 +19,13 @@
  * only changes the file when the source data changes.
  */
 import { createRequire } from 'node:module';
-import { readFileSync, writeFileSync, statSync, mkdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, statSync, mkdirSync, rmSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const output = join(root, 'server', 'knowledge.gz');
+const output = join(root, 'server', 'knowledge');
 const require = createRequire(import.meta.url);
 
 // The same folding server/knowledge.js applies to a question before it looks a
@@ -224,13 +229,42 @@ for (const element of Array.isArray(elements) ? elements : Object.values(element
 
 /* ------------------------------------------------------------------ Write -- */
 
-const sorted = [...rows.entries()].sort((a, b) => Buffer.compare(Buffer.from(a[0]), Buffer.from(b[0])));
-const plain = Buffer.from(sorted.map(([key, value]) => `${key}\t${JSON.stringify(value)}\n`).join(''));
-if (!sorted.length) throw new Error('Refusing to write an empty knowledge pack.');
+// One file per type; the two big types are split by the first byte of the term, which
+// is what makes a cold start cheap: "define serendipity" inflates the s bucket, not
+// every word in English.
+const SHARD = { word: 'words', place: 'places', country: 'countries', element: 'elements' };
+const SPLIT = new Set(['word', 'place']);
+const bucket = term => (/^[a-z0-9]/.test(term) ? term[0] : '_');
 
-mkdirSync(dirname(output), { recursive: true });
-writeFileSync(output, gzipSync(plain, { level: 9 }));
+const shards = new Map();
+const counts = {};
+for (const [key, value] of rows) {
+  const type = key.slice(0, key.indexOf(':'));
+  const term = key.slice(key.indexOf(':') + 1);
+  const group = SHARD[type];
+  if (!group) continue;
+  const path = SPLIT.has(type) ? join(group, bucket(term) + '.gz') : group + '.gz';
+  const list = shards.get(path) ?? [];
+  list.push([term, value]);
+  shards.set(path, list);
+  counts[SHARD[type]] = (counts[SHARD[type]] ?? 0) + 1;
+}
+if (!shards.size) throw new Error('Refusing to write an empty knowledge pack.');
 
-const count = type => sorted.filter(([key]) => key.startsWith(type + ':')).length;
-console.log(`knowledge.gz  ${(statSync(output).size / 1048576).toFixed(2)} MB from ${(plain.length / 1048576).toFixed(2)} MB of rows`);
-console.log(`  words ${count('word')}  countries ${count('country')}  places ${count('place')}  elements ${count('element')}`);
+rmSync(output, { recursive: true, force: true });
+let packed = 0, inflated = 0;
+for (const [path, list] of [...shards].sort((a, b) => a[0].localeCompare(b[0]))) {
+  list.sort((a, b) => Buffer.compare(Buffer.from(a[0]), Buffer.from(b[0])));
+  const plain = Buffer.from(list.map(([term, value]) => `${term}\t${JSON.stringify(value)}\n`).join(''));
+  const file = join(output, path);
+  mkdirSync(dirname(file), { recursive: true });
+  writeFileSync(file, gzipSync(plain, { level: 9 }));
+  packed += statSync(file).size;
+  inflated += plain.length;
+}
+
+const files = (dir = output) => readdirSync(dir, { withFileTypes: true })
+  .reduce((n, item) => n + (item.isDirectory() ? files(join(dir, item.name)) : 1), 0);
+console.log(`server/knowledge/  ${(packed / 1048576).toFixed(2)} MB in ${files()} shards from ${(inflated / 1048576).toFixed(2)} MB of rows`);
+console.log(`  words ${counts.words ?? 0}  countries ${counts.countries ?? 0}  places ${counts.places ?? 0}  elements ${counts.elements ?? 0}`);
+console.log(`  largest shard ${(Math.max(...[...shards].map(([, list]) => list.length)) / 1000).toFixed(1)}k rows`);

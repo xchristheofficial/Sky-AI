@@ -11,7 +11,8 @@
     "test": "npm run test:server && npm run test:client",
     "preview": "vite preview",
     "test:server": "node --test tests/*.test.mjs",
-    "test:client": "vitest run"
+    "test:client": "vitest run",
+    "bench:knowledge": "node scripts/bench-knowledge.mjs"
   },
   "dependencies": {
     "@fontsource-variable/dm-sans": "^5.3.1",

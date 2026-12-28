@@ -3,43 +3,101 @@ import { join } from 'node:path';
 import { gunzipSync } from 'node:zlib';
 import { clockFor, parseClock } from './clock.js';
 import { geoFor, parseDistance, parsePopulation } from './geo.js';
+import { allowance, distance } from './fuzzy.js';
 
-// Immutable reference snapshot. Rows are sorted by UTF-8 key (type:term<TAB>JSON).
-// Search the shared byte buffer in place; only parse the entries a question needs.
+// Immutable reference snapshot, sharded by type and — for words and places — by the
+// first letter of the term. Only the shard a question needs is inflated, which is what
+// keeps a serverless cold start in the tens of milliseconds.
 // Sources, versions, transformations and licences: public/knowledge-credits.txt.
-let library;
+const SHARD = { word: 'words', place: 'places', country: 'countries', element: 'elements' };
+const SPLIT = new Set(['word', 'place']);
+const shards = new Map();
+let warned = false;
+const bucket = term => (/^[a-z0-9]/.test(term) ? term[0] : '_');
+
 // Built by `npm run build:knowledge`; absent in a bare checkout. A missing pack
 // must degrade to "no reference notes", never to a thrown error on every request.
-function packed() {
-  if (library === undefined) {
-    try {
-      library = gunzipSync(readFileSync(join(process.cwd(), 'server', 'knowledge.gz')));
-    } catch {
-      library = null;
+// A shard that is simply empty (no city starts with that letter) is not a warning.
+function packed(type, term) {
+  const group = SHARD[type];
+  if (!group) return undefined;
+  const path = join('server', 'knowledge', ...(SPLIT.has(type) ? [group, bucket(term) + '.gz'] : [group + '.gz']));
+  if (shards.has(path)) return shards.get(path) ?? undefined;
+  try {
+    const data = gunzipSync(readFileSync(join(process.cwd(), path)));
+    shards.set(path, data);
+    return data;
+  } catch {
+    shards.set(path, null);
+    if (!warned) {
+      warned = true;
       console.warn('Sky reference pack not found. Run `npm run build:knowledge` to answer factual questions locally.');
     }
+    return undefined;
   }
-  return library ?? undefined;
 }
+
 const normalize = text => text.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
-function lookup(type, term) {
-  if (!term || term.length > 100) return;
-  const data = packed();
-  if (!data) return;
-  const key = Buffer.from(`${type}:${term}`);
+
+// Binary search on the raw bytes: compare only the term, parse only on a hit.
+function seek(data, key) {
   let left = 0, right = data.length;
   while (left < right) {
     const mid = (left + right) >>> 1;
     const start = mid ? data.lastIndexOf(10, mid - 1) + 1 : 0;
     const tab = data.indexOf(9, start);
+    if (tab < 0) break;
     const cmp = data.compare(key, 0, key.length, start, tab);
+    if (cmp === 0) return { found: true, start, tab, end: data.indexOf(10, tab) };
     if (cmp > 0) right = start;
-    else {
-      const end = data.indexOf(10, tab);
-      if (cmp === 0) return JSON.parse(data.toString('utf8', tab + 1, end));
-      left = end + 1;
-    }
+    else left = data.indexOf(10, tab) + 1;
   }
+  return { found: false, start: left };
+}
+
+function row(data, at) {
+  const tab = data.indexOf(9, at);
+  const end = data.indexOf(10, tab);
+  return { term: data.toString('utf8', at, tab), value: JSON.parse(data.toString('utf8', tab + 1, end)), end: end + 1 };
+}
+
+// A typo is corrected from the sorted neighbourhood of the insertion point: the
+// intended term is almost always a line or two away.
+function near(data, key, term, limit) {
+  const { start } = seek(data, key);
+  let best;
+  let at = start;
+  for (let seen = 0; seen < 24 && at > 0; seen++) {
+    at = data.lastIndexOf(10, at - 2) + 1;
+    if (at <= 0) break;
+    const candidate = row(data, at);
+    const gap = distance(candidate.term, term, limit);
+    if (gap <= limit && (!best || gap < best.gap)) best = { gap, candidate };
+    if (best?.gap === 1) break;
+  }
+  at = start;
+  for (let seen = 0; seen < 24 && at < data.length; seen++) {
+    const candidate = row(data, at);
+    const gap = distance(candidate.term, term, limit);
+    if (gap <= limit && (!best || gap < best.gap)) best = { gap, candidate };
+    if (best?.gap === 1) break;
+    at = candidate.end;
+  }
+  return best?.candidate;
+}
+
+function lookup(type, term) {
+  if (!term || term.length > 100) return undefined;
+  const data = packed(type, term);
+  if (!data) return undefined;
+  const key = Buffer.from(term);
+  const hit = seek(data, key);
+  if (hit.found) return JSON.parse(data.toString('utf8', hit.tab + 1, hit.end));
+  // Accept one slip for a five-letter term, two for nine or more: "kenyaa" and
+  // "mombassa" resolve, "teh" does not become "tea".
+  const limit = allowance(term);
+  if (!limit) return undefined;
+  return near(data, key, term, limit)?.value;
 }
 
 // Only public subject notes are cached. No question, conversation or file is

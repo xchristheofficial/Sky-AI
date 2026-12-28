@@ -25,4 +25,4 @@ dist-ssr
 .vite-source-tags.js
 
 # Generated reference pack (npm run build:knowledge)
-server/knowledge.gz
+server/knowledge/

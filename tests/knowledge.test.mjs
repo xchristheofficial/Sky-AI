@@ -3,11 +3,11 @@
 // format, the folding of a question, and the cases where it must stay silent.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { gzipSync } from 'node:zlib';
+import { writePack } from './fixture-pack.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const modulePath = join(here, '..', 'server', 'knowledge.js');
@@ -45,12 +45,7 @@ const rows = [
 before(() => {
   workspace = mkdtempSync(join(tmpdir(), 'sky-knowledge-'));
   mkdirSync(join(workspace, 'server'));
-  const packed = rows
-    .slice()
-    .sort((a, b) => Buffer.compare(Buffer.from(a[0]), Buffer.from(b[0])))
-    .map(([key, value]) => `${key}\t${JSON.stringify(value)}\n`)
-    .join('');
-  writeFileSync(join(workspace, 'server', 'knowledge.gz'), gzipSync(Buffer.from(packed)));
+  writePack(workspace, rows);
   process.chdir(workspace);
 });
 
