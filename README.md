@@ -40,6 +40,7 @@ server/               Modules used only by the functions
   desktop-request.js  Normalises desktop (text/plain) and browser requests
   knowledge.js        Packed reference library + retrieval
   prompt.js           ChatML prompt assembly, evidence rules, context budget
+  fuzzy.js            Bounded typo tolerance over the sharded pack
   clock.js            Local time and date from the packed IANA zones
   geo.js              Distances and city populations from the packed places
 scripts/
