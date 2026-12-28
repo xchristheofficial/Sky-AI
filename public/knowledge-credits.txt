@@ -674,11 +674,42 @@ number. No conversation, upload or personal detail is part of this material.
 
 ----------------------------------------------------------------------
 
+Pack format: one gzipped shard per type in server/knowledge/, with words and places
+split by the first letter of the term. Each row is `term<TAB>JSON`, sorted by term
+bytes. Rebuild with `npm run build:knowledge`; the output is byte-for-byte
+reproducible.
+
+Country details (calling code, official languages, currency code and the reverse
+lookups "which countries use the euro" / "where is French spoken") also come from
+countries-list, including its language names.
+
+Element properties beyond name, symbol and configuration (atomic mass, melting and
+boiling points in kelvin, density, group block, standard state, electronegativity,
+year of discovery) come from the PubChem periodic table export above. Temperatures are
+converted to °C at read time; nothing is looked up live.
+
+Synonyms are the other lemmas of a synset, and antonyms the lemmas of the synset an
+antonym pointer targets, both from WordNet 3.1 and both capped at three per word. They
+live in their own shard so a definition question does not read them.
+
 Chat prompts: server/prompt.js. The wording, the evidence rules and the context
 budget are covered by tests/prompt.test.mjs.
+
+----------------------------------------------------------------------
+
+World Countries (mledoze/countries) · https://github.com/mledoze/countries
+Via world-countries 5.1.0 (Open Database License, ODbL 1.0). Country area, borders,
+subregion, landlocked status, demonyms, internet domain, UN membership, official name
+and the country's name in other languages. Borders are stored as names resolved at build
+time; the name translations are keyed by the language's English name.
 
 ----------------------------------------------------------------------
 
 IANA time zone boundaries · https://www.iana.org/time-zones
 Via tz-lookup 6.1.25 (CC0-1.0). Each packed city carries the zone its coordinates
 fall in, so local time and dates are answered without a network call or a model.
+----------------------------------------------------------------------
+
+ISO 639-3 language codes · https://iso639-3.sil.org/
+Via iso-639-3 3.0.1 (MIT). Language codes and the scope/type of each language, attached
+to the packed language rows so "what is the code for Swahili" has an answer.

@@ -1,0 +1,162 @@
+{
+  "capitals": [
+    "001-what-is-the-capital-of-kenya.mjs",
+    "002-what-s-the-capital-of-japan.mjs",
+    "003-capital-of-france.mjs",
+    "004-what-is-the-capital-city-of-canada.mjs",
+    "005-what-is-the-capital-of-the-united-states.mjs",
+    "006-what-is-the-capital-of-brazil.mjs",
+    "007-what-is-the-capital-of-australia.mjs",
+    "008-what-is-the-capital-of-nigeria.mjs",
+    "009-what-is-capital-of-kenyaa.mjs",
+    "010-what-is-the-capitl-of-kenya.mjs",
+    "011-what-is-the-capitol-of-kenya.mjs",
+    "012-what-is-the-electronc-configuration-of-gold.mjs",
+    "013-what-is-the-popultion-of-tokyo.mjs"
+  ],
+  "currencies": [
+    "014-what-currency-does-switzerland-use.mjs",
+    "015-what-currency-does-japan-use.mjs",
+    "016-what-is-the-currency-of-kenya.mjs",
+    "017-what-currency-does-brazil-use.mjs",
+    "018-what-currency-does-india-use.mjs"
+  ],
+  "continents": [
+    "019-what-continent-is-brazil-in.mjs",
+    "020-where-is-kenya.mjs",
+    "021-what-continent-is-france-in.mjs",
+    "022-is-egypt-in-africa.mjs",
+    "023-is-japan-in-asia.mjs",
+    "024-is-egypt-in-asia.mjs",
+    "025-is-the-united-states-in-europe.mjs"
+  ],
+  "elements": [
+    "026-what-is-the-chemical-symbol-for-gold.mjs",
+    "027-what-is-the-symbol-of-iron.mjs",
+    "028-what-is-the-atomic-number-of-carbon.mjs",
+    "029-how-many-protons-does-oxygen-have.mjs",
+    "030-what-is-the-electronic-configuration-of-gold.mjs"
+  ],
+  "places": [
+    "031-where-is-mombasa.mjs",
+    "032-where-is-austin.mjs",
+    "033-where-is-mombassa.mjs",
+    "034-where-is-springfield.mjs",
+    "035-coordinates-of-mombasa.mjs"
+  ],
+  "distance and population": [
+    "036-how-far-is-nairobi-from-mombasa.mjs",
+    "037-how-far-is-paris-from-london-in-miles.mjs",
+    "038-what-is-the-population-of-tokyo.mjs"
+  ],
+  "clock": [
+    "039-what-time-is-it-in-tokyo.mjs",
+    "040-what-time-is-it-in-kenya.mjs",
+    "041-what-time-zone-is-tokyo-in.mjs",
+    "042-what-is-the-time-zone-of-kenya.mjs",
+    "043-what-day-is-it-in-japan.mjs",
+    "044-what-day-is-it-in-nairobi.mjs"
+  ],
+  "definitions and people": [
+    "045-define-serendipity.mjs",
+    "046-what-does-ubiquitous-mean.mjs",
+    "047-what-is-photosynthesis.mjs",
+    "048-who-is-a-blacksmith.mjs",
+    "049-define-serendipitty.mjs"
+  ],
+  "second senses": [
+    "050-what-is-love.mjs"
+  ],
+  "country details": [
+    "051-what-is-the-capital-and-currency-of-kenya.mjs",
+    "052-what-are-the-population-and-time-zone-of-tokyo.mjs",
+    "053-what-is-the-calling-code-for-kenya.mjs",
+    "054-what-languages-are-spoken-in-kenya.mjs",
+    "055-what-language-do-they-speak-in-brazil.mjs",
+    "056-what-is-the-calling-code-for-the-uk.mjs",
+    "057-what-is-the-currency-of-holland.mjs",
+    "058-what-time-is-it-in-the-uae.mjs",
+    "059-where-is-new-york.mjs",
+    "060-what-is-the-population-of-nyc.mjs",
+    "061-what-is-the-currency-code-of-kenya.mjs",
+    "062-which-countries-use-the-euro.mjs",
+    "063-which-countries-speak-swahili.mjs"
+  ],
+  "element properties": [
+    "064-what-is-the-atomic-mass-of-gold.mjs",
+    "065-what-is-the-melting-point-of-iron.mjs",
+    "066-what-is-the-boiling-point-of-mercury.mjs",
+    "067-what-is-the-melting-point-of-iron-in-fahrenheit.mjs",
+    "068-what-is-the-density-of-lead.mjs",
+    "069-what-group-is-gold-in.mjs",
+    "070-is-mercury-a-liquid.mjs",
+    "071-when-was-gold-discovered.mjs",
+    "072-when-was-oxygen-discovered.mjs",
+    "073-what-is-the-electronegativity-of-oxygen.mjs"
+  ],
+  "word relations": [
+    "074-what-are-synonyms-of-big.mjs",
+    "075-what-is-the-opposite-of-hot.mjs",
+    "076-antonym-of-happy.mjs"
+  ],
+  "more shapes people actually type": [
+    "077-what-is-the-capital-city-of-kenya.mjs",
+    "078-where-is-nairobi.mjs",
+    "079-which-element-has-atomic-number-26.mjs",
+    "080-how-many-electrons-does-gold-have.mjs",
+    "081-distance-between-tokyo-and-osaka.mjs",
+    "082-what-is-the-continent-of-kenya.mjs",
+    "083-define-ubiquitous.mjs",
+    "084-who-wrote-hamlet.mjs",
+    "085-who-invented-the-telephone.mjs",
+    "086-who-painted-the-mona-lisa.mjs"
+  ],
+  "must stay silent": [
+    "087-what-is-the-capital-of-narnia.mjs",
+    "088-what-is-the-atomic-number-of-unobtainium.mjs",
+    "089-what-is-the-population-of-springfield.mjs",
+    "090-what-currency-does-wakanda-use.mjs",
+    "091-where-is-atlantis.mjs",
+    "092-what-is-the-chemical-symbol-for-adamantium.mjs",
+    "093-define-tehh.mjs",
+    "094-what-is-the-capital-of-the-moon.mjs",
+    "095-how-far-is-the-moon-from-the-earth.mjs",
+    "096-a-random-sentence-with-no-question-in-it.mjs",
+    "097-what-is-the-calling-code-for-narnia.mjs",
+    "098-what-is-the-population-of-kenya.mjs",
+    "099-where-is-earth.mjs",
+    "100-what-is-the-atomic-mass-of-unobtainium.mjs",
+    "101-what-is-the-density-of-happiness.mjs",
+    "102-synonyms-of-a-word-with-none-recorded.mjs",
+    "103-how-many-people-live-in-a-county.mjs"
+  ],
+  "questions that belong to the model, not the pack": [
+    "104-write-a-poem-about-the-sea.mjs",
+    "105-summarise-this-in-three-bullets-the-report-is-la.mjs",
+    "106-translate-hello-into-french.mjs",
+    "107-rewrite-this-sentence-more-formally.mjs",
+    "108-what-is-the-latest-news-about-kenya.mjs"
+  ],
+  "country profiles": [
+    "109-what-is-the-area-of-kenya.mjs",
+    "110-how-big-is-japan.mjs",
+    "111-what-countries-border-kenya.mjs",
+    "112-does-kenya-border-tanzania.mjs",
+    "113-does-kenya-border-china.mjs",
+    "114-how-many-countries-border-kenya.mjs",
+    "115-what-is-a-person-from-kenya-called.mjs",
+    "116-what-is-the-official-name-of-kenya.mjs",
+    "117-what-is-kenya-called-in-french.mjs",
+    "118-how-do-you-say-japan-in-japanese.mjs",
+    "119-is-kenya-landlocked.mjs",
+    "120-is-uganda-landlocked.mjs",
+    "121-what-is-the-domain-of-kenya.mjs",
+    "122-what-are-the-coordinates-of-kenya.mjs",
+    "123-what-is-the-area-of-narnia.mjs",
+    "124-what-countries-border-zimbabwe.mjs",
+    "125-what-is-a-person-from-nigeria-called.mjs",
+    "126-does-japan-border-china.mjs",
+    "127-what-countries-border-japan.mjs",
+    "128-how-many-countries-border-iceland.mjs"
+  ]
+}

@@ -3,11 +3,11 @@
 // format, the folding of a question, and the cases where it must stay silent.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { gzipSync } from 'node:zlib';
+import { writePack } from './fixture-pack.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const modulePath = join(here, '..', 'server', 'knowledge.js');
@@ -45,12 +45,7 @@ const rows = [
 before(() => {
   workspace = mkdtempSync(join(tmpdir(), 'sky-knowledge-'));
   mkdirSync(join(workspace, 'server'));
-  const packed = rows
-    .slice()
-    .sort((a, b) => Buffer.compare(Buffer.from(a[0]), Buffer.from(b[0])))
-    .map(([key, value]) => `${key}\t${JSON.stringify(value)}\n`)
-    .join('');
-  writeFileSync(join(workspace, 'server', 'knowledge.gz'), gzipSync(Buffer.from(packed)));
+  writePack(workspace, rows);
   process.chdir(workspace);
 });
 
@@ -86,6 +81,23 @@ test('accepts the article and possessive forms people actually type', async () =
 test('reports currency and continent in a sentence', async () => {
   assert.equal((await ask('What currency does Kenya use?')).answer, 'Kenya uses the **Kenyan Shilling**.');
   assert.equal((await ask('What is the continent of Kenya?')).answer, 'Kenya is in **Africa**.');
+});
+
+test('two facts about one subject are answered together, or not at all', async () => {
+  const reply = await ask('What is the capital and currency of Kenya?');
+  assert.equal(reply.answer, 'The capital of Kenya is **Nairobi**.\n\nKenya uses the **Kenyan Shilling**.');
+  // A country is not a city: the second half must not answer for a similar town.
+  assert.equal(await ask('What is the capital and population of Kenya?'), undefined);
+});
+
+test('a follow-up swaps the field of the previous question', async () => {
+  const turns = asked => [{ role: 'user', text: 'What is the capital of Kenya?' }, { role: 'assistant', text: 'The capital of Kenya is **Nairobi**.' }, { role: 'user', text: asked }];
+  assert.equal((await knowledgeFor(offline, turns('And the currency?'))).answer, 'Kenya uses the **Kenyan Shilling**.');
+  assert.equal((await knowledgeFor(offline, turns('What about the continent?'))).answer, 'Kenya is in **Africa**.');
+  // A new subject is its own question, not the old subject's field.
+  assert.equal((await knowledgeFor(offline, turns('And the capital of the United States?'))).answer,
+    'The capital of the United States is **Washington D.C.**');
+  assert.equal(await knowledgeFor(offline, turns('What about Brazil?')), undefined);
 });
 
 test('locates a city, with coordinates when asked for them', async () => {

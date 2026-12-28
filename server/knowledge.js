@@ -1,204 +1,156 @@
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
-import { gunzipSync } from 'node:zlib';
-import { clockFor, parseClock } from './clock.js';
+// What Sky can answer without the model, and in what order.
+//
+// A question is offered to the readers cheapest-first: the clock (which is the only answer
+// that depends on "now"), two facts about one subject, distance and population, then the
+// packed facts, then glossary notes for the model to work from. Every reader returns
+// `{ answer, context?, label?, link? }` or undefined, so "nothing" is always a value and
+// never an exception.
+//
+// The readers live one to a file under answers/, the pack itself under pack/, and the
+// question folding under text/.
+import { clockFor, parseClock, parseZone, zoneFor } from './clock.js';
 import { geoFor, parseDistance, parsePopulation } from './geo.js';
+import { FACT_SHAPES, countryFacts, elementFacts, relationFacts } from './facts.js';
+import { capitalOf, lookup } from './pack/index.js';
+import { chemistry } from './answers/chemistry.js';
+import { glossaryNotes } from './answers/glossary.js';
+import { geography } from './answers/geography.js';
+import { membership } from './answers/membership.js';
+import { PROFILE_SHAPES, profileAnswer } from './answers/profile/index.js';
+import { definitionAnswer } from './answers/words.js';
+import { followQuestion } from './answers/follow.js';
+import { repairIntent } from './answers/repair.js';
+import { explode } from './swarm/parts.js';
+import { subjectNotes } from './topics.js';
+import { cleanQuestion, subject } from './text/question.js';
 
-// Immutable reference snapshot. Rows are sorted by UTF-8 key (type:term<TAB>JSON).
-// Search the shared byte buffer in place; only parse the entries a question needs.
-// Sources, versions, transformations and licences: public/knowledge-credits.txt.
-let library;
-// Built by `npm run build:knowledge`; absent in a bare checkout. A missing pack
-// must degrade to "no reference notes", never to a thrown error on every request.
-function packed() {
-  if (library === undefined) {
-    try {
-      library = gunzipSync(readFileSync(join(process.cwd(), 'server', 'knowledge.gz')));
-    } catch {
-      library = null;
-      console.warn('Sky reference pack not found. Run `npm run build:knowledge` to answer factual questions locally.');
-    }
-  }
-  return library ?? undefined;
-}
-const normalize = text => text.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
-function lookup(type, term) {
-  if (!term || term.length > 100) return;
-  const data = packed();
-  if (!data) return;
-  const key = Buffer.from(`${type}:${term}`);
-  let left = 0, right = data.length;
-  while (left < right) {
-    const mid = (left + right) >>> 1;
-    const start = mid ? data.lastIndexOf(10, mid - 1) + 1 : 0;
-    const tab = data.indexOf(9, start);
-    const cmp = data.compare(key, 0, key.length, start, tab);
-    if (cmp > 0) right = start;
-    else {
-      const end = data.indexOf(10, tab);
-      if (cmp === 0) return JSON.parse(data.toString('utf8', tab + 1, end));
-      left = end + 1;
-    }
-  }
-}
+export { lookup };
 
-// Only public subject notes are cached. No question, conversation or file is
-// stored here or sent to a search provider. A failed refresh keeps the last copy.
-let topics = [], refreshAt = 0, loading;
-async function subjectNotes(db) {
-  if (Date.now() < refreshAt) return topics;
-  loading ??= (async () => {
-    const { data, error } = await db.from('sky_knowledge').select('topic,aliases,passage,link').order('topic').limit(500).abortSignal(AbortSignal.timeout(1800));
-    if (error) throw error;
-    topics = data.map(row => ({ ...row, terms: [row.topic, ...row.aliases].map(normalize).filter(Boolean) }));
-    refreshAt = Date.now() + 300000;
-  })().catch(() => { refreshAt = Date.now() + 15000; }).finally(() => { loading = undefined; });
-  await loading;
-  return topics;
-}
+// Questions a single, checkable answer must satisfy. If the reference set does not hold
+// it, the question goes to the model unanswered: glossary notes about the words "capital"
+// or "atomic number" only mislead it.
+const CHECKABLE = /^(?:(?:what|where|which)(?: city)? is )?(?:the )?(?:capital(?: city)?|currency|continent) (?:of|for|in) |^(?:what|which) currency (?:do|does|is) |^how (?:many|much) (?:protons|electrons|neutrons) |^(?:what is (?:the )?)?(?:chemical symbol|symbol|atomic number|number of protons|electron(?:ic)? configuration) (?:of|for|in) /;
+// Authorship is not in the pack. "Who wrote Hamlet?" must not be answered with a note
+// defining a hamlet.
+const AUTHORSHIP = /^who (?:wrote|painted|composed|invented|discovered|designed|founded|directed|authored|created)\b/;
+// Questions that need the open web or the user's own context, not a snapshot.
+const LIVE = /[\n`<>]|https?:|^\/|\b(?:today|current(?:ly)?|latest|recent|live|news|now|my|your|rewrite|translate|write|poem|story|roleplay)\b/i;
+const QUESTION = /^(?:who|what|when|where|which|why|how|define|describe|compare|explain|tell me|meaning of|definition of|difference between|capital of|atomic number|chemical symbol|element|give me|is|does|can|are)\b/;
 
-function geography(q) {
-  q = q.replace(/^(?:what is )?(?:the name of )?(.+) s (capital|currency|continent)$/, '$2 of $1')
-    .replace(/^(?:what|which) currency (?:do|does) (.+) use$/, 'currency of $1');
-  const field = q.match(/^(?:(?:what|where|which)(?: city)? is )?(?:the )?(capital(?: city)?|currency|continent) (?:of|for|in) (?:the )?(.+)$/);
-  const location = q.match(/^(?:where is|(?:what|which) (?:country|continent) is|(?:what (?:is|are) )?(?:the )?(?:coordinates|location) of) (?:the )?(?:city of )?(.+?)(?: located)?(?: in)?$/);
-  if (!field && !location) return;
-  const name = field?.[2] ?? location[1];
-  const country = lookup('country', name);
-  if (country) {
-    const title = country.name.replace(/^the /, 'The ');
-    let answer;
-    if (!field || field[1] === 'continent') {
-      if (!country.continent || /coordinates/.test(q)) return;
-      answer = `${title} is in **${country.continent}**.`;
-    } else if (field[1].startsWith('capital') && country.capital) {
-      answer = `The capital of ${country.name} is **${country.capital}**${country.capital.endsWith('.') ? '' : '.'}`;
-    } else if (field[1] === 'currency' && country.currency) {
-      answer = `${title} uses the **${country.currency}**.`;
-    }
-    if (answer) return { answer, label: 'Countries List', link: 'https://github.com/annexare/Countries' };
-  }
-  if (!location || name.length < 3) return;
-  const places = lookup('place', name) ?? lookup('place', `${name} city`);
-  if (!places) return;
-  // A town named Earth or Mars is not usually the subject of “Where is Earth?”.
-  const meanings = lookup('word', name);
-  if (meanings && !q.includes('city of ') && !meanings.some(s => /\b(?:city|capital|town|village|port|municipality|seaport|resort|metropolis|borough|suburb)\b/i.test(s.definition))) return;
-  const where = p => [p.region, p.country].filter(Boolean).join(', ');
-  const [place, next] = places;
-  // Only ask which one was meant when the biggest match is not clearly the one
-  // people mean: Austin, Texas outranks Austin, Minnesota by a wide margin.
-  const comparable = next && !(place.population && next.population && place.population >= next.population * 8);
-  if (comparable) {
-    const options = new Intl.ListFormat('en', { type: 'disjunction' }).format([...places.slice(0, 3).map(where), 'another location']);
-    return { answer: `Several places are called ${place.name}. Do you mean ${options}?` };
-  }
-  const coords = /coordinates/.test(q) ? ` Its coordinates are about ${Math.abs(place.lat)}° ${place.lat < 0 ? 'S' : 'N'}, ${Math.abs(place.lon)}° ${place.lon < 0 ? 'W' : 'E'}.` : '';
-  return { answer: `${place.name} is in **${where(place)}**${place.continent ? `, in ${place.continent}` : ''}.${coords}`, label: 'GeoNames', link: `https://www.geonames.org/${place.id}/` };
-}
+const LONGEST_QUESTION = 420;
+const LONGEST_CLOCK = 160;
+const LONGEST_PLACE = 200;
 
-function chemistry(q) {
-  const match = q.match(/^(?:what is (?:the )?)?(?:chemical symbol|symbol|atomic number|number of protons|electron(?:ic)? configuration) (?:of|for|in) (.+)$/)
-    || q.match(/^how many (?:protons|electrons) (?:does (?:a |an )?(?:neutral )?(.+?) (?:atom )?have|are (?:there )?in (?:a |an )?(?:neutral )?(.+?)(?: atom)?)$/)
-    || q.match(/^(?:(?:which|what) (?:chemical )?element (?:has|is|uses)|element) (?:the )?(?:(?:atomic )?number |(?:chemical )?symbol )?([a-z]{1,2}|\d{1,3})(?: protons)?$/);
-  if (!match) return;
-  const element = lookup('element', (match[1] ?? match[2]).replace(/^(?:atom of |the element )/, ''));
-  if (!element) return;
-  const { name, symbol, number, configuration } = element;
-  let answer = `**${name}** (${symbol}) has atomic number **${number}**. Each atom has ${number} proton${number === 1 ? '' : 's'}.`;
-  if (q.includes('symbol')) answer = `The chemical symbol for ${name.toLowerCase()} is **${symbol}**.`;
-  if (q.includes('electrons')) answer = `A neutral atom of ${name.toLowerCase()} has **${number} electron${number === 1 ? '' : 's'}**, matching its ${number} proton${number === 1 ? '' : 's'}.`;
-  if (q.includes('configuration')) answer = `The electron configuration of ${name.toLowerCase()} (${symbol}) is **${configuration}**.`;
-  return { answer, label: `PubChem · ${name}`, link: `https://pubchem.ncbi.nlm.nih.gov/element/${name}` };
-}
-
-const cleanQuestion = text => normalize(text.replace(/\b(?:[a-z]\.)+[a-z]\b\.?/gi, token => token.replaceAll('.', ''))
-  .replace(/\b(what|where|who)[’']s\b/gi, '$1 is').replace(/[’']s\b/gi, ' s'))
-  .replace(/^(?:please |can you |could you |would you )+/, '').replace(/ please$/, '')
-  .replace(/^(?:who (?:is|was) )?(?:the )?author of /, 'who wrote ');
-const subject = q => q.replace(/^(?:(?:what|who) (?:is|was|are|were)|tell me about|explain|describe|define|definition of|meaning of) (?:the |an? )?/, '')
-  .replace(/^(?:the )?(?:meaning|definition) of (?:the word )?/, '').replace(/^what does (?:the word )?(.+) mean$/, '$1');
-
-function wordEntry(term) {
-  return lookup('word', term) ?? (term.length > 4 && term.endsWith('s') ? lookup('word', term.slice(0, -1)) : undefined);
-}
+/** The readers that answer a single fact from the pack, in the order they are tried. */
+const readers = (q, repair) => membership(q) ?? geography(q) ?? profileAnswer(q, lookup) ?? chemistry(q)
+  ?? countryFacts(q, lookup) ?? elementFacts(q, lookup) ?? relationFacts(q, lookup);
 
 // High-confidence facts can be read directly. For open-ended questions, give
 // the language model just the relevant passages, not an entire search index.
 export async function knowledgeFor(db, turns, now = new Date(), zone = '') {
-  const text = turns.at(-1).text.trim();
-  // The clock is the one reference answer that depends on "now", so it runs before
-  // the guard that hands live questions to search.
-  if (text.length <= 160) {
-    const clock = clockFor(text, name => lookup('place', name), now, zone);
+  const said = turns.at(-1).text.trim();
+  // "and the currency?" is the previous question with its field swapped, so every reader
+  // below sees a complete question instead of a fragment.
+  const text = followQuestion(said, turns) ?? said;
+  // The repaired question is computed at most once, and only when a first attempt found
+  // nothing: the readers each take a plausible reading of the same sentence.
+  let repaired;
+  const repair = () => {
+    if (repaired === undefined) repaired = repairIntent(cleanQuestion(text)) ?? null;
+    return repaired ?? undefined;
+  };
+
+  // The clock is the one reference answer that depends on "now", so it runs before the
+  // guard that hands live questions to search.
+  if (text.length <= LONGEST_CLOCK) {
+    const find = name => lookup('place', name);
+    const clock = clockFor(text, find, now, zone, capitalOf);
     if (clock) return clock;
-    // A clock question we cannot place (no city, no browser zone) should go to the
-    // model unanswered rather than come back with a dictionary entry for "time".
-    if (parseClock(text)) return;
+    const zoneAnswer = zoneFor(text, find, now, capitalOf);
+    if (zoneAnswer) return zoneAnswer;
+    // A clock question we cannot place (no city, no browser zone) should go to the model
+    // unanswered rather than come back with a dictionary entry for "time".
+    if (parseClock(text) || parseZone(text)) return undefined;
   }
+
+  // Facts about one subject are answered together, before the single-fact readers get a
+  // chance to answer only the last of them. Two parts is the common shape; the swarm's
+  // explosion handles three and four, and the parts are answered in parallel.
+  if (text.length <= LONGEST_CLOCK) {
+    const compound = explode(cleanQuestion(text));
+    if (compound) {
+      const answers = await Promise.all(compound.map(part => knowledgeFor(db, [{ role: 'user', text: part }], now, zone)));
+      const parts = answers.every(answer => answer?.answer) ? answers : [];
+      if (parts.length === compound.length) {
+        return {
+          answer: parts.map(part => part.answer).join('\n\n'),
+          context: parts.map(part => part.context).filter(Boolean).join('\n') || undefined,
+          label: parts[0].label,
+          link: parts[0].link ?? parts[1].link,
+        };
+      }
+    }
+  }
+
   // Distance and population use the same packed place records: coordinates for the
   // great-circle distance, the GeoNames population for the count.
-  if (text.length <= 200) {
-    const geo = geoFor(text, name => lookup('place', name));
+  if (text.length <= LONGEST_PLACE) {
+    // A country is not a city: "population of Kenya" must not answer for Kenda, India.
+    const find = name => lookup('place', name, !!lookup('country', name, true));
+    const geo = geoFor(text, find) ?? (repair() ? geoFor(repair(), find) : undefined);
     if (geo) return geo;
-    // Same reasoning as the clock: an unanswerable "how far" is not a question about
-    // the words "far" or "population".
-    if (parseDistance(text) || parsePopulation(text)) return;
+    // "How big is Kenya" reads as a population question and as an area question. The pack
+    // holds areas for countries and populations for cities, but never a country's
+    // population, so the area is the answer that exists.
+    const profile = profileAnswer(cleanQuestion(text), lookup);
+    if (profile) return { ...profile, context: profile.answer.replaceAll('**', '') };
+    // Same reasoning as the clock: an unanswerable "how far" is not a question about the
+    // words "far" or "population".
+    if (parseDistance(text) || parsePopulation(text)) return undefined;
   }
-  if (text.length > 420 || turns.some(t => t.context != null) || /[\n`<>]|https?:|^\/|\b(?:today|current(?:ly)?|latest|recent|live|news|now|my|your|rewrite|translate|write|poem|story|roleplay)\b/i.test(text)) return;
+
+  if (text.length > LONGEST_QUESTION || turns.some(t => t.context != null) || LIVE.test(text)) return undefined;
   let q = cleanQuestion(text);
-  const follow = q.match(/^(?:and|what about|how about) (.+)$/);
-  if (follow && turns.at(-3)?.role === 'user') {
-    const prior = cleanQuestion(turns.at(-3).text);
-    const prefix = prior.match(/^(.*?\b(?:capital|currency|continent|atomic number|chemical symbol|symbol) (?:of|for) |where is |who wrote |define )/);
-    if (prefix) q = prefix[1] + follow[1];
+  const question = QUESTION.test(q) || text.endsWith('?');
+  if (!question && q.split(' ').length > 4) return undefined;
+
+  let fact = readers(q);
+  // A misspelled intent word would otherwise fall through to glossary notes about the
+  // words in the question ("capitl" → nothing, "capitol" → a building).
+  if (!fact) {
+    const fixed = repair();
+    if (fixed) {
+      const retried = readers(fixed);
+      if (retried) return { ...retried, context: `${retried.answer.replaceAll('**', '')} (the question was read as: ${fixed})` };
+      q = fixed;
+    }
   }
-  const question = /^(?:who|what|when|where|which|why|how|define|describe|compare|explain|tell me|meaning of|definition of|difference between|capital of|atomic number|chemical symbol|element|give me|is|does|can|are)\b/.test(q) || text.endsWith('?');
-  if (!question && q.split(' ').length > 4) return;
-  const fact = geography(q) ?? chemistry(q);
   if (fact) return { ...fact, context: fact.answer.replaceAll('**', '') };
-  // These questions have a single, checkable answer. If the reference set does
-  // not hold it, hand the question to the model unanswered: glossary notes about
-  // the words "capital" or "atomic number" only mislead it.
-  if (/^(?:(?:what|where|which)(?: city)? is )?(?:the )?(?:capital(?: city)?|currency|continent) (?:of|for|in) |^(?:what|which) currency (?:do|does|is) |^how (?:many|much) (?:protons|electrons|neutrons) |^(?:what is (?:the )?)?(?:chemical symbol|symbol|atomic number|number of protons|electron(?:ic)? configuration) (?:of|for|in) /.test(q)) return;
+  if (CHECKABLE.test(q)) return undefined;
+  if (AUTHORSHIP.test(q)) return undefined;
+  // A country or element field the pack does not hold is not a question about the words in
+  // it, for the same reason a missing capital is not.
+  if (FACT_SHAPES.some(pattern => pattern.test(q))) return undefined;
+  // And a country profile field the pack does not hold (an area for a country world-countries
+  // does not list) is the same kind of question: one checkable fact, not a topic.
+  if (PROFILE_SHAPES.some(pattern => pattern.test(q))) return undefined;
 
   const topic = subject(q);
   const phrase = ` ${q} `;
   const matches = (await subjectNotes(db)).map(item => {
     const terms = item.terms.filter(t => phrase.includes(` ${t} `));
     return { item, score: Math.max(0, ...terms.map(t => t === topic || t === q ? 1000 : t.length)) };
-  }).filter(r => r.score).sort((a, b) => b.score - a.score);
+  }).filter(match => match.score).sort((a, b) => b.score - a.score);
   const best = matches[0];
   if (best?.score === 1000) {
     const { passage, topic: label, link } = best.item;
     return { answer: passage, label, link, context: passage };
   }
-  if (!question) return;
+  if (!question) return undefined;
 
-  const entries = /^(?:capital(?: city)? of |meaning of life$)/.test(topic) || q.endsWith('meaning of life') ? undefined : wordEntry(topic);
-  const definition = /^(?:define|meaning of|definition of|what does|what is (?:the )?(?:definition|meaning) of)\b/.test(q);
-  const person = /^who (?:is|was) /.test(q) && entries?.[0].kind === 'person';
-  if (entries && (definition || person || (entries.length === 1 && /^what (?:is|are) /.test(q) && entries[0].definition.length >= 34))) {
-    const first = entries[0];
-    const format = entry => `${entry.definition.replace(/[.; ]+$/, '')}.`;
-    const answer = `**${first.word}** — ${format(first)}` + (definition && entries.length > 1 ? `\n\nAnother meaning: ${format(entries[1])}` : '');
-    return { answer, context: answer.replaceAll('**', ''), label: first.open ? 'Open English WordNet' : 'WordNet 3.1', link: first.open ? 'https://en-word.net/' : 'https://wordnet.princeton.edu/' };
-  }
+  const definition = definitionAnswer(q, topic);
+  if (definition) return definition;
 
-  const notes = matches.slice(0, 3).map(({ item }) => item.passage);
-  const words = topic.split(' ').slice(0, 34);
-  for (let i = 0; i < words.length && notes.length < 3; i++) {
-    if (words[i].length < 3 || /^(?:the|and|why|what|which|who|can|how|are|between|that|this|does|from|for|with|some|have|about|example|difference|work|using|simple|terms|explain|when|where|did|was|were|more|like|into|use|mean|word|important|many|much|give|make|tell|compare|than|their|they|country|city|continent|capital|currency|element|symbol|atom|atoms|protons|electrons|configuration)$/.test(words[i])) continue;
-    for (let n = Math.min(5, words.length - i); n > 0; n--) {
-      const term = words.slice(i, i + n).join(' ');
-      if (matches.some(({ item }) => item.terms.some(t => ` ${t} `.includes(` ${term} `)))) { i += n - 1; break; }
-      const hit = wordEntry(term);
-      if (!hit || (n === 1 && (hit.length > 2 || hit[0].kind !== 'noun' || words[i].length < 4))) continue;
-      const note = `${hit[0].word}: ${hit[0].definition}`;
-      if (hit[0].definition.length > 24 && !notes.includes(note)) notes.push(note);
-      i += n - 1;
-      break;
-    }
-  }
-  if (notes.length) return { context: notes.join('\n').slice(0, 1450) };
+  const notes = glossaryNotes(q, topic, matches, lookup);
+  return notes ? { context: notes } : undefined;
 }

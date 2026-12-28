@@ -1,0 +1,208 @@
+#!/usr/bin/env node
+/**
+ * Writes a browsable reference from the pack: one Markdown page per country, element,
+ * currency and language. The pages are generated, never edited by hand, and carry exactly
+ * the fields Sky answers from — so a page is also a readable statement of what the app
+ * knows and, by omission, what it does not.
+ *
+ *   npm run build:reference      # after npm run build:knowledge
+ *
+ * Output: reference/{countries,elements,currencies,languages}/*.md, plus an index.
+ */
+import { existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { gunzipSync } from 'node:zlib';
+import { readFileSync } from 'node:fs';
+
+const root = process.cwd();
+const pack = join(root, 'server', 'knowledge');
+const out = join(root, 'reference');
+
+if (!existsSync(join(pack, 'countries.gz'))) {
+  console.error('No pack found. Run `npm run build:knowledge` first.');
+  process.exit(1);
+}
+
+const rows = file => gunzipSync(readFileSync(join(pack, file))).toString('utf8').trim().split('\n').map(line => {
+  const at = line.indexOf('\t');
+  return [line.slice(0, at), JSON.parse(line.slice(at + 1))];
+});
+
+const slug = text => text.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase()
+  .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+
+const commas = n => String(n).replace(/\B(?=(?:\d{3})+(?!\d))/g, ',');
+const round = (value, places) => Math.round(value * 10 ** places) / 10 ** places;
+const celsius = kelvin => Math.round(kelvin - 273.15);
+const list = items => new Intl.ListFormat('en', { type: 'conjunction' }).format(items);
+
+const section = (title, body) => `${title}\n\n${body}\n\n`;
+
+function countryPage(record) {
+  const facts = [
+    `- **Capital:** ${record.capital ?? '_not in the pack_'}`,
+    `- **Continent:** ${record.continent ?? '_not in the pack_'}`,
+    `- **Currency:** ${record.currency ?? '_not in the pack_'}${record.currencyCode ? ` (${record.currencyCode})` : ''}`,
+    `- **Calling code:** ${record.phone ? `+${record.phone}` : '_not in the pack_'}`,
+    `- **Official languages:** ${record.languages?.length ? list(record.languages) : '_not in the pack_'}`,
+    `- **ISO country code:** ${record.code ?? '_not in the pack_'}`,
+    record.official && record.official !== record.name.replace(/^the /, '') ? `- **Official name:** ${record.official}` : '',
+    record.area ? `- **Area:** ${commas(record.area)} km²` : '',
+    record.borders ? `- **Land borders:** ${record.borders.length ? list(record.borders) : '_none — an island_'}` : '',
+    record.demonym ? `- **Demonym:** ${record.demonym}` : '',
+    record.subregion ? `- **Subregion:** ${record.subregion}` : '',
+    typeof record.landlocked === 'boolean' ? `- **Landlocked:** ${record.landlocked ? 'yes' : 'no'}` : '',
+    record.tld ? `- **Internet domain:** ${record.tld}` : '',
+  ].filter(Boolean).join('\n');
+  const ask = [
+    record.capital ? `- \`What is the capital of ${record.name}?\`` : '',
+    record.area ? `- \`What is the area of ${record.name}?\`` : '',
+    record.borders ? `- \`What countries border ${record.name}?\`` : '',
+    record.demonym ? `- \`What is a person from ${record.name} called?\`` : '',
+    record.currency ? `- \`What is the currency of ${record.name}?\`` : '',
+    record.phone ? `- \`What is the calling code for ${record.name}?\`` : '',
+    record.languages?.length ? `- \`What languages are spoken in ${record.name}?\`` : '',
+    `- \`What time is it in ${record.name}?\` (answered with the capital's clock)`,
+  ].filter(Boolean).join('\n');
+  return `# ${record.name}\n\n${section('Facts', facts)}${section('Questions this page answers', ask)}_Source: countries-list. See [data-sources](../data-sources.md)._\n`;
+}
+
+function elementPage(record) {
+  const facts = [
+    `- **Symbol:** ${record.symbol}`,
+    `- **Atomic number:** ${record.number}`,
+    record.mass ? `- **Atomic mass:** ${round(record.mass, 3)} u` : '',
+    record.melting ? `- **Melting point:** ${commas(celsius(record.melting))} °C (${commas(record.melting)} K)` : '',
+    record.boiling ? `- **Boiling point:** ${commas(celsius(record.boiling))} °C (${commas(record.boiling)} K)` : '',
+    record.density ? `- **Density:** ${round(record.density, 3)} g/cm³` : '',
+    record.block ? `- **Group:** ${record.block}` : '',
+    record.state ? `- **State at room temperature:** ${record.state}` : '',
+    record.electronegativity ? `- **Electronegativity:** ${record.electronegativity} (Pauling)` : '',
+    record.oxidation ? `- **Oxidation states:** ${record.oxidation}` : '',
+    record.discovered ? `- **Discovered:** ${record.discovered}` : '',
+    record.configuration ? `- **Electron configuration:** ${record.configuration}` : '',
+  ].filter(Boolean).join('\n');
+  const ask = [
+    `- \`What is the atomic mass of ${record.name.toLowerCase()}?\``,
+    record.melting ? `- \`What is the melting point of ${record.name.toLowerCase()}?\`` : '',
+    record.boiling ? `- \`What is the boiling point of ${record.name.toLowerCase()}?\`` : '',
+    record.density ? `- \`What is the density of ${record.name.toLowerCase()}?\`` : '',
+    `- \`What is the chemical symbol for ${record.name.toLowerCase()}?\``,
+    record.configuration ? `- \`What is the electron configuration of ${record.name.toLowerCase()}?\`` : '',
+  ].filter(Boolean).join('\n');
+  return `# ${record.name} (${record.symbol})\n\n${section('Facts', facts)}${section('Questions this page answers', ask)}_Source: PubChem periodic table. See [data-sources](../data-sources.md)._\n`;
+}
+
+function currencyPage(record) {
+  const countries = record.countries.map(name => `- ${name}`).join('\n');
+  return `# ${record.currency} (${record.code})\n\n${section('Used in', countries)}_Source: countries-list and currency-codes. Ask \`Which countries use the ${record.currency}?\`._\n`;
+}
+
+function languagePage(record) {
+  const countries = record.countries.map(name => `- ${name}`).join('\n');
+  return `# ${record.language}\n\n${section('Official in', countries)}_Source: countries-list. Ask \`Which countries speak ${record.language}?\`._\n`;
+}
+
+// A page per city only pays for itself where people ask about the city: the top 2,000 by
+// population. Every city in the pack is still answerable — this is a reading aid, not an
+// index the app uses.
+const CITY_FLOOR = 200000;
+
+function cityPage(place, others) {
+  const [lon, lat] = [place.lon, place.lat];
+  const facts = [
+    `- **Population:** ${commas(place.population)} (city proper, GeoNames)`,
+    place.region ? `- **Region:** ${place.region}` : '',
+    `- **Country:** ${place.country}`,
+    `- **Coordinates:** ${Math.abs(lat)}° ${lat < 0 ? 'S' : 'N'}, ${Math.abs(lon)}° ${lon < 0 ? 'W' : 'E'}`,
+    place.tz ? `- **Time zone:** ${place.tz} (${offsetOf(place.tz)})` : '',
+    place.continent ? `- **Continent:** ${place.continent}` : '',
+  ].filter(Boolean).join('\n');
+  const also = others?.length
+    ? `Other places called ${place.name}: ${list(others.map(other => [other.region, other.country].filter(Boolean).join(', ')))}.\n\n`
+    : '';
+  const ask = [
+    `- \`Where is ${place.name}?\``,
+    `- \`What is the population of ${place.name}?\``,
+    `- \`What time is it in ${place.name}?\``,
+    `- \`What time zone is ${place.name} on?\``,
+  ].join('\n');
+  return `# ${place.name}, ${place.country}\n\n${section('Facts', facts)}${also}${section('Questions this page answers', ask)}_Source: GeoNames${place.id ? `, [${place.id}](https://www.geonames.org/${place.id}/)` : ''}. See [data-sources](../docs/data-sources.md).\n`;
+}
+
+const offsetOf = zone => {
+  try {
+    return new Intl.DateTimeFormat('en-GB', { timeZone: zone, timeZoneName: 'shortOffset' }).formatToParts(new Date()).find(part => part.type === 'timeZoneName')?.value ?? '';
+  } catch {
+    return '';
+  }
+};
+
+const groups = {
+  countries: { rows: rows('countries.gz'), page: countryPage, name: record => record.name },
+  elements: { rows: rows('elements.gz'), page: elementPage, name: record => record.name },
+  currencies: { rows: rows('currency.gz'), page: currencyPage, name: record => record.currency },
+  languages: { rows: rows('language.gz'), page: languagePage, name: record => record.language },
+};
+
+rmSync(out, { recursive: true, force: true });
+mkdirSync(out, { recursive: true });
+
+const counts = {};
+
+// Cities come from the letter-split place shards, one page per name that clears the floor.
+const cities = (() => {
+  const places = join(pack, 'places');
+  const pages = [];
+  for (const file of readdirSync(places)) {
+    for (const [, found] of rows(join('places', file))) {
+      const [place, ...others] = found;
+      if (!place?.population || place.population < CITY_FLOOR) continue;
+      pages.push({ place, others });
+    }
+  }
+  return pages;
+})();
+for (const [group, { rows: list, page, name: nameOf }] of Object.entries(groups)) {
+  // A country has alternates and a currency is indexed by code and by name; write one page
+  // per distinct entity, named after the entity and not after one of its fields.
+  const seen = new Set();
+  let written = 0;
+  mkdirSync(join(out, group), { recursive: true });
+  for (const [, record] of list) {
+    const name = nameOf(record);
+    if (!name || seen.has(slug(name))) continue;
+    seen.add(slug(name));
+    writeFileSync(join(out, group, `${slug(name)}.md`), page(record));
+    written++;
+  }
+  counts[group] = written;
+}
+
+mkdirSync(join(out, 'cities'), { recursive: true });
+const seenCities = new Set();
+let cityFiles = 0;
+for (const { place, others } of cities) {
+  const name = `${slug(place.name)}-${slug(place.country)}`;
+  if (seenCities.has(name)) continue;
+  seenCities.add(name);
+  writeFileSync(join(out, 'cities', `${name}.md`), cityPage(place, others));
+  cityFiles++;
+}
+counts.cities = cityFiles;
+
+const index = `# Reference
+
+Every page here is generated from the same packed snapshot the app answers from, by
+\`npm run build:reference\` — never edited by hand. If a field is missing from a page, the
+app does not know it either, and the question goes to the language model instead.
+
+| group | pages |
+| --- | --- |
+${Object.entries(counts).map(([group, count]) => `| [${group}](${group}/) | ${count} |`).join('\n')}
+
+The source of every fact, with its licence, is in [data-sources](../docs/data-sources.md).
+`;
+writeFileSync(join(out, 'README.md'), index);
+
+console.log(`reference/ ${Object.entries(counts).map(([group, count]) => `${group} ${count}`).join(' · ')}`);
