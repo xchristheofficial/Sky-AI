@@ -74,6 +74,11 @@ const questions = [
   'What is the symbol for gold?',
   'Define serendipity',
   'What time is it in Tokyo?',
+  'What time is it in Kenya?',
+  'What time zone is Tokyo in?',
+  'What is the atomic mass of gold?',
+  'Which countries speak Swahili?',
+  'What is the capital and currency of Kenya?',
   'What is the capital of kenyaa?',
 ];
 
