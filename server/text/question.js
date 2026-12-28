@@ -9,5 +9,7 @@ export const cleanQuestion = text => normalize(text.replace(/\b(?:[a-z]\.)+[a-z]
   .replace(/^(?:who (?:is|was) )?(?:the )?author of /, 'who wrote ');
 
 /** The subject of a question with the question words taken off the front. */
-export const subject = q => q.replace(/^(?:(?:what|who) (?:is|was|are|were)|tell me about|explain|describe|define|definition of|meaning of) (?:the |an? )?/, '')
+// "define the word entropy" is a definition of entropy; "define word" is a definition of
+// the word "word", so the extra "word" is only dropped when something follows it.
+export const subject = q => q.replace(/^(?:(?:what|who) (?:is|was|are|were)|tell me about|explain|describe|define|definition of|meaning of) (?:the |an? )?(?:word (?=\S))?/, '')
   .replace(/^(?:the )?(?:meaning|definition) of (?:the word )?/, '').replace(/^what does (?:the word )?(.+) mean$/, '$1');

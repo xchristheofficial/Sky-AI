@@ -145,6 +145,6 @@ export async function knowledgeFor(db, turns, now = new Date(), zone = '') {
   const definition = definitionAnswer(q, topic);
   if (definition) return definition;
 
-  const notes = glossaryNotes(q, topic, matches);
+  const notes = glossaryNotes(q, topic, matches, lookup);
   return notes ? { context: notes } : undefined;
 }

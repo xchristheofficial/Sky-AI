@@ -1,9 +1,9 @@
 // "Is Egypt in Africa?" — answered yes or no against the packed continent, never hedged.
-import { lookup } from '../pack/index.js';
+import { lookup as packLookup } from '../pack/index.js';
 
 const CONTINENTS = ['africa', 'asia', 'europe', 'north america', 'south america', 'oceania', 'antarctica'];
 
-export function membership(q) {
+export function membership(q, lookup = packLookup) {
   const match = q.match(new RegExp(`^is (?:the )?(.+?) (?:in|part of|located in) (${CONTINENTS.join('|')})$`));
   if (!match) return undefined;
   const country = lookup('country', match[1]);

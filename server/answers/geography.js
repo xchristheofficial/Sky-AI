@@ -1,12 +1,12 @@
 // Capital, currency and continent for a country; location for a city.
-import { lookup } from '../pack/index.js';
+import { lookup as packLookup } from '../pack/index.js';
 
 /** How much bigger the best-known place must be than its namesake to answer directly. */
 const DOMINANCE = 8;
 
 const where = place => [place.region, place.country].filter(Boolean).join(', ');
 
-export function geography(q) {
+export function geography(q, lookup = packLookup) {
   q = q.replace(/^(?:what is )?(?:the name of )?(.+) s (capital|currency|continent)$/, '$2 of $1')
     .replace(/^(?:what|which) currency (?:do|does) (.+) use$/, 'currency of $1');
   const field = q.match(/^(?:(?:what|where|which)(?: city)? is )?(?:the )?(capital(?: city)?|currency|continent) (?:of|for|in) (?:the )?(.+)$/);

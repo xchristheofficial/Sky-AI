@@ -1,7 +1,7 @@
 // Symbol, atomic number, proton and electron counts, electron configuration.
-import { lookup } from '../pack/index.js';
+import { lookup as packLookup } from '../pack/index.js';
 
-export function chemistry(q) {
+export function chemistry(q, lookup = packLookup) {
   const match = q.match(/^(?:what is (?:the )?)?(?:chemical symbol|symbol|atomic number|number of protons|electron(?:ic)? configuration) (?:of|for|in) (.+)$/)
     || q.match(/^how many (?:protons|electrons) (?:does (?:a |an )?(?:neutral )?(.+?) (?:atom )?have|are (?:there )?in (?:a |an )?(?:neutral )?(.+?)(?: atom)?)$/)
     || q.match(/^(?:(?:which|what) (?:chemical )?element (?:has|is|uses)|element) (?:the )?(?:(?:atomic )?number |(?:chemical )?symbol )?([a-z]{1,2}|\d{1,3})(?: protons)?$/);

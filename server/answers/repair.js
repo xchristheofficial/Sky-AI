@@ -3,7 +3,7 @@
 // up — but only for words the dictionary does not already know, so "county" is never
 // rewritten into "country".
 import { distance } from '../fuzzy.js';
-import { lookup } from '../pack/index.js';
+import { lookup as packLookup } from '../pack/index.js';
 
 const INTENT = [
   'capital', 'currency', 'continent', 'population', 'element', 'symbol', 'atomic',
@@ -18,7 +18,7 @@ const CONFUSED = { capitol: 'capital', capitols: 'capitals' };
 /** How many words may be inspected before the repair gives up. */
 const PATIENCE = 12;
 
-export function repairIntent(q) {
+export function repairIntent(q, lookup = packLookup) {
   let changed = false;
   let looked = 0;
   const repaired = q.split(' ').map(word => {
